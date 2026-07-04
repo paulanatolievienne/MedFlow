@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>MedFlow · Borne NFC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg:     #EAF7FB;
+      --card:   #BFEAF2;
+      --accent: #63C9D6;
+      --dark:   #1E7F8C;
+      --text:   #20343A;
+      --white:  #FFFFFF;
+      --red:    #D93B3B;
+      --green:  #2A9D5C;
+      --r:      4px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      width: 100vw; height: 100vh;
+      font-family: 'Inter', sans-serif;
+      background: var(--bg); color: var(--text);
+      overflow: hidden; user-select: none;
+    }
+
+    /* ── LAYOUT GÉNÉRAL ── */
+    .screen {
+      width: 100vw; height: 100vh;
+      display: none; flex-direction: column;
+    }
+    .screen.active { display: flex; }
+
+    /* ── HEADER ── */
+    .header {
+      background: var(--dark); color: #fff;
+      height: 7vh; min-height: 44px; padding: 0 24px;
+      display: flex; align-items: center; gap: 12px;
+      flex-shrink: 0;
+    }
+    .header-logo {
+      width: 32px; height: 32px; background: var(--accent); border-radius: var(--r);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 14px; color: var(--dark); flex-shrink: 0;
+    }
+    .header-title { font-size: clamp(13px, 1.8vw, 17px); font-weight: 600; }
+    .header-sub   { font-size: clamp(10px, 1.2vw, 13px); opacity: 0.6; margin-top: 1px; }
+    .header-clock { margin-left: auto; font-size: clamp(18px, 2.5vw, 26px); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    /* ────────────────────────────────
+       ÉCRAN PRINCIPAL (code + numpad)
+    ──────────────────────────────── */
+    .main-body {
+      flex: 1; display: flex; align-items: stretch; min-height: 0;
+    }
+
+    /* Colonne gauche: instruction + code */
+    .col-left {
+      width: 38%; flex-shrink: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 2.5vh; padding: 2vh 3vw;
+      border-right: 1px solid var(--card);
+    }
+    .inst-icon {
+      width: clamp(50px, 8vw, 80px); height: clamp(50px, 8vw, 80px); border-radius: 50%;
+      background: var(--card); display: flex; align-items: center; justify-content: center;
+      font-size: clamp(22px, 3.5vw, 36px); color: var(--dark);
+    }
+    .inst-text { font-size: clamp(14px, 1.8vw, 20px); font-weight: 600; color: var(--text); text-align: center; line-height: 1.4; }
+    .inst-sub  { font-size: clamp(11px, 1.3vw, 15px); color: var(--text); opacity: 0.55; text-align: center; }
+
+    .code-boxes {
+      display: flex; align-items: center; gap: 0.6vw;
+    }
+    .code-box {
+      width: clamp(36px, 5.5vw, 62px); height: clamp(48px, 8vh, 72px); border-radius: var(--r);
+      border: 2px solid var(--card); background: var(--white);
+      display: flex; align-items: center; justify-content: center;
+      font-size: clamp(22px, 3.5vw, 38px); font-weight: 700; color: var(--dark);
+      transition: border-color .15s;
+    }
+    .code-box.filled  { border-color: var(--accent); }
+    .code-box.cursor  { border-color: var(--dark); }
+    .code-sep { color: var(--card); font-size: clamp(18px, 2.5vw, 28px); font-weight: 700; }
+
+    .status-msg {
+      font-size: clamp(12px, 1.4vw, 16px); min-height: 18px; text-align: center;
+      color: var(--text); opacity: 0.5;
+    }
+
+    /* Colonne droite: numpad */
+    .col-right {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+    }
+    .numpad {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: clamp(8px, 1.2vw, 16px); padding: clamp(12px, 2vw, 24px);
+      width: 90%; max-width: 480px;
+    }
+    .key {
+      width: 100%; aspect-ratio: 1.3;
+      border-radius: var(--r);
+      background: var(--white); border: 1px solid var(--card);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer; transition: background .1s, border-color .1s;
+      font-size: clamp(22px, 3.5vw, 38px); font-weight: 700; color: var(--text);
+    }
+    .key:active   { background: var(--card); border-color: var(--accent); }
+    .key.key-del  { font-size: 20px; color: var(--dark); }
+    .key.key-ok   { background: var(--dark); color: #fff; border-color: var(--dark); font-size: 16px; font-weight: 700; }
+    .key.key-ok:active { background: #155f6b; }
+    .key.key-del:active { background: #FFF0F0; border-color: var(--red); }
+
+    /* ────────────────────────────────
+       ÉCRANS D'ÉTAT
+    ──────────────────────────────── */
+    .status-screen {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 16px; text-align: center; padding: 24px;
+    }
+    .st-icon {
+      width: 80px; height: 80px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 34px;
+    }
+    .st-icon.loading { background: var(--card); color: var(--dark); }
+    .st-icon.nfc     { background: var(--card); color: var(--dark); }
+    .st-icon.success { background: #E8F8EE; color: var(--green); }
+    .st-icon.error   { background: #FFF0F0; color: var(--red); }
+    .st-title { font-size: 22px; font-weight: 700; color: var(--text); }
+    .st-sub   { font-size: 14px; color: var(--text); opacity: 0.6; line-height: 1.5; max-width: 420px; }
+    .st-code  { font-size: 14px; color: var(--dark); font-weight: 600; background: var(--card); padding: 6px 16px; border-radius: var(--r); }
+
+    /* Barre de countdown */
+    .countdown-bar { width: 200px; height: 4px; background: var(--card); border-radius: 2px; overflow: hidden; }
+    .countdown-fill { height: 100%; background: var(--dark); transition: width linear; }
+
+    /* NFC pulse animation */
+    @keyframes nfcpulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.1);opacity:.7} }
+    .nfc-anim { animation: nfcpulse 1.2s ease-in-out infinite; }
+
+    /* Lien URL fallback */
+    .url-box {
+      display: flex; align-items: center; gap: 8px; max-width: 500px;
+      background: var(--white); border: 1px solid var(--card); border-radius: var(--r); padding: 10px 14px;
+    }
+    .url-text { font-size: 11px; color: var(--dark); word-break: break-all; flex: 1; }
+    .btn-copy {
+      background: var(--accent); color: var(--dark); border: none;
+      padding: 6px 10px; border-radius: var(--r); cursor: pointer;
+      font-size: 12px; font-weight: 600; white-space: nowrap; font-family: inherit;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ ÉCRAN PRINCIPAL ══ -->
+<div class="screen active" id="screen-main">
+  <div class="header">
+    <div class="header-logo">M</div>
+    <div>
+      <div class="header-title">MedFlow · Borne NFC</div>
+      <div class="header-sub">Kiosque d'encodage NFC</div>
+    </div>
+    <div class="header-clock" id="clock">00:00</div>
+  </div>
+  <div class="main-body">
+    <div class="col-left">
+      <div class="inst-icon"><i class="fas fa-barcode"></i></div>
+      <div class="inst-text">Saisissez votre code à 6 chiffres</div>
+      <div class="inst-sub">Reçu sur votre téléphone après la consultation avec Alice</div>
+      <div class="code-boxes" id="code-boxes">
+        <div class="code-box" id="cb0"></div>
+        <div class="code-box" id="cb1"></div>
+        <div class="code-box" id="cb2"></div>
+        <div class="code-sep">·</div>
+        <div class="code-box" id="cb3"></div>
+        <div class="code-box" id="cb4"></div>
+        <div class="code-box" id="cb5"></div>
+      </div>
+      <div class="status-msg" id="status-msg"></div>
+    </div>
+    <div class="col-right">
+      <div class="numpad">
+        <div class="key" onclick="pressKey('1')">1</div>
+        <div class="key" onclick="pressKey('2')">2</div>
+        <div class="key" onclick="pressKey('3')">3</div>
+        <div class="key" onclick="pressKey('4')">4</div>
+        <div class="key" onclick="pressKey('5')">5</div>
+        <div class="key" onclick="pressKey('6')">6</div>
+        <div class="key" onclick="pressKey('7')">7</div>
+        <div class="key" onclick="pressKey('8')">8</div>
+        <div class="key" onclick="pressKey('9')">9</div>
+        <div class="key key-del" onclick="pressKey('del')"><i class="fas fa-delete-left"></i></div>
+        <div class="key" onclick="pressKey('0')">0</div>
+        <div class="key key-ok" onclick="pressKey('ok')">OK</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ÉCRAN CHARGEMENT ══ -->
+<div class="screen" id="screen-loading">
+  <div class="header">
+    <div class="header-logo">M</div>
+    <div><div class="header-title">MedFlow · Borne NFC</div></div>
+    <div class="header-clock" id="clock2">00:00</div>
+  </div>
+  <div class="status-screen">
+    <div class="st-icon loading"><i class="fas fa-spinner fa-spin"></i></div>
+    <div class="st-title">Recherche en cours…</div>
+    <div class="st-sub">Récupération de votre fiche médicale.</div>
+  </div>
+</div>
+
+<!-- ══ ÉCRAN NFC EN ATTENTE ══ -->
+<div class="screen" id="screen-nfc">
+  <div class="header">
+    <div class="header-logo">M</div>
+    <div><div class="header-title">MedFlow · Borne NFC</div></div>
+  </div>
+  <div class="status-screen">
+    <div class="st-icon nfc nfc-anim"><i class="fas fa-wifi fa-rotate-90"></i></div>
+    <div class="st-title">Approchez votre puce NFC</div>
+    <div class="st-sub">Posez votre bracelet ou puce sur le lecteur.</div>
+    <div id="nfc-fallback" style="display:none; flex-direction:column; align-items:center; gap:8px; width:100%">
+      <div class="st-sub">Ou copiez ce lien dans NFC Tools :</div>
+      <div class="url-box">
+        <span class="url-text" id="nfc-url-text">—</span>
+        <button class="btn-copy" id="btn-copy" onclick="copyUrl()">Copier</button>
+      </div>
+    </div>
+    <button onclick="reset()" style="margin-top:2vh; background:none; border:1px solid var(--card); color:var(--text); opacity:0.5; padding:10px 24px; border-radius:var(--r); font-size:clamp(12px,1.4vw,15px); cursor:pointer; font-family:inherit;">
+      <i class="fas fa-arrow-left"></i> Retour
+    </button>
+  </div>
+</div>
+
+<!-- ══ ÉCRAN SUCCÈS ══ -->
+<div class="screen" id="screen-success">
+  <div class="header">
+    <div class="header-logo">M</div>
+    <div><div class="header-title">MedFlow · Borne NFC</div></div>
+  </div>
+  <div class="status-screen">
+    <div class="st-icon success"><i class="fas fa-check-circle"></i></div>
+    <div class="st-title">Puce encodée avec succès !</div>
+    <div class="st-sub">Votre fiche médicale est maintenant sur votre bracelet.<br>Le médecin pourra la consulter en scannant la puce.</div>
+    <div class="countdown-bar"><div class="countdown-fill" id="cd-fill-ok" style="width:100%"></div></div>
+  </div>
+</div>
+
+<!-- ══ ÉCRAN ERREUR ══ -->
+<div class="screen" id="screen-error">
+  <div class="header">
+    <div class="header-logo">M</div>
+    <div><div class="header-title">MedFlow · Borne NFC</div></div>
+  </div>
+  <div class="status-screen">
+    <div class="st-icon error"><i class="fas fa-times-circle"></i></div>
+    <div class="st-title" id="err-title">Code introuvable ou expiré</div>
+    <div class="st-sub" id="err-sub">Vérifiez le code ou générez-en un nouveau depuis votre téléphone.</div>
+    <div class="countdown-bar"><div class="countdown-fill" id="cd-fill-err" style="width:100%"></div></div>
+  </div>
+</div>
+
+<script>
+/* ── CONFIG ──
+   SOIGNANT_URL : URL de l'app soignant accessible par les téléphones.
+   ⚠ Doit être une URL https:// — les URLs file:// ne fonctionnent pas en NFC.
+
+   Option A — même déploiement Netlify (patient + soignant + borne sur le même site) :
+     Laisser SOIGNANT_URL_OVERRIDE vide → auto-détection par l'origine de la page.
+
+   Option B — URL personnalisée (si la borne tourne en local sur RPi) :
+     Décommenter et renseigner SOIGNANT_URL_OVERRIDE ci-dessous.
+*/
+const SOIGNANT_URL_OVERRIDE = 'https://medflow-soignant.netlify.app/';
+
+function getSoignantUrl() {
+  if (SOIGNANT_URL_OVERRIDE) return SOIGNANT_URL_OVERRIDE;
+  // Auto-détection si la borne est elle-même en https (Netlify)
+  if (location.protocol === 'https:') return location.origin + '/soignant/';
+  // Fallback localhost (tests)
+  return 'http://localhost:8080/soignant/';
+}
+const SOIGNANT_URL = getSoignantUrl();
+const FIREBASE_URL     = "https://medflow-98d3e-default-rtdb.europe-west1.firebasedatabase.app";
+const PYTHON_SERVICE   = "http://localhost:5000";
+
+/* ── NFC MAPPING ── */
+const NFC_KEY_UNMAP = {
+  p:'prenom', n:'nom', a:'age', ad:'adresse',
+  m:'motif', s:'symptomes', du:'temporalite',
+  ev:'intensite', lo:'localisation', at:'antecedents',
+  al:'allergies', tr:'traitements', hy:'hygiene', im:'impact',
+};
+const NFC_KEY_MAP = {
+  prenom:'p', nom:'n', age:'a', adresse:'ad',
+  motif:'m', symptomes:'s', temporalite:'du',
+  intensite:'ev', localisation:'lo', antecedents:'at',
+  allergies:'al', traitements:'tr', hygiene:'hy', impact:'im',
+};
+
+/* ── ÉTAT ── */
+let digits = [];
+let currentNfcUrl = '';
+
+/* ── HORLOGE ── */
+function updateClock() {
+  const t = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  ['clock','clock2'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = t; });
+}
+setInterval(updateClock, 1000); updateClock();
+
+/* ── NUMPAD ── */
+function pressKey(k) {
+  if (k === 'del') {
+    digits.pop();
+  } else if (k === 'ok') {
+    if (digits.length === 6) submitCode();
+    else shakeBoxes();
+    return;
+  } else {
+    if (digits.length < 6) digits.push(k);
+  }
+  renderBoxes();
+}
+
+function renderBoxes() {
+  for (let i = 0; i < 6; i++) {
+    const box = document.getElementById('cb' + i);
+    box.textContent = digits[i] || '';
+    box.className = 'code-box' + (digits[i] ? ' filled' : '') + (i === digits.length ? ' cursor' : '');
+  }
+  document.getElementById('status-msg').textContent = '';
+}
+
+function shakeBoxes() {
+  document.getElementById('status-msg').textContent = 'Entrez les 6 chiffres';
+  for (let i = 0; i < 6; i++) document.getElementById('cb' + i).style.borderColor = 'var(--red)';
+  setTimeout(() => { for (let i = 0; i < 6; i++) document.getElementById('cb' + i).style.borderColor = ''; }, 800);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key >= '0' && e.key <= '9') pressKey(e.key);
+  else if (e.key === 'Backspace')    pressKey('del');
+  else if (e.key === 'Enter')        pressKey('ok');
+});
+
+/* ── SUBMIT CODE ── */
+async function submitCode() {
+  const code = digits.join('');
+  showScreen('loading');
+
+  try {
+    const res = await fetch(`${FIREBASE_URL}/fiches/${code}.json`);
+    const obj = await res.json();
+    if (!obj || !obj.data) throw new Error('not found');
+
+    const nfcUrl = SOIGNANT_URL + '#ref/' + code;
+    currentNfcUrl = nfcUrl;
+    document.getElementById('nfc-url-text').textContent = nfcUrl;
+
+    await writeNfc(nfcUrl);
+  } catch (err) {
+    showError(
+      err.message === 'expired' ? 'Code expiré' : 'Code introuvable ou expiré',
+      err.message === 'expired'
+        ? 'Ce code a expiré. Générez-en un nouveau sur votre téléphone.'
+        : 'Vérifiez le code ou générez-en un nouveau depuis votre téléphone.'
+    );
+  }
+}
+
+/* ── ÉCRITURE NFC ── */
+async function writeNfc(url) {
+  // 1. Essayer le service Python (ACR122U)
+  try {
+    const health = await fetch(`${PYTHON_SERVICE}/health`, { signal: AbortSignal.timeout(1500) });
+    const hdata  = await health.json();
+    if (hdata.ok) {
+      showScreen('nfc');
+      const res  = await fetch(`${PYTHON_SERVICE}/write`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url }),
+        signal: AbortSignal.timeout(30000),
+      });
+      const data = await res.json();
+      if (data.ok) { showSuccess(); return; }
+      throw new Error(data.error || 'write failed');
+    }
+  } catch (e) {
+    if (e.name === 'AbortError' || e.name === 'TypeError') {
+      // Service Python non disponible → continuer vers Web NFC
+    } else if (e.message !== 'write failed') {
+      // Erreur réseau → continuer
+    } else {
+      showError('Erreur d\'écriture', 'La puce n\'a pas pu être encodée. Réessayez.');
+      return;
+    }
+  }
+
+  // 2. Essayer Web NFC (Android Chrome)
+  if ('NDEFReader' in window) {
+    showScreen('nfc');
+    try {
+      const ndef = new NDEFReader();
+      await ndef.write({ records: [{ recordType: 'url', data: url }] });
+      showSuccess();
+      return;
+    } catch (e) {
+      showError('Erreur NFC', e.message);
+      return;
+    }
+  }
+
+  // 3. Fallback : afficher l'URL à copier dans NFC Tools
+  showScreen('nfc');
+  document.getElementById('nfc-fallback').style.display = 'flex';
+}
+
+/* ── COPY URL ── */
+function copyUrl() {
+  navigator.clipboard.writeText(currentNfcUrl).then(() => {
+    const btn = document.getElementById('btn-copy');
+    btn.textContent = 'Copié !';
+    setTimeout(() => btn.textContent = 'Copier', 2000);
+  });
+}
+
+/* ── SCREENS ── */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+
+function showSuccess() {
+  showScreen('success');
+  countdown('cd-fill-ok', 5000, reset);
+}
+
+function showError(title, sub) {
+  document.getElementById('err-title').textContent = title;
+  document.getElementById('err-sub').textContent   = sub;
+  showScreen('error');
+  countdown('cd-fill-err', 3000, reset);
+}
+
+function countdown(fillId, ms, cb) {
+  const fill = document.getElementById(fillId);
+  fill.style.transition = 'none'; fill.style.width = '100%';
+  requestAnimationFrame(() => {
+    fill.style.transition = `width ${ms}ms linear`;
+    fill.style.width = '0%';
+  });
+  setTimeout(cb, ms);
+}
+
+function reset() {
+  digits = [];
+  currentNfcUrl = '';
+  document.getElementById('nfc-fallback').style.display = 'none';
+  renderBoxes();
+  showScreen('main');
+}
+
+/* ── INIT ── */
+renderBoxes();
+</script>
+</body>
+</html>

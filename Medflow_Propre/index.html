@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MedFlow · CHI Robert Ballanger</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#0E2D5A">
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════
+       ÉCRAN DE CONNEXION
+  ═══════════════════════════════════════ -->
+  <div id="login-screen">
+    <div class="login-card">
+
+      <div class="login-brand">
+        <div class="login-brand-icon"><i class="fas fa-heartbeat"></i></div>
+        <div>
+          <h1 class="login-brand-name">MedFlow</h1>
+          <p class="login-brand-sub">CHI Robert Ballanger · Aulnay-sous-Bois</p>
+        </div>
+      </div>
+
+      <p class="login-desc">
+        Alice, votre assistante IA, prépare votre dossier de pré-consultation
+        avant votre rendez-vous avec le médecin.
+      </p>
+
+      <div class="login-lang-section">
+        <p class="login-lang-title">
+          Choisissez votre langue &nbsp;·&nbsp; اختر لغتك &nbsp;·&nbsp; Choose your language
+        </p>
+        <div class="login-lang-grid">
+          <button class="lang-pill active" data-lang="fr" onclick="setLang('fr','🇫🇷','Français','fr-FR')">
+            <span class="lp-flag">🇫🇷</span><span class="lp-name">Français</span>
+          </button>
+          <button class="lang-pill" data-lang="ar" onclick="setLang('ar','🇸🇦','العربية','ar-SA')">
+            <span class="lp-flag">🇸🇦</span><span class="lp-name">العربية</span>
+          </button>
+          <button class="lang-pill" data-lang="en" onclick="setLang('en','🇬🇧','English','en-GB')">
+            <span class="lp-flag">🇬🇧</span><span class="lp-name">English</span>
+          </button>
+          <button class="lang-pill" data-lang="tr" onclick="setLang('tr','🇹🇷','Türkçe','tr-TR')">
+            <span class="lp-flag">🇹🇷</span><span class="lp-name">Türkçe</span>
+          </button>
+          <button class="lang-pill" data-lang="pt" onclick="setLang('pt','🇵🇹','Português','pt-PT')">
+            <span class="lp-flag">🇵🇹</span><span class="lp-name">Português</span>
+          </button>
+          <button class="lang-pill" data-lang="ro" onclick="setLang('ro','🇷🇴','Română','ro-RO')">
+            <span class="lp-flag">🇷🇴</span><span class="lp-name">Română</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="login-mode-toggle">
+        <p class="login-lang-title">Mode d'utilisation</p>
+        <div class="lmt-pill">
+          <button class="lmt-btn active" id="lmt-patient" onclick="selectMode('patient')">
+            <i class="fas fa-user"></i> Patient
+          </button>
+          <button class="lmt-btn" id="lmt-pro" onclick="selectMode('pro')">
+            <i class="fas fa-stethoscope"></i> Professionnel de santé
+          </button>
+        </div>
+      </div>
+
+      <button class="btn-primary btn-start-login" onclick="doLogin()">
+        <i class="fas fa-arrow-right"></i>
+        Commencer ma pré-consultation
+      </button>
+
+      <div class="login-demo-note">
+        <i class="fas fa-flask"></i>
+        Mode démonstration · Aucune donnée réelle transmise
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════
+       APPLICATION PRINCIPALE
+  ═══════════════════════════════════════ -->
+  <div id="app" class="hidden">
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-icon"><i class="fas fa-heartbeat"></i></div>
+        <div class="sidebar-brand-text">
+          <div class="sidebar-brand-name">MedFlow</div>
+          <div class="sidebar-brand-sub">CHI Robert Ballanger</div>
+        </div>
+      </div>
+
+      <div class="sidebar-mode-badge" id="sidebar-mode-badge">
+        <i class="fas fa-user" id="smb-icon"></i>
+        <span id="smb-text">Mode Patient</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <!-- Mode Patient -->
+        <div id="nav-patient">
+          <div class="nav-group-label">Parcours patient</div>
+          <div class="nav-item active" data-tab="tab-alice" onclick="openTab('tab-alice')">
+            <div class="nav-item-icon"><i class="fas fa-robot"></i></div>
+            <span class="nav-item-label">Alice</span>
+            <div class="nav-progress-tag" id="nav-alice-tag">0 / 14</div>
+          </div>
+          <div class="nav-item" data-tab="tab-fiche" onclick="openTab('tab-fiche')">
+            <div class="nav-item-icon"><i class="fas fa-file-medical-alt"></i></div>
+            <span class="nav-item-label">Ma Fiche</span>
+            <div class="nav-check hidden" id="nav-fiche-check"><i class="fas fa-check"></i></div>
+          </div>
+          <div class="nav-group-label">Organisation</div>
+          <div class="nav-item" data-tab="tab-rdv" onclick="openTab('tab-rdv')">
+            <div class="nav-item-icon"><i class="fas fa-calendar-alt"></i></div>
+            <span class="nav-item-label">Rendez-vous</span>
+            <div class="nav-dot"></div>
+          </div>
+          <div class="nav-item" data-tab="tab-docs" onclick="openTab('tab-docs')">
+            <div class="nav-item-icon"><i class="fas fa-folder-open"></i></div>
+            <span class="nav-item-label">Documents</span>
+          </div>
+          <div class="nav-group-label">Accessibilité</div>
+          <div class="nav-item" data-tab="tab-trad" onclick="openTab('tab-trad')">
+            <div class="nav-item-icon"><i class="fas fa-language"></i></div>
+            <span class="nav-item-label">Traducteur</span>
+          </div>
+        </div>
+
+        <!-- Mode Professionnel -->
+        <div id="nav-pro" style="display:none">
+          <div class="nav-group-label">Consultation</div>
+          <div class="nav-item" data-tab="tab-pro-dashboard" onclick="openTab('tab-pro-dashboard')">
+            <div class="nav-item-icon"><i class="fas fa-chart-line"></i></div>
+            <span class="nav-item-label">Tableau de bord</span>
+          </div>
+          <div class="nav-item" data-tab="tab-pro-queue" onclick="openTab('tab-pro-queue')">
+            <div class="nav-item-icon"><i class="fas fa-users"></i></div>
+            <span class="nav-item-label">File d'attente</span>
+            <div class="nav-progress-tag" id="nav-queue-tag" style="display:none">1</div>
+          </div>
+          <div class="nav-item" data-tab="tab-pro-notes" onclick="openTab('tab-pro-notes')">
+            <div class="nav-item-icon"><i class="fas fa-notes-medical"></i></div>
+            <span class="nav-item-label">Notes cliniques</span>
+          </div>
+          <div class="nav-group-label">Outils</div>
+          <div class="nav-item" data-tab="tab-rdv" onclick="openTab('tab-rdv')">
+            <div class="nav-item-icon"><i class="fas fa-calendar-alt"></i></div>
+            <span class="nav-item-label">Agenda</span>
+            <div class="nav-dot"></div>
+          </div>
+          <div class="nav-item" data-tab="tab-trad" onclick="openTab('tab-trad')">
+            <div class="nav-item-icon"><i class="fas fa-language"></i></div>
+            <span class="nav-item-label">Traducteur</span>
+          </div>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-patient-card" id="sidebar-patient" style="display:none">
+          <div class="spc-avatar"><i class="fas fa-user-circle"></i></div>
+          <div class="spc-info">
+            <div class="spc-name" id="spc-name">—</div>
+            <div class="spc-meta">Consultation en cours</div>
+          </div>
+        </div>
+        <div class="sidebar-hospital-tag">
+          <i class="fas fa-hospital-alt"></i>
+          Aulnay-sous-Bois · 93600
+        </div>
+      </div>
+    </aside>
+
+    <!-- ZONE PRINCIPALE -->
+    <div class="main">
+
+      <!-- HEADER -->
+      <header class="header">
+        <button class="hamburger-btn" onclick="toggleSidebar()" aria-label="Menu">
+          <i class="fas fa-bars"></i>
+        </button>
+        <div class="header-breadcrumb">
+          <span class="hdr-section" id="hdr-section">Alice</span>
+          <span class="hdr-sep"><i class="fas fa-chevron-right"></i></span>
+          <span class="hdr-subsection" id="hdr-subsection">Pré-consultation IA</span>
+        </div>
+        <div class="header-right">
+          <div class="mode-pill-toggle">
+            <button class="mpt-btn active" id="mpt-patient" onclick="setMode('patient')" title="Mode Patient">
+              <i class="fas fa-user"></i>
+              <span class="mpt-label">Patient</span>
+            </button>
+            <button class="mpt-btn" id="mpt-pro" onclick="setMode('pro')" title="Mode Professionnel">
+              <i class="fas fa-stethoscope"></i>
+              <span class="mpt-label">Pro</span>
+            </button>
+          </div>
+          <button class="hdr-lang-btn" onclick="openModal('modal-lang')">
+            <span id="hdr-flag">🇫🇷</span>
+            <span id="hdr-lang-name">Français</span>
+            <i class="fas fa-chevron-down"></i>
+          </button>
+          <div class="hdr-date-badge" id="hdr-date"></div>
+        </div>
+      </header>
+
+      <!-- CONTENU -->
+      <main class="content" id="app-content">
+
+
+        <!-- ═══ ONGLET : ALICE ═══ -->
+        <section class="tab-panel active" id="tab-alice">
+
+          <!-- Barre de progression -->
+          <div class="alice-progress">
+            <div class="ap-top">
+              <div class="ap-alice-status">
+                <div class="ap-online-dot"></div>
+                <span class="ap-alice-name">Alice</span>
+                <span class="ap-powered">Mistral AI</span>
+              </div>
+              <div class="ap-step-info">
+                <span class="ap-step-label" id="ap-label">En attente</span>
+                <span class="ap-step-count" id="ap-count">0 / 14</span>
+              </div>
+            </div>
+            <div class="ap-track" id="ap-track"></div>
+          </div>
+
+          <!-- Corps : 2 colonnes -->
+          <div class="alice-columns">
+
+            <!-- Colonne gauche : Chat -->
+            <div class="chat-col">
+              <div class="chat-messages" id="chat-messages">
+                <div class="typing-dots hidden" id="typing-dots">
+                  <span></span><span></span><span></span>
+                </div>
+              </div>
+              <div class="chat-input-row">
+                <input
+                  type="text"
+                  class="chat-input"
+                  id="chat-input"
+                  placeholder="Tapez votre réponse…"
+                  autocomplete="off"
+                  onkeydown="if(event.key==='Enter') sendMessage()"
+                >
+                <button class="btn-send" id="btn-send" onclick="sendMessage()">
+                  <i class="fas fa-paper-plane"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Colonne droite : Aperçu fiche live -->
+            <div class="preview-col">
+              <div class="preview-header">
+                <div class="preview-hdr-left">
+                  <i class="fas fa-file-medical-alt"></i>
+                  <span>Aperçu · Fiche en cours</span>
+                </div>
+                <div class="preview-status-badge" id="preview-status">
+                  <span class="psb-dot waiting"></span>
+                  <span id="psb-text">En attente</span>
+                </div>
+              </div>
+
+              <div class="preview-body" id="preview-body">
+
+                <div class="pv-section">
+                  <div class="pv-section-title">
+                    <i class="fas fa-id-card"></i> Identité administrative
+                  </div>
+                  <div class="pv-grid">
+                    <div class="pv-field">
+                      <div class="pv-lbl">Prénom</div>
+                      <div class="pv-val empty" id="pv-prenom">—</div>
+                    </div>
+                    <div class="pv-field">
+                      <div class="pv-lbl">Nom</div>
+                      <div class="pv-val empty" id="pv-nom">—</div>
+                    </div>
+                    <div class="pv-field">
+                      <div class="pv-lbl">Âge</div>
+                      <div class="pv-val empty" id="pv-age">—</div>
+                    </div>
+                    <div class="pv-field">
+                      <div class="pv-lbl">Adresse</div>
+                      <div class="pv-val empty" id="pv-adresse">—</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pv-section">
+                  <div class="pv-section-title">
+                    <i class="fas fa-stethoscope"></i> Anamnèse médicale
+                  </div>
+                  <div class="pv-grid">
+                    <div class="pv-field pv-full">
+                      <div class="pv-lbl">Motif de consultation</div>
+                      <div class="pv-val empty" id="pv-motif">—</div>
+                    </div>
+                    <div class="pv-field pv-full">
+                      <div class="pv-lbl">Symptômes</div>
+                      <div class="pv-val empty" id="pv-symptomes">—</div>
+                    </div>
+                    <div class="pv-field">
+                      <div class="pv-lbl">Durée</div>
+                      <div class="pv-val empty" id="pv-temporalite">—</div>
+                    </div>
+                    <div class="pv-field">
+                      <div class="pv-lbl">Douleur EVA</div>
+                      <div class="pv-val empty" id="pv-intensite">—</div>
+                    </div>
+                    <div class="pv-field pv-full">
+                      <div class="pv-lbl">Localisation</div>
+                      <div class="pv-val empty" id="pv-localisation">—</div>
+                    </div>
+                    <div class="pv-field">
+                      <div class="pv-lbl">Antécédents</div>
+                      <div class="pv-val empty" id="pv-antecedents">—</div>
+                    </div>
+                    <div class="pv-field">
+                      <div class="pv-lbl">Allergies</div>
+                      <div class="pv-val empty" id="pv-allergies">—</div>
+                    </div>
+                    <div class="pv-field pv-full">
+                      <div class="pv-lbl">Traitements en cours</div>
+                      <div class="pv-val empty" id="pv-traitements">—</div>
+                    </div>
+                    <div class="pv-field">
+                      <div class="pv-lbl">Hygiène de vie</div>
+                      <div class="pv-val empty" id="pv-hygiene">—</div>
+                    </div>
+                    <div class="pv-field">
+                      <div class="pv-lbl">Impact quotidien</div>
+                      <div class="pv-val empty" id="pv-impact">—</div>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+
+              <div class="preview-footer hidden" id="preview-footer">
+                <button class="btn-pdf" onclick="generatePDF()">
+                  <i class="fas fa-download"></i> Télécharger le PDF
+                </button>
+                <button class="btn-outline" onclick="openTab('tab-fiche')">
+                  <i class="fas fa-eye"></i> Fiche complète
+                </button>
+                <button class="btn-nfc-open" onclick="openNfcModal()">
+                  <i class="fas fa-wifi fa-rotate-90"></i> Encoder NFC
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+
+        <!-- ═══ ONGLET : FICHE ═══ -->
+        <section class="tab-panel" id="tab-fiche">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Ma Fiche Médicale</h1>
+              <p class="page-sub">Pré-consultation générée par Alice · À remettre au médecin à l'entrée</p>
+            </div>
+            <div class="fiche-actions">
+              <button class="btn-primary hidden" id="btn-fiche-pdf" onclick="generatePDF()">
+                <i class="fas fa-download"></i> Télécharger le PDF
+              </button>
+              <button class="btn-nfc-open hidden" id="btn-fiche-nfc" onclick="openNfcModal()">
+                <i class="fas fa-wifi fa-rotate-90"></i> Encoder NFC
+              </button>
+            </div>
+          </div>
+          <div id="fiche-container">
+            <div class="empty-state">
+              <div class="empty-icon"><i class="fas fa-file-medical-alt"></i></div>
+              <h3>Aucune fiche générée</h3>
+              <p>Complétez d'abord la conversation avec Alice pour générer<br>votre fiche de pré-consultation.</p>
+              <button class="btn-primary" onclick="openTab('tab-alice', document.querySelector('[data-tab=tab-alice]'))">
+                <i class="fas fa-robot"></i> Parler à Alice
+              </button>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- ═══ ONGLET : RDV ═══ -->
+        <section class="tab-panel" id="tab-rdv">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Rendez-vous</h1>
+              <p class="page-sub">Aujourd'hui et à venir · CHI Robert Ballanger</p>
+            </div>
+          </div>
+
+          <div class="timeline-group">
+            <div class="timeline-day-label">
+              <i class="fas fa-sun"></i> Aujourd'hui · 25 février 2026
+            </div>
+
+            <div class="rdv-row done">
+              <div class="rdv-time-col">
+                <div class="rdv-time">09h30</div>
+                <div class="rdv-icon-done"><i class="fas fa-check"></i></div>
+              </div>
+              <div class="rdv-connector"></div>
+              <div class="rdv-card-body">
+                <div class="rdv-card-inner">
+                  <div class="rdv-svc-icon blue"><i class="fas fa-vials"></i></div>
+                  <div class="rdv-info">
+                    <div class="rdv-name">Examen sanguin</div>
+                    <div class="rdv-loc"><i class="fas fa-location-dot"></i> Laboratoire · Rez-de-chaussée</div>
+                  </div>
+                  <span class="rdv-badge badge-done">Terminé</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="rdv-row current">
+              <div class="rdv-time-col">
+                <div class="rdv-time">10h00</div>
+                <div class="rdv-icon-current"><i class="fas fa-circle-dot"></i></div>
+              </div>
+              <div class="rdv-connector active"></div>
+              <div class="rdv-card-body highlight">
+                <div class="rdv-card-inner">
+                  <div class="rdv-svc-icon red"><i class="fas fa-heartbeat"></i></div>
+                  <div class="rdv-info">
+                    <div class="rdv-name">Dr. Martin · Cardiologie</div>
+                    <div class="rdv-loc"><i class="fas fa-location-dot"></i> Bâtiment A · Salle 3</div>
+                  </div>
+                  <span class="rdv-badge badge-soon"><i class="fas fa-bell"></i> Dans 10 min</span>
+                </div>
+                <div class="rdv-notice">
+                  <i class="fas fa-info-circle"></i>
+                  Préparez votre fiche MedFlow à remettre au médecin
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="timeline-group upcoming-group">
+            <div class="timeline-day-label upcoming">
+              <i class="fas fa-calendar"></i> À venir
+            </div>
+
+            <div class="rdv-row upcoming">
+              <div class="rdv-time-col">
+                <div class="rdv-time">14h00</div>
+                <div class="rdv-date-mini">28 fév.</div>
+                <div class="rdv-icon-upcoming"><i class="fas fa-circle"></i></div>
+              </div>
+              <div class="rdv-connector"></div>
+              <div class="rdv-card-body">
+                <div class="rdv-card-inner">
+                  <div class="rdv-svc-icon purple"><i class="fas fa-magnet"></i></div>
+                  <div class="rdv-info">
+                    <div class="rdv-name">IRM Cervicale</div>
+                    <div class="rdv-loc"><i class="fas fa-location-dot"></i> Service Imagerie · Salle 12</div>
+                  </div>
+                  <span class="rdv-badge badge-upcoming">Vendredi</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="rdv-row upcoming">
+              <div class="rdv-time-col">
+                <div class="rdv-time">11h00</div>
+                <div class="rdv-date-mini">2 mars</div>
+                <div class="rdv-icon-upcoming"><i class="fas fa-circle"></i></div>
+              </div>
+              <div class="rdv-connector"></div>
+              <div class="rdv-card-body">
+                <div class="rdv-card-inner">
+                  <div class="rdv-svc-icon teal"><i class="fas fa-microscope"></i></div>
+                  <div class="rdv-info">
+                    <div class="rdv-name">Dr. Dubois · Dermatologie</div>
+                    <div class="rdv-loc"><i class="fas fa-location-dot"></i> Bâtiment B · Salle 5</div>
+                  </div>
+                  <span class="rdv-badge badge-upcoming">Lundi</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- ═══ ONGLET : DOCUMENTS ═══ -->
+        <section class="tab-panel" id="tab-docs">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Mes Documents</h1>
+              <p class="page-sub">Ordonnances, résultats et factures centralisés</p>
+            </div>
+          </div>
+
+          <div class="docs-section">
+            <div class="docs-sec-header">
+              <div class="docs-sec-title">
+                <i class="fas fa-file-prescription"></i> Ordonnances
+              </div>
+              <button class="btn-add" onclick="openAddDoc('ordonnance')">
+                <i class="fas fa-plus"></i> Ajouter
+              </button>
+            </div>
+            <div id="list-ordonnances">
+              <div class="doc-card">
+                <div class="doc-icon-wrap doc-blue"><i class="fas fa-file-prescription"></i></div>
+                <div class="doc-info">
+                  <div class="doc-name">Paracétamol 1g · 3×/jour</div>
+                  <div class="doc-meta">Dr. Martin &nbsp;·&nbsp; 15 fév. 2026</div>
+                </div>
+                <div class="doc-btns">
+                  <button class="btn-doc-ghost"><i class="fas fa-eye"></i> Voir</button>
+                  <button class="btn-doc-fill"><i class="fas fa-download"></i> PDF</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="docs-section">
+            <div class="docs-sec-header">
+              <div class="docs-sec-title">
+                <i class="fas fa-vials"></i> Résultats d'examens
+              </div>
+              <button class="btn-add" onclick="openAddDoc('examen')">
+                <i class="fas fa-plus"></i> Ajouter
+              </button>
+            </div>
+            <div id="list-examens">
+              <div class="doc-card">
+                <div class="doc-icon-wrap doc-teal"><i class="fas fa-vials"></i></div>
+                <div class="doc-info">
+                  <div class="doc-name">Analyse sanguine complète</div>
+                  <div class="doc-meta">Labo Bio26 &nbsp;·&nbsp; 20 fév. 2026</div>
+                </div>
+                <div class="doc-btns">
+                  <button class="btn-doc-ghost"><i class="fas fa-eye"></i> Voir</button>
+                  <button class="btn-doc-fill"><i class="fas fa-download"></i> PDF</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="docs-section">
+            <div class="docs-sec-header">
+              <div class="docs-sec-title">
+                <i class="fas fa-file-invoice-dollar"></i> Factures
+              </div>
+              <button class="btn-add" onclick="openAddDoc('facture')">
+                <i class="fas fa-plus"></i> Ajouter
+              </button>
+            </div>
+            <div id="list-factures">
+              <div class="doc-card invoice-card">
+                <div class="doc-icon-wrap doc-orange"><i class="fas fa-file-invoice"></i></div>
+                <div class="doc-info">
+                  <div class="doc-name-row">
+                    <span class="doc-name">Hospitalisation Fév. 2026</span>
+                    <span class="inv-badge paid">Payée</span>
+                  </div>
+                  <div class="doc-meta">CHI &nbsp;·&nbsp; INV-2026-02-4567</div>
+                  <div class="inv-amounts">
+                    <span>Total : <b>2 000 €</b></span>
+                    <span class="inv-sep">·</span>
+                    <span>Remb. : <b>1 900 €</b></span>
+                    <span class="inv-sep">·</span>
+                    <span class="inv-reste">Reste : <b>100 €</b></span>
+                  </div>
+                </div>
+                <div class="doc-btns">
+                  <button class="btn-doc-ghost"><i class="fas fa-eye"></i> Détails</button>
+                  <button class="btn-doc-fill"><i class="fas fa-download"></i> PDF</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- ═══ ONGLET : TRADUCTEUR ═══ -->
+        <section class="tab-panel" id="tab-trad">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Traducteur Médical</h1>
+              <p class="page-sub">130+ nationalités accueillies · Powered by Mistral AI</p>
+            </div>
+          </div>
+
+          <div class="trad-layout">
+
+            <!-- Panneau gauche : saisie -->
+            <div class="trad-input-panel">
+
+              <div class="trad-block">
+                <div class="trad-block-label">Langue cible</div>
+                <div class="trad-lang-grid" id="trad-lang-grid">
+                  <button class="trad-lang-btn active" data-tgt="ar" onclick="setTradLang(this,'ar')">🇸🇦 Arabe</button>
+                  <button class="trad-lang-btn" data-tgt="en" onclick="setTradLang(this,'en')">🇬🇧 Anglais</button>
+                  <button class="trad-lang-btn" data-tgt="tr" onclick="setTradLang(this,'tr')">🇹🇷 Turc</button>
+                  <button class="trad-lang-btn" data-tgt="pt" onclick="setTradLang(this,'pt')">🇵🇹 Portugais</button>
+                  <button class="trad-lang-btn" data-tgt="es" onclick="setTradLang(this,'es')">🇪🇸 Espagnol</button>
+                  <button class="trad-lang-btn" data-tgt="ro" onclick="setTradLang(this,'ro')">🇷🇴 Roumain</button>
+                </div>
+              </div>
+
+              <div class="trad-block">
+                <div class="trad-block-label">Phrases rapides</div>
+                <div class="trad-cats">
+                  <button class="trad-cat active" data-cat="douleur" onclick="switchTradCat(this,'douleur')">🤕 Douleur</button>
+                  <button class="trad-cat" data-cat="urgence" onclick="switchTradCat(this,'urgence')">🚨 Urgence</button>
+                  <button class="trad-cat" data-cat="navigation" onclick="switchTradCat(this,'navigation')">📍 Navigation</button>
+                  <button class="trad-cat" data-cat="medical" onclick="switchTradCat(this,'medical')">💊 Médical</button>
+                </div>
+                <div class="trad-phrases" id="trad-phrases"></div>
+              </div>
+
+              <div class="trad-block">
+                <div class="trad-block-label">Texte à traduire</div>
+                <textarea
+                  class="trad-textarea"
+                  id="trad-input"
+                  rows="4"
+                  placeholder="Écrivez ou cliquez sur une phrase rapide…"
+                ></textarea>
+              </div>
+
+              <button class="btn-translate" onclick="translateText()">
+                <i class="fas fa-language"></i> Traduire avec Alice
+              </button>
+
+            </div>
+
+            <!-- Panneau droit : résultat -->
+            <div class="trad-result-panel">
+              <div class="trad-empty" id="trad-empty">
+                <i class="fas fa-comments"></i>
+                <p>La traduction apparaîtra ici</p>
+              </div>
+              <div class="trad-result-box hidden" id="trad-result">
+                <div class="trb-header">
+                  <div class="trb-lang-tag" id="trb-lang">🇸🇦 Arabe</div>
+                  <button class="btn-copy" onclick="copyTranslation()">
+                    <i class="fas fa-copy"></i> Copier
+                  </button>
+                </div>
+                <div class="trb-text" id="trad-output" dir="auto"></div>
+                <div class="trb-footer">
+                  <i class="fas fa-robot"></i> Traduit par Alice · Mistral AI
+                </div>
+              </div>
+              <div class="trad-loading hidden" id="trad-loading">
+                <div class="trad-spinner"></div>
+                <p>Alice traduit…</p>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+
+        <!-- ═══ ONGLET PRO : TABLEAU DE BORD ═══ -->
+        <section class="tab-panel" id="tab-pro-dashboard">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Tableau de bord</h1>
+              <p class="page-sub">Dr. Martin · Cardiologie · <span id="pro-date-display"></span></p>
+            </div>
+            <div class="pro-mode-badge"><i class="fas fa-stethoscope"></i> Mode Professionnel</div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="stat-icon blue"><i class="fas fa-users"></i></div>
+              <div class="stat-val">8</div>
+              <div class="stat-lbl">Patients du jour</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+              <div class="stat-val">3</div>
+              <div class="stat-lbl">Consultés</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon orange"><i class="fas fa-clock"></i></div>
+              <div class="stat-val">4</div>
+              <div class="stat-lbl">En attente</div>
+            </div>
+            <div class="stat-card stat-alice">
+              <div class="stat-icon teal"><i class="fas fa-robot"></i></div>
+              <div class="stat-val" id="alice-fiche-count">0</div>
+              <div class="stat-lbl">Fiches Alice</div>
+            </div>
+          </div>
+
+          <div class="pro-section">
+            <div class="pro-sec-hdr">
+              <div class="pro-sec-hdr-left">
+                <i class="fas fa-robot"></i> Fiches pré-consultation reçues
+              </div>
+              <span class="pro-sec-badge hidden" id="pro-fiche-badge">1 nouvelle</span>
+            </div>
+            <div id="pro-fiche-list">
+              <div class="pro-empty">
+                <i class="fas fa-inbox"></i>
+                <p>Les fiches Alice des patients apparaîtront ici en temps réel</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="pro-section">
+            <div class="pro-sec-hdr">
+              <div class="pro-sec-hdr-left"><i class="fas fa-calendar-check"></i> Prochains rendez-vous</div>
+            </div>
+            <div class="pro-rdv-list">
+              <div class="pro-rdv-item">
+                <div class="pro-rdv-time">10h30</div>
+                <div class="pro-rdv-info">
+                  <div class="pro-rdv-name">M. Kaya, Yilmaz</div>
+                  <div class="pro-rdv-type">Consultation cardiologie · Salle 3</div>
+                </div>
+                <span class="rdv-badge badge-soon"><i class="fas fa-bell"></i> Dans 25 min</span>
+              </div>
+              <div class="pro-rdv-item">
+                <div class="pro-rdv-time">11h00</div>
+                <div class="pro-rdv-info">
+                  <div class="pro-rdv-name">Mme Dubois, Marie</div>
+                  <div class="pro-rdv-type">Suivi post-opératoire · Salle 3</div>
+                </div>
+                <span class="rdv-badge badge-upcoming">Dans 55 min</span>
+              </div>
+              <div class="pro-rdv-item">
+                <div class="pro-rdv-time">11h30</div>
+                <div class="pro-rdv-info">
+                  <div class="pro-rdv-name">M. Benali, Ahmed</div>
+                  <div class="pro-rdv-type">Première consultation · Salle 3</div>
+                </div>
+                <span class="rdv-badge badge-upcoming">Dans 1h25</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- ═══ ONGLET PRO : FILE D'ATTENTE ═══ -->
+        <section class="tab-panel" id="tab-pro-queue">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">File d'attente</h1>
+              <p class="page-sub">Patients du jour · CHI Robert Ballanger</p>
+            </div>
+          </div>
+
+          <div class="queue-filters">
+            <button class="qf-btn active">Tous (4)</button>
+            <button class="qf-btn">En attente (2)</button>
+            <button class="qf-btn">En consultation (1)</button>
+            <button class="qf-btn">Terminé (1)</button>
+          </div>
+
+          <div class="queue-list">
+            <!-- Slot dynamique Alice -->
+            <div id="queue-dynamic"></div>
+
+            <!-- Patients statiques démo -->
+            <div class="queue-card">
+              <div class="qc-status-dot in-consult"></div>
+              <div class="qc-avatar"><i class="fas fa-user-circle"></i></div>
+              <div class="qc-info">
+                <div class="qc-name">Kaya, Yilmaz</div>
+                <div class="qc-meta">67 ans · Arrivé à 09h55</div>
+                <div class="qc-motif">Hypertension artérielle · suivi mensuel</div>
+              </div>
+              <div class="qc-eva-badge eva-ok">EVA 3</div>
+              <span class="qc-status-label in-consult-label">En consultation</span>
+            </div>
+
+            <div class="queue-card">
+              <div class="qc-status-dot done-dot"></div>
+              <div class="qc-avatar"><i class="fas fa-user-circle"></i></div>
+              <div class="qc-info">
+                <div class="qc-name">Dubois, Marie</div>
+                <div class="qc-meta">45 ans · Arrivée à 09h15</div>
+                <div class="qc-motif">Douleurs thoraciques irradiantes</div>
+              </div>
+              <div class="qc-eva-badge eva-danger">EVA 8</div>
+              <span class="qc-status-label done-label">Terminé</span>
+            </div>
+
+            <div class="queue-card">
+              <div class="qc-status-dot waiting-dot"></div>
+              <div class="qc-avatar"><i class="fas fa-user-circle"></i></div>
+              <div class="qc-info">
+                <div class="qc-name">Benali, Ahmed</div>
+                <div class="qc-meta">32 ans · Arrivé à 10h10</div>
+                <div class="qc-motif">Fièvre persistante depuis 5 jours</div>
+              </div>
+              <div class="qc-eva-badge eva-warn">EVA 5</div>
+              <button class="btn-primary qc-consult-btn" onclick="openTab('tab-pro-notes')">
+                <i class="fas fa-stethoscope"></i> Consulter
+              </button>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- ═══ ONGLET PRO : NOTES CLINIQUES ═══ -->
+        <section class="tab-panel" id="tab-pro-notes">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Notes cliniques</h1>
+              <p class="page-sub">Observations et compte-rendu · Dr. Martin</p>
+            </div>
+          </div>
+
+          <div class="notes-layout">
+            <div class="notes-ref-panel" id="notes-ref-panel">
+              <div class="notes-ref-empty" id="notes-ref-empty">
+                <i class="fas fa-file-medical-alt"></i>
+                <p>Complétez la pré-consultation avec Alice pour voir la fiche patient ici</p>
+                <button class="btn-outline" onclick="setMode('patient'); openTab('tab-alice')">
+                  <i class="fas fa-robot"></i> Ouvrir Alice
+                </button>
+              </div>
+              <div class="notes-ref-content hidden" id="notes-ref-content"></div>
+            </div>
+
+            <div class="notes-editor">
+              <div class="notes-editor-hdr">
+                <div class="neh-left"><i class="fas fa-pen-alt"></i> Notes du Dr. Martin</div>
+                <div class="neh-right">
+                  <span class="neh-ts">Aujourd'hui</span>
+                  <button class="btn-voice-start" id="voice-start-btn" onclick="startVoiceNote()" title="Démarrer une note vocale structurée par IA">
+                    <i class="fas fa-microphone"></i>
+                    <span>Note vocale IA</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- ─── Panel d'enregistrement vocal ─── -->
+              <div class="voice-panel hidden" id="voice-panel">
+                <div class="voice-panel-hdr">
+                  <div class="voice-rec-dot" id="voice-rec-dot"></div>
+                  <span class="voice-rec-label" id="voice-rec-label">Enregistrement en cours</span>
+                  <span class="voice-timer" id="voice-timer">0:00</span>
+                  <button class="voice-stop-btn" id="voice-stop-btn" onclick="stopVoiceNote()">
+                    <i class="fas fa-wand-magic-sparkles"></i> Structurer
+                  </button>
+                </div>
+                <div class="voice-transcript" id="voice-transcript">
+                  <span class="vt-placeholder">Parlez maintenant…</span>
+                </div>
+              </div>
+
+              <textarea class="notes-textarea" id="notes-textarea"
+                placeholder="Observations cliniques, diagnostic différentiel, plan de traitement…&#10;&#10;Exemple : Patient se présente pour..."></textarea>
+              <div class="notes-quick-obs">
+                <div class="nqo-label">Observations rapides</div>
+                <div class="nqo-grid">
+                  <label class="nqo-chip"><input type="checkbox"> Auscultation normale</label>
+                  <label class="nqo-chip"><input type="checkbox"> TA stable</label>
+                  <label class="nqo-chip"><input type="checkbox"> FC régulière</label>
+                  <label class="nqo-chip"><input type="checkbox"> SpO₂ &gt; 95%</label>
+                  <label class="nqo-chip"><input type="checkbox"> Douleur thoracique</label>
+                  <label class="nqo-chip"><input type="checkbox"> Ordonnance émise</label>
+                  <label class="nqo-chip"><input type="checkbox"> Examens prescrits</label>
+                  <label class="nqo-chip"><input type="checkbox"> Hospitalisé</label>
+                </div>
+              </div>
+              <div class="notes-actions">
+                <button class="btn-cancel" onclick="document.getElementById('notes-textarea').value=''">Effacer</button>
+                <button class="btn-primary" onclick="this.innerHTML='<i class=\'fas fa-check\'></i> Sauvegardé'">
+                  <i class="fas fa-save"></i> Sauvegarder
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+
+      </main>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════
+       MODALES
+  ═══════════════════════════════════════ -->
+
+  <!-- Sélecteur de langue -->
+  <div class="modal-overlay" id="modal-lang" onclick="if(event.target===this) closeModal('modal-lang')">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <h3 class="modal-title">Choisir la langue</h3>
+      <div class="lang-modal-list">
+        <div class="lm-row sel" id="lm-fr" onclick="setLang('fr','🇫🇷','Français','fr-FR')">
+          <span class="lm-flag">🇫🇷</span>
+          <div class="lm-names"><div class="lm-name">Français</div><div class="lm-native">Français</div></div>
+          <i class="fas fa-check lm-check"></i>
+        </div>
+        <div class="lm-row" id="lm-ar" onclick="setLang('ar','🇸🇦','العربية','ar-SA')">
+          <span class="lm-flag">🇸🇦</span>
+          <div class="lm-names"><div class="lm-name">Arabe</div><div class="lm-native">العربية</div></div>
+          <i class="fas fa-check lm-check"></i>
+        </div>
+        <div class="lm-row" id="lm-en" onclick="setLang('en','🇬🇧','English','en-GB')">
+          <span class="lm-flag">🇬🇧</span>
+          <div class="lm-names"><div class="lm-name">Anglais</div><div class="lm-native">English</div></div>
+          <i class="fas fa-check lm-check"></i>
+        </div>
+        <div class="lm-row" id="lm-tr" onclick="setLang('tr','🇹🇷','Türkçe','tr-TR')">
+          <span class="lm-flag">🇹🇷</span>
+          <div class="lm-names"><div class="lm-name">Turc</div><div class="lm-native">Türkçe</div></div>
+          <i class="fas fa-check lm-check"></i>
+        </div>
+        <div class="lm-row" id="lm-pt" onclick="setLang('pt','🇵🇹','Português','pt-PT')">
+          <span class="lm-flag">🇵🇹</span>
+          <div class="lm-names"><div class="lm-name">Portugais</div><div class="lm-native">Português</div></div>
+          <i class="fas fa-check lm-check"></i>
+        </div>
+        <div class="lm-row" id="lm-ro" onclick="setLang('ro','🇷🇴','Română','ro-RO')">
+          <span class="lm-flag">🇷🇴</span>
+          <div class="lm-names"><div class="lm-name">Roumain</div><div class="lm-native">Română</div></div>
+          <i class="fas fa-check lm-check"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ajout de document -->
+  <div class="modal-overlay" id="modal-add-doc" onclick="if(event.target===this) closeModal('modal-add-doc')">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <h3 class="modal-title" id="modal-doc-title">Ajouter un document</h3>
+      <form id="form-add-doc" onsubmit="submitAddDoc(event)">
+        <input type="hidden" id="doc-type-input">
+        <div class="form-field">
+          <label>Nom du document *</label>
+          <input type="text" id="doc-name" required placeholder="Ex : Ordonnance Dr. Martin">
+        </div>
+        <div class="form-field">
+          <label>Date</label>
+          <input type="date" id="doc-date">
+        </div>
+        <div class="form-field hidden" id="field-inv-status">
+          <label>Statut de paiement</label>
+          <select id="inv-status">
+            <option value="paid">✅ Payée</option>
+            <option value="part">🔄 Partielle</option>
+            <option value="pend">⏳ En attente</option>
+          </select>
+        </div>
+        <div class="form-row hidden" id="field-inv-amounts">
+          <div class="form-field">
+            <label>Montant total (€)</label>
+            <input type="number" id="inv-total" step="0.01" min="0" placeholder="0.00">
+          </div>
+          <div class="form-field">
+            <label>Reste à charge (€)</label>
+            <input type="number" id="inv-reste" step="0.01" min="0" placeholder="0.00">
+          </div>
+        </div>
+        <div class="form-field">
+          <label>Notes (optionnel)</label>
+          <textarea id="doc-notes" rows="2" placeholder="Informations complémentaires…"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" onclick="closeModal('modal-add-doc')">Annuler</button>
+          <button type="submit" class="btn-primary">Ajouter</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- Navigation mobile basse -->
+  <nav class="mobile-bottom-nav" id="mobile-bottom-nav">
+    <div class="mbn-item active" data-tab="tab-alice" onclick="openTab('tab-alice')">
+      <i class="fas fa-robot"></i>
+      <span>Alice</span>
+    </div>
+    <div class="mbn-item" data-tab="tab-fiche" onclick="openTab('tab-fiche')">
+      <i class="fas fa-file-medical-alt"></i>
+      <span>Fiche</span>
+    </div>
+    <div class="mbn-item" data-tab="tab-rdv" onclick="openTab('tab-rdv')">
+      <i class="fas fa-calendar-alt"></i>
+      <span>Agenda</span>
+    </div>
+    <div class="mbn-item" data-tab="tab-docs" onclick="openTab('tab-docs')">
+      <i class="fas fa-folder-open"></i>
+      <span>Docs</span>
+    </div>
+    <div class="mbn-item" data-tab="tab-trad" onclick="openTab('tab-trad')">
+      <i class="fas fa-language"></i>
+      <span>Trad.</span>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════════════════════════
+       MODALE NFC — ENCODAGE
+  ═══════════════════════════════════════ -->
+  <div id="modal-nfc" class="modal-overlay">
+    <div class="modal-sheet nfc-modal-sheet">
+      <div class="modal-handle"></div>
+
+      <div class="nfc-modal-top">
+        <div class="nfc-modal-icon"><i class="fas fa-wifi fa-rotate-90"></i></div>
+        <div>
+          <h2 class="nfc-modal-title">Encoder la puce NFC</h2>
+          <p class="nfc-modal-sub">Associez cette fiche à une puce patient</p>
+        </div>
+      </div>
+
+      <!-- Chargement -->
+      <div id="nfc-loading" class="nfc-loading">
+        <i class="fas fa-spinner fa-spin"></i> Génération en cours…
+      </div>
+
+      <!-- Options après génération -->
+      <div id="nfc-options" class="nfc-options hidden">
+
+        <!-- Option A : Web NFC direct (Android Chrome uniquement) -->
+        <div id="nfc-option-direct" class="nfc-option-card hidden">
+          <div class="nfc-opt-header">
+            <div class="nfc-opt-icon-wrap"><i class="fas fa-mobile-alt"></i></div>
+            <div>
+              <div class="nfc-opt-title">Écrire sur ce téléphone</div>
+              <div class="nfc-opt-sub">Android Chrome — approchez la puce du dos de l'écran</div>
+            </div>
+          </div>
+          <button class="btn-primary btn-nfc-android" id="btn-write-direct" onclick="writeNfcDirect()">
+            <i class="fas fa-wifi fa-rotate-90"></i> Approchez la puce maintenant
+          </button>
+        </div>
+
+        <!-- Option B : Code borne -->
+        <div class="nfc-option-card nfc-option-code">
+          <div class="nfc-opt-header">
+            <div class="nfc-opt-icon-wrap nfc-opt-icon-teal"><i class="fas fa-hashtag"></i></div>
+            <div>
+              <div class="nfc-opt-title">Code borne NFC</div>
+              <div class="nfc-opt-sub">Entrez ce code à la borne pour encoder votre puce</div>
+            </div>
+          </div>
+          <div id="nfc-code-display" class="nfc-code-display">— — — — — —</div>
+          <div id="nfc-code-hint" class="nfc-code-hint hidden">
+            <i class="fas fa-clock"></i> Valable 30 minutes
+          </div>
+          <div id="nfc-code-error" class="nfc-code-error hidden">
+            <i class="fas fa-exclamation-circle"></i> Firebase non configuré — codes borne indisponibles
+          </div>
+        </div>
+
+        <!-- URL stockée en mémoire pour Web NFC (non affichée) -->
+        <span id="nfc-url-display" style="display:none"></span>
+
+      </div>
+
+      <button class="btn-outline nfc-close-btn" onclick="closeModal('modal-nfc')">
+        <i class="fas fa-check"></i> Fermer
+      </button>
+
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════
+       VIEWER NFC — FICHE SÉCURISÉE
+       (s'affiche quand le lien NFC est scanné)
+  ═══════════════════════════════════════ -->
+  <div id="nfc-viewer" class="nfc-viewer-overlay hidden">
+    <div class="nfc-viewer-card">
+
+      <div class="nfc-vh-header">
+        <div class="nfc-vh-brand-icon"><i class="fas fa-heartbeat"></i></div>
+        <div>
+          <div class="nfc-vh-brand-name">MedFlow</div>
+          <div class="nfc-vh-brand-sub">CHI Robert Ballanger</div>
+        </div>
+      </div>
+
+      <!-- Contenu fiche (affiché directement au scan) -->
+      <div id="nfc-fiche-content" class="nfc-fiche-content hidden"></div>
+
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════
+       BORNE NFC — MODE KIOSQUE
+       Activé par ?kiosk dans l'URL
+       ex: index.html?kiosk
+  ═══════════════════════════════════════ -->
+  <div id="kiosk-mode" class="kiosk-overlay hidden">
+    <div class="kiosk-card">
+
+      <div class="kiosk-brand">
+        <i class="fas fa-heartbeat"></i>
+        <div>
+          <div class="kiosk-brand-name">MedFlow</div>
+          <div class="kiosk-brand-sub">CHI Robert Ballanger</div>
+        </div>
+      </div>
+
+      <div id="kiosk-input-section">
+        <h1 class="kiosk-title">Borne d'encodage NFC</h1>
+        <p class="kiosk-sub">Entrez le code à 6 chiffres affiché sur votre téléphone</p>
+
+        <div class="kiosk-digits" id="kiosk-digits">
+          <input type="tel" class="kiosk-digit" maxlength="1" inputmode="numeric"
+                 oninput="kioskDigitInput(this)" onkeydown="kioskDigitKey(event,this)">
+          <input type="tel" class="kiosk-digit" maxlength="1" inputmode="numeric"
+                 oninput="kioskDigitInput(this)" onkeydown="kioskDigitKey(event,this)">
+          <input type="tel" class="kiosk-digit" maxlength="1" inputmode="numeric"
+                 oninput="kioskDigitInput(this)" onkeydown="kioskDigitKey(event,this)">
+          <div class="kiosk-sep">–</div>
+          <input type="tel" class="kiosk-digit" maxlength="1" inputmode="numeric"
+                 oninput="kioskDigitInput(this)" onkeydown="kioskDigitKey(event,this)">
+          <input type="tel" class="kiosk-digit" maxlength="1" inputmode="numeric"
+                 oninput="kioskDigitInput(this)" onkeydown="kioskDigitKey(event,this)">
+          <input type="tel" class="kiosk-digit" maxlength="1" inputmode="numeric"
+                 oninput="kioskDigitInput(this)" onkeydown="kioskDigitKey(event,this)">
+        </div>
+
+        <button class="btn-primary kiosk-btn" id="kiosk-submit-btn" onclick="submitKioskCode()">
+          <i class="fas fa-search"></i> Charger ma fiche
+        </button>
+      </div>
+
+      <div id="kiosk-status" class="kiosk-status hidden"></div>
+
+      <button class="kiosk-reset" onclick="kioskReset()">
+        <i class="fas fa-redo"></i> Nouveau code
+      </button>
+
+    </div>
+  </div>
+
+
+  <!-- Bibliothèques externes -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+  <!-- Scripts de l'application -->
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/alice.js"></script>
+  <script src="js/fiche.js"></script>
+  <script src="js/pdf.js"></script>
+  <script src="js/docs.js"></script>
+  <script src="js/translator.js"></script>
+  <script src="js/nfc.js"></script>
+  <script src="js/voice.js"></script>
+
+</body>
+</html>

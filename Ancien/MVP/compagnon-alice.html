@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" content="#2563EB">
+    <title>Compagnon Hospitalier</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        /* ══════════════════════════════════════
+           RESET + VARIABLES
+        ══════════════════════════════════════ */
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        :root {
+            --blue:        #2563EB;
+            --blue-d:      #1D4ED8;
+            --blue-l:      #EFF6FF;
+            --blue-xl:     #F8FBFF;
+            --green:       #10B981;
+            --green-d:     #059669;
+            --green-l:     #ECFDF5;
+            --orange:      #F59E0B;
+            --orange-l:    #FFFBEB;
+            --red:         #EF4444;
+            --red-l:       #FEF2F2;
+            --rose:        #E11D48;
+            --white:       #FFFFFF;
+            --bg:          #F8FAFC;
+            --surface:     #FFFFFF;
+            --text:        #0F172A;
+            --text-2:      #475569;
+            --text-3:      #94A3B8;
+            --border:      #E2E8F0;
+            --border-2:    #CBD5E1;
+            --shadow-sm:   0 1px 2px rgba(15,23,42,0.06);
+            --shadow:      0 2px 8px rgba(15,23,42,0.08);
+            --shadow-md:   0 4px 16px rgba(15,23,42,0.10);
+            --r:           14px;
+            --r-sm:        10px;
+            --r-xs:        8px;
+            --nav-h:       68px;
+            --hdr-h:       58px;
+            --bot-safe:    env(safe-area-inset-bottom, 0px);
+        }
+
+        html, body { width: 100%; height: 100%; overflow: hidden; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ══════════════════════════════════════
+           HEADER
+        ══════════════════════════════════════ */
+        .app-header {
+            height: var(--hdr-h);
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            flex-shrink: 0;
+            z-index: 50;
+        }
+        .logo-wrap { display: flex; align-items: center; gap: 10px; }
+        .logo-mark {
+            width: 34px; height: 34px;
+            background: linear-gradient(135deg, var(--blue), var(--blue-d));
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 15px;
+            box-shadow: 0 2px 8px rgba(37,99,235,0.3);
+        }
+        .logo-name { font-size: 16px; font-weight: 700; color: var(--text); }
+        .logo-hosp { font-size: 10px; color: var(--text-3); margin-top: 1px; }
+        .lang-btn {
+            display: flex; align-items: center; gap: 5px;
+            background: var(--bg); border: 1px solid var(--border);
+            border-radius: 20px; padding: 6px 11px;
+            font-size: 12px; cursor: pointer; color: var(--text-2);
+        }
+
+        /* ══════════════════════════════════════
+           NOTIF BAR
+        ══════════════════════════════════════ */
+        .notif-bar {
+            background: linear-gradient(90deg, var(--green), var(--green-d));
+            color: white; padding: 9px 14px;
+            display: none; align-items: center; gap: 8px;
+            font-size: 12px; flex-shrink: 0; line-height: 1.4;
+        }
+        .notif-bar.show { display: flex; }
+        .notif-bar span { flex: 1; }
+        .notif-bar button {
+            background: rgba(255,255,255,0.25); border: none; color: white;
+            width: 22px; height: 22px; border-radius: 50%; cursor: pointer; font-size: 11px;
+        }
+
+        /* ══════════════════════════════════════
+           SCROLL BODY
+        ══════════════════════════════════════ */
+        .app-body {
+            flex: 1; overflow-y: auto; overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* ══════════════════════════════════════
+           LOGIN
+        ══════════════════════════════════════ */
+        .login-page {
+            min-height: 100%;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            padding: 32px 24px;
+            text-align: center;
+        }
+        .login-hero {
+            width: 88px; height: 88px;
+            background: linear-gradient(135deg, #EFF6FF, #DBEAFE);
+            border-radius: 26px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 38px; margin-bottom: 20px;
+        }
+        .login-page h1 { font-size: 24px; font-weight: 800; margin-bottom: 8px; }
+        .login-page p { color: var(--text-2); font-size: 14px; line-height: 1.6; margin-bottom: 32px; max-width: 300px; }
+        .login-btns { display: flex; flex-direction: column; gap: 11px; width: 100%; max-width: 340px; }
+        .btn-login-main {
+            background: linear-gradient(135deg, var(--blue), var(--blue-d));
+            color: white; border: none; border-radius: var(--r-sm);
+            padding: 15px 20px; font-size: 15px; font-weight: 600;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
+            box-shadow: 0 4px 14px rgba(37,99,235,0.35);
+            transition: transform 0.1s;
+        }
+        .btn-login-main:active { transform: scale(0.97); }
+        .btn-login-sec {
+            background: var(--white); color: var(--text);
+            border: 1.5px solid var(--border); border-radius: var(--r-sm);
+            padding: 14px 20px; font-size: 15px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .demo-chip {
+            margin-top: 20px;
+            background: var(--blue-l); color: var(--blue);
+            border-radius: 20px; padding: 6px 14px;
+            font-size: 12px; font-weight: 600;
+        }
+
+        /* ══════════════════════════════════════
+           TABS
+        ══════════════════════════════════════ */
+        .tab { display: none; padding: 16px 16px calc(var(--nav-h) + 20px + var(--bot-safe)); }
+        .tab.active { display: block; }
+
+        .pg-title { font-size: 21px; font-weight: 800; margin-bottom: 3px; }
+        .pg-sub { font-size: 13px; color: var(--text-2); margin-bottom: 18px; }
+
+        /* ══════════════════════════════════════
+           BOTTOM NAV
+        ══════════════════════════════════════ */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            height: calc(var(--nav-h) + var(--bot-safe));
+            background: var(--white); border-top: 1px solid var(--border);
+            display: none; align-items: flex-start; justify-content: space-around;
+            padding: 8px 0 0; z-index: 100;
+        }
+        .bottom-nav.show { display: flex; }
+        .nav-item {
+            flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+            cursor: pointer; padding: 6px 4px; position: relative;
+        }
+        .nav-item i { font-size: 20px; color: var(--text-3); transition: color 0.2s; }
+        .nav-label { font-size: 10px; color: var(--text-3); font-weight: 500; }
+        .nav-item.active i { color: var(--blue); }
+        .nav-item.active .nav-label { color: var(--blue); font-weight: 700; }
+        .nav-badge {
+            position: absolute; top: 4px; right: 18%;
+            width: 8px; height: 8px;
+            background: var(--rose); border-radius: 50%; border: 2px solid white;
+        }
+
+        /* ══════════════════════════════════════
+           ── ALICE CHAT ──
+        ══════════════════════════════════════ */
+        .alice-header {
+            display: flex; align-items: center; gap: 12px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            padding: 13px 14px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow-sm);
+        }
+        .alice-avatar {
+            width: 46px; height: 46px;
+            background: linear-gradient(135deg, var(--blue-l), #BFDBFE);
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px; flex-shrink: 0;
+            position: relative;
+        }
+        .alice-online {
+            position: absolute; bottom: 2px; right: 2px;
+            width: 10px; height: 10px;
+            background: var(--green); border-radius: 50%; border: 2px solid white;
+        }
+        .alice-name { font-size: 15px; font-weight: 700; }
+        .alice-role { font-size: 12px; color: var(--text-2); margin-top: 1px; }
+        .alice-status { font-size: 11px; color: var(--green); display: flex; align-items: center; gap: 4px; margin-top: 2px; }
+        .alice-status::before { content:''; width:6px; height:6px; background:var(--green); border-radius:50%; }
+
+        /* Barre de progression */
+        .prog-bar {
+            display: flex; gap: 5px; margin-bottom: 14px;
+        }
+        .prog-seg {
+            flex: 1; height: 4px; border-radius: 2px;
+            background: var(--border); transition: background 0.4s;
+        }
+        .prog-seg.done { background: var(--blue); }
+        .prog-seg.active { background: var(--blue); opacity: 0.45; animation: segPulse 1.5s infinite; }
+        @keyframes segPulse { 0%,100%{opacity:0.45} 50%{opacity:0.8} }
+
+        /* Messages */
+        .chat-box {
+            background: var(--bg);
+            border-radius: var(--r);
+            padding: 12px;
+            display: flex; flex-direction: column; gap: 10px;
+            margin-bottom: 12px;
+            min-height: 260px;
+            max-height: calc(100vh - var(--hdr-h) - var(--nav-h) - 230px);
+            overflow-y: auto;
+        }
+        .msg-wrap { display: flex; flex-direction: column; }
+        .msg-wrap.alice { align-items: flex-start; }
+        .msg-wrap.user  { align-items: flex-end; }
+        .msg-label { font-size: 10px; color: var(--text-3); font-weight: 600; margin-bottom: 3px; letter-spacing: 0.03em; }
+        .msg-bubble {
+            max-width: 83%;
+            padding: 10px 14px;
+            border-radius: 18px;
+            font-size: 14px; line-height: 1.5;
+            animation: bubbleIn 0.25s ease;
+        }
+        @keyframes bubbleIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+        .msg-bubble.alice-b {
+            background: var(--white); color: var(--text);
+            border-bottom-left-radius: 5px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+        }
+        .msg-bubble.user-b {
+            background: linear-gradient(135deg, var(--blue), var(--blue-d));
+            color: white; border-bottom-right-radius: 5px;
+        }
+        /* Typing indicator */
+        .typing-dots {
+            display: none; align-self: flex-start;
+            background: var(--white); border: 1px solid var(--border);
+            border-radius: 18px; border-bottom-left-radius: 5px;
+            padding: 12px 16px; box-shadow: var(--shadow-sm);
+        }
+        .typing-dots.show { display: flex; gap: 5px; align-items: center; }
+        .dot { width: 7px; height: 7px; background: var(--text-3); border-radius: 50%; animation: dotBounce 1.2s infinite; }
+        .dot:nth-child(2) { animation-delay: 0.2s; }
+        .dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes dotBounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+
+        /* Input */
+        .chat-input-wrap {
+            display: flex; gap: 8px; align-items: center;
+            background: var(--white); border: 1.5px solid var(--border);
+            border-radius: 26px; padding: 7px 7px 7px 15px;
+            transition: border-color 0.2s;
+        }
+        .chat-input-wrap:focus-within { border-color: var(--blue); }
+        .chat-input-wrap input {
+            flex: 1; border: none; outline: none;
+            font-size: 14px; background: transparent; color: var(--text);
+        }
+        .chat-send {
+            width: 38px; height: 38px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--blue), var(--blue-d));
+            border: none; color: white; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px; transition: transform 0.1s;
+            box-shadow: 0 2px 8px rgba(37,99,235,0.35);
+        }
+        .chat-send:active { transform: scale(0.88); }
+        .chat-send:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Bouton PDF */
+        .pdf-cta {
+            width: 100%;
+            background: linear-gradient(135deg, var(--green), var(--green-d));
+            color: white; border: none; border-radius: var(--r-sm);
+            padding: 14px; font-size: 15px; font-weight: 700;
+            cursor: pointer; display: none; align-items: center; justify-content: center; gap: 9px;
+            margin-top: 12px;
+            box-shadow: 0 4px 14px rgba(16,185,129,0.35);
+            animation: bubbleIn 0.3s ease;
+        }
+        .pdf-cta.show { display: flex; }
+
+        /* ══════════════════════════════════════
+           ── RENDEZ-VOUS ──
+        ══════════════════════════════════════ */
+        .rdv-card {
+            background: var(--white); border-radius: var(--r);
+            border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+            padding: 14px; margin-bottom: 12px;
+            display: flex; gap: 12px; align-items: flex-start;
+        }
+        .rdv-icon {
+            width: 46px; height: 46px; border-radius: 13px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; flex-shrink: 0;
+        }
+        .rdv-icon.up { background: var(--blue-l); }
+        .rdv-icon.ok { background: var(--green-l); }
+        .rdv-icon.ft { background: var(--orange-l); }
+        .rdv-name { font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+        .rdv-meta { font-size: 12px; color: var(--text-2); margin-bottom: 2px; }
+        .rdv-badge {
+            display: inline-block; padding: 3px 10px; border-radius: 20px;
+            font-size: 11px; font-weight: 700; margin-top: 5px;
+        }
+        .badge-up { background: var(--blue-l); color: var(--blue); }
+        .badge-ok { background: var(--green-l); color: var(--green-d); }
+        .badge-ft { background: var(--orange-l); color: #92400E; }
+
+        /* ══════════════════════════════════════
+           ── CARTE ──
+        ══════════════════════════════════════ */
+        .map-wrap {
+            position: relative; width: 100%; height: 310px;
+            overflow: hidden; border-radius: var(--r);
+            background: #E8EEF5; touch-action: none; border: 1px solid var(--border);
+        }
+        .map-img {
+            width: 100%; height: 100%;
+            background-size: contain; background-repeat: no-repeat; background-position: center;
+            transform-origin: 0 0; cursor: grab;
+        }
+        .map-img:active { cursor: grabbing; }
+        .map-dot { position: absolute; width: 18px; height: 18px; border-radius: 50%; transform: translate(-50%,-50%); z-index: 10; }
+        .map-dot.here { background: var(--rose); top:70%; left:30%; box-shadow: 0 0 0 3px white, 0 0 0 5px var(--rose); animation: mapPulse 2s infinite; }
+        .map-dot.next { background: var(--blue); top:40%; left:60%; box-shadow: 0 0 0 3px white; }
+        @keyframes mapPulse {
+            0%  { box-shadow: 0 0 0 0 rgba(225,29,72,0.7), 0 0 0 3px white; }
+            70% { box-shadow: 0 0 0 12px rgba(225,29,72,0), 0 0 0 3px white; }
+            100%{ box-shadow: 0 0 0 0 rgba(225,29,72,0), 0 0 0 3px white; }
+        }
+        .map-ctrl { position: absolute; bottom: 12px; right: 12px; display: flex; flex-direction: column; gap: 8px; z-index: 20; }
+        .map-btn { width: 36px; height: 36px; border-radius: 10px; background: white; border: none; box-shadow: var(--shadow-md); cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text-2); font-size: 15px; }
+        .map-legend { display: flex; gap: 16px; margin-top: 10px; flex-wrap: wrap; }
+        .map-leg { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); }
+        .leg-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+        /* ══════════════════════════════════════
+           ── FICHE ──
+        ══════════════════════════════════════ */
+        .fiche-empty { text-align: center; padding: 48px 20px; color: var(--text-3); }
+        .fiche-empty i { font-size: 44px; display: block; margin-bottom: 12px; opacity: 0.25; }
+        .fiche-preview {
+            background: var(--bg); border: 1px solid var(--border);
+            border-radius: var(--r-sm); padding: 16px;
+            font-size: 14px; line-height: 1.8; margin-bottom: 12px;
+        }
+        .fiche-dl {
+            width: 100%;
+            background: linear-gradient(135deg, var(--blue), var(--blue-d));
+            color: white; border: none; border-radius: var(--r-sm);
+            padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer;
+            display: none; align-items: center; justify-content: center; gap: 8px;
+            box-shadow: 0 4px 14px rgba(37,99,235,0.3);
+        }
+        .fiche-dl.show { display: flex; }
+
+        /* ══════════════════════════════════════
+           ── DOCUMENTS ──
+        ══════════════════════════════════════ */
+        .sect-title {
+            font-size: 11px; font-weight: 700; letter-spacing: 0.07em;
+            text-transform: uppercase; color: var(--text-2);
+            margin: 20px 0 10px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .sect-add { font-size: 12px; color: var(--blue); cursor: pointer; font-weight: 600; text-transform: none; letter-spacing: 0; display: flex; align-items: center; gap: 4px; }
+        .doc-card {
+            background: var(--white); border-radius: var(--r-sm);
+            border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+            padding: 13px; margin-bottom: 10px;
+        }
+        .doc-row { display: flex; align-items: center; gap: 11px; }
+        .doc-ico { width: 40px; height: 40px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
+        .doc-ico.blue { background: var(--blue-l); color: var(--blue); }
+        .doc-ico.green { background: var(--green-l); color: var(--green-d); }
+        .doc-ico.orange { background: var(--orange-l); color: var(--orange); }
+        .doc-name { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+        .doc-meta { font-size: 12px; color: var(--text-2); }
+        .doc-acts { display: flex; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+        .btn-ghost { flex: 1; padding: 8px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: var(--bg); color: var(--text); display: flex; align-items: center; justify-content: center; gap: 4px; }
+        .btn-fill  { flex: 1; padding: 8px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; border: none; background: var(--blue); color: white; display: flex; align-items: center; justify-content: center; gap: 4px; }
+        .inv-status { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+        .inv-paid    { background: var(--green-l); color: var(--green-d); }
+        .inv-partial { background: var(--blue-l); color: var(--blue); }
+        .inv-pending { background: var(--orange-l); color: #92400E; }
+        .inv-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-2); margin-bottom: 3px; }
+        .inv-total { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; margin-top: 8px; padding-top: 8px; border-top: 1.5px dashed var(--border); }
+
+        /* ══════════════════════════════════════
+           ── TRADUCTEUR ──
+        ══════════════════════════════════════ */
+        .trad-area { display: flex; flex-direction: column; gap: 12px; }
+        .trad-label { display: block; font-size: 11px; font-weight: 700; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 6px; }
+        .trad-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+        .chip { background: var(--blue-l); color: var(--blue); border: none; border-radius: 20px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
+        textarea.trad-input {
+            width: 100%; border: 1.5px solid var(--border); border-radius: var(--r-sm);
+            padding: 11px; font-size: 14px; resize: none; font-family: inherit; color: var(--text); background: var(--white); outline: none;
+        }
+        textarea.trad-input:focus { border-color: var(--blue); }
+        select.trad-sel { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: var(--r-xs); font-size: 14px; background: white; color: var(--text); outline: none; cursor: pointer; }
+        .btn-trad { width: 100%; background: linear-gradient(135deg, var(--blue), var(--blue-d)); color: white; border: none; border-radius: var(--r-sm); padding: 13px; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+        /* ══════════════════════════════════════
+           MODALS
+        ══════════════════════════════════════ */
+        .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: flex-end; z-index: 300; opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+        .modal-bg.open { opacity: 1; pointer-events: all; }
+        .modal-sheet {
+            background: white; width: 100%; border-radius: 24px 24px 0 0;
+            padding: 20px 20px calc(32px + var(--bot-safe)); max-height: 90vh; overflow-y: auto;
+            transform: translateY(100%); transition: transform 0.3s cubic-bezier(.32,.72,0,1);
+        }
+        .modal-bg.open .modal-sheet { transform: translateY(0); }
+        .modal-handle { width: 36px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 18px; }
+        .modal-title { font-size: 17px; font-weight: 800; margin-bottom: 18px; }
+        .form-field { margin-bottom: 13px; }
+        .form-field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-2); margin-bottom: 5px; }
+        .form-field input, .form-field select, .form-field textarea { width: 100%; padding: 11px 13px; border: 1.5px solid var(--border); border-radius: var(--r-xs); font-size: 14px; font-family: inherit; color: var(--text); background: white; outline: none; }
+        .form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color: var(--blue); }
+        .modal-acts { display: flex; gap: 10px; margin-top: 18px; }
+        .modal-cancel { flex: 1; padding: 13px; background: var(--bg); border: 1.5px solid var(--border); border-radius: var(--r-xs); font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; }
+        .modal-submit { flex: 2; padding: 13px; background: linear-gradient(135deg, var(--blue), var(--blue-d)); color: white; border: none; border-radius: var(--r-xs); font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+        .lang-row { display: flex; align-items: center; gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+        .lang-row:last-child { border-bottom: none; }
+        .lang-flag { font-size: 26px; }
+        .lang-nm { font-size: 15px; font-weight: 600; }
+        .lang-nat { font-size: 12px; color: var(--text-2); }
+        .lang-chk { margin-left: auto; color: var(--blue); display: none; }
+        .lang-row.sel .lang-chk { display: block; }
+
+        /* ══════════════════════════════════════
+           SCROLLBAR
+        ══════════════════════════════════════ */
+        ::-webkit-scrollbar { width: 3px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     HEADER
+════════════════════════════════════════ -->
+<header class="app-header">
+    <div class="logo-wrap">
+        <div class="logo-mark"><i class="fas fa-heartbeat"></i></div>
+        <div>
+            <div class="logo-name">Compagnon</div>
+            <div class="logo-hosp">CHI Robert Ballanger</div>
+        </div>
+    </div>
+    <button class="lang-btn" onclick="openModal('langModal')">
+        <span id="curFlag">🇫🇷</span>
+        <span id="curLang">Français</span>
+        <i class="fas fa-chevron-down" style="font-size:9px"></i>
+    </button>
+</header>
+
+<!-- NOTIFICATION -->
+<div class="notif-bar" id="notifBar">
+    <span>🔔 RDV Dr. Martin confirmé — 10h00, Salle 3</span>
+    <button onclick="this.parentElement.classList.remove('show')">✕</button>
+</div>
+
+<!-- ═══════════════════════════════════════
+     BODY SCROLLABLE
+════════════════════════════════════════ -->
+<div class="app-body" id="appBody">
+
+    <!-- ── LOGIN ── -->
+    <div class="login-page" id="loginPage">
+        <div class="login-hero">🏥</div>
+        <h1>Bienvenue !</h1>
+        <p>Alice, votre assistante IA, va vous guider avant votre consultation.</p>
+        <div class="login-btns">
+            <button class="btn-login-main" onclick="doLogin()">
+                <i class="fas fa-envelope"></i> Se connecter avec Email
+            </button>
+            <button class="btn-login-sec" onclick="doLogin()">
+                <span>📱</span> Continuer avec le téléphone
+            </button>
+            <button class="btn-login-sec" onclick="doLogin()">
+                <span style="width:18px;height:18px;background:#4285F4;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:white;font-size:10px;font-weight:700">G</span>
+                Continuer avec Google
+            </button>
+        </div>
+        <div class="demo-chip">✨ Mode démonstration</div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         ── ONGLET ALICE ──
+    ══════════════════════════════════════ -->
+    <div class="tab" id="tab-alice">
+        <!-- En-tête Alice -->
+        <div class="alice-header">
+            <div class="alice-avatar">
+                🤖
+                <div class="alice-online"></div>
+            </div>
+            <div>
+                <div class="alice-name">Alice</div>
+                <div class="alice-role">Assistante parcours patient IA</div>
+                <div class="alice-status">En ligne · Propulsée par Mistral AI</div>
+            </div>
+        </div>
+
+        <!-- Barre de progression -->
+        <div class="prog-bar" id="progBar">
+            <div class="prog-seg active"></div>
+            <div class="prog-seg"></div>
+            <div class="prog-seg"></div>
+            <div class="prog-seg"></div>
+            <div class="prog-seg"></div>
+        </div>
+
+        <!-- Zone de messages -->
+        <div class="chat-box" id="chatBox">
+            <div class="typing-dots" id="typingDots">
+                <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+            </div>
+        </div>
+
+        <!-- Input -->
+        <div class="chat-input-wrap">
+            <input type="text" id="chatInput" placeholder="Répondre à Alice…" autocomplete="off">
+            <button class="chat-send" id="sendBtn" onclick="sendMsg()">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+
+        <!-- Bouton PDF (apparaît à la fin) -->
+        <button class="pdf-cta" id="pdfCta" onclick="genererPDF()">
+            <i class="fas fa-file-medical"></i> Télécharger ma fiche médicale PDF
+        </button>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         ── ONGLET RENDEZ-VOUS ──
+    ══════════════════════════════════════ -->
+    <div class="tab" id="tab-rdv">
+        <div class="pg-title">Rendez-vous</div>
+        <div class="pg-sub">Aujourd'hui et à venir</div>
+
+        <div class="rdv-card">
+            <div class="rdv-icon up">❤️</div>
+            <div>
+                <div class="rdv-name">Dr. Martin – Cardiologie</div>
+                <div class="rdv-meta">📅 25 fév. 2026 à 10h00</div>
+                <div class="rdv-meta">📍 Salle 3 – Bâtiment A</div>
+                <span class="rdv-badge badge-up">⏰ Présentez-vous 10 min avant</span>
+            </div>
+        </div>
+        <div class="rdv-card">
+            <div class="rdv-icon ok">🩸</div>
+            <div>
+                <div class="rdv-name">Examen sanguin</div>
+                <div class="rdv-meta">📅 25 fév. 2026 à 09h30</div>
+                <div class="rdv-meta">📍 Laboratoire – Rez-de-chaussée</div>
+                <span class="rdv-badge badge-ok">✅ Terminé</span>
+            </div>
+        </div>
+        <div class="rdv-card">
+            <div class="rdv-icon ft">🧲</div>
+            <div>
+                <div class="rdv-name">IRM Cervicale</div>
+                <div class="rdv-meta">📅 28 fév. 2026 à 14h00</div>
+                <div class="rdv-meta">📍 Imagerie – Salle 12</div>
+                <span class="rdv-badge badge-ft">⏰ Présentez-vous 15 min avant</span>
+            </div>
+        </div>
+        <div class="rdv-card">
+            <div class="rdv-icon ft">🔬</div>
+            <div>
+                <div class="rdv-name">Dr. Dubois – Dermatologie</div>
+                <div class="rdv-meta">📅 02 mars 2026 à 11h00</div>
+                <div class="rdv-meta">📍 Salle 5 – Bâtiment B</div>
+                <span class="rdv-badge badge-ft">⏰ Présentez-vous 10 min avant</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         ── ONGLET CARTE ──
+    ══════════════════════════════════════ -->
+    <div class="tab" id="tab-carte">
+        <div class="pg-title">Plan du CHI</div>
+        <div class="pg-sub">Robert Ballanger · Navigation interactive</div>
+        <div class="map-wrap" id="mapWrap">
+            <div class="map-img" id="mapImg" style="background-image:url('plan-RB-A4.jpg')">
+                <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;opacity:0.3;pointer-events:none">
+                    <i class="fas fa-map" style="font-size:52px;color:var(--blue)"></i>
+                    <span style="font-size:12px;color:var(--text-2)">plan-RB-A4.jpg</span>
+                </div>
+                <div class="map-dot here"></div>
+                <div class="map-dot next"></div>
+            </div>
+            <div class="map-ctrl">
+                <button class="map-btn" onclick="mapZoomIn()"><i class="fas fa-plus"></i></button>
+                <button class="map-btn" onclick="mapZoomOut()"><i class="fas fa-minus"></i></button>
+                <button class="map-btn" onclick="mapReset()"><i class="fas fa-compress-alt"></i></button>
+            </div>
+        </div>
+        <div class="map-legend">
+            <div class="map-leg"><div class="leg-dot" style="background:var(--rose)"></div>Vous êtes ici</div>
+            <div class="map-leg"><div class="leg-dot" style="background:var(--blue)"></div>Prochain RDV</div>
+        </div>
+        <p style="font-size:12px;color:var(--text-3);margin-top:8px;text-align:center">👆 Glissez · Pincez pour zoomer</p>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         ── ONGLET FICHE ──
+    ══════════════════════════════════════ -->
+    <div class="tab" id="tab-fiche">
+        <div class="pg-title">Ma Fiche</div>
+        <div class="pg-sub">Pré-consultation générée par Alice</div>
+        <div class="fiche-preview" id="fichePreview">
+            <div class="fiche-empty">
+                <i class="fas fa-file-medical"></i>
+                Aucune fiche générée.<br>
+                Parlez d'abord avec Alice dans l'onglet Chatbot.
+            </div>
+        </div>
+        <button class="fiche-dl" id="ficheDl" onclick="genererPDF()">
+            <i class="fas fa-download"></i> Télécharger le PDF
+        </button>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         ── ONGLET DOCUMENTS ──
+    ══════════════════════════════════════ -->
+    <div class="tab" id="tab-docs">
+        <div class="pg-title">Mes Documents</div>
+        <div class="pg-sub">Ordonnances, résultats, factures…</div>
+
+        <div class="sect-title">Ordonnances <span class="sect-add" onclick="openAddDoc('ordonnance')"><i class="fas fa-plus"></i> Ajouter</span></div>
+        <div id="list-ordonnances">
+            <div class="doc-card">
+                <div class="doc-row">
+                    <div class="doc-ico blue"><i class="fas fa-file-prescription"></i></div>
+                    <div><div class="doc-name">Paracétamol 1g</div><div class="doc-meta">Dr. Martin · 15/02/2026</div></div>
+                </div>
+                <div class="doc-acts">
+                    <button class="btn-ghost"><i class="fas fa-eye"></i> Voir</button>
+                    <button class="btn-fill"><i class="fas fa-download"></i> PDF</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="sect-title">Carnet de Santé <span class="sect-add" onclick="openAddDoc('carnet')"><i class="fas fa-plus"></i> Ajouter</span></div>
+        <div id="list-carnet">
+            <div class="doc-card">
+                <div class="doc-row">
+                    <div class="doc-ico green"><i class="fas fa-book-medical"></i></div>
+                    <div><div class="doc-name">Carnet électronique</div><div class="doc-meta">MAJ: 10/02/2026 · Grippe: 03/11/2025</div></div>
+                </div>
+                <div class="doc-acts">
+                    <button class="btn-ghost"><i class="fas fa-eye"></i> Voir</button>
+                    <button class="btn-fill"><i class="fas fa-download"></i> PDF</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="sect-title">Résultats <span class="sect-add" onclick="openAddDoc('examen')"><i class="fas fa-plus"></i> Ajouter</span></div>
+        <div id="list-examens">
+            <div class="doc-card">
+                <div class="doc-row">
+                    <div class="doc-ico orange"><i class="fas fa-vials"></i></div>
+                    <div><div class="doc-name">Analyse sanguine</div><div class="doc-meta">Labo Bio26 · 20/02/2026</div></div>
+                </div>
+                <div class="doc-acts">
+                    <button class="btn-ghost"><i class="fas fa-eye"></i> Voir</button>
+                    <button class="btn-fill"><i class="fas fa-download"></i> PDF</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="sect-title">Factures <span class="sect-add" onclick="openAddDoc('facture')"><i class="fas fa-plus"></i> Ajouter</span></div>
+        <div id="list-factures">
+            <div class="doc-card">
+                <div class="doc-row" style="justify-content:space-between;align-items:flex-start">
+                    <div style="display:flex;gap:10px;align-items:center">
+                        <div class="doc-ico orange"><i class="fas fa-file-invoice"></i></div>
+                        <div><div class="doc-name">Hospitalisation Fév. 2026</div><div class="doc-meta">CHI · INV-2026-02-4567</div></div>
+                    </div>
+                    <span class="inv-status inv-paid">Payée</span>
+                </div>
+                <div style="margin-top:10px;padding:10px;background:var(--bg);border-radius:8px">
+                    <div class="inv-row"><span>Total soins</span><span>2 000 €</span></div>
+                    <div class="inv-row"><span>— Sécu + Mutuelle</span><span>-1 900 €</span></div>
+                    <div class="inv-total"><span>Reste à charge</span><span style="color:var(--green-d)">100 €</span></div>
+                </div>
+                <div class="doc-acts">
+                    <button class="btn-ghost"><i class="fas fa-eye"></i> Détails</button>
+                    <button class="btn-fill"><i class="fas fa-download"></i> PDF</button>
+                </div>
+            </div>
+            <div class="doc-card">
+                <div class="doc-row" style="justify-content:space-between;align-items:flex-start">
+                    <div style="display:flex;gap:10px;align-items:center">
+                        <div class="doc-ico orange"><i class="fas fa-file-invoice"></i></div>
+                        <div><div class="doc-name">Consultation Mars 2026</div><div class="doc-meta">Dr. Martin · INV-2026-03-1234</div></div>
+                    </div>
+                    <span class="inv-status inv-partial">Partielle</span>
+                </div>
+                <div style="margin-top:10px;padding:10px;background:var(--bg);border-radius:8px">
+                    <div class="inv-row"><span>Consultation + ECG</span><span>130 €</span></div>
+                    <div class="inv-row"><span>— Sécu + Mutuelle</span><span>-100 €</span></div>
+                    <div class="inv-total"><span>Reste à charge</span><span style="color:var(--orange)">30 €</span></div>
+                </div>
+                <div class="doc-acts">
+                    <button class="btn-ghost"><i class="fas fa-eye"></i> Détails</button>
+                    <button class="btn-fill"><i class="fas fa-download"></i> PDF</button>
+                </div>
+            </div>
+        </div>
+
+        <div style="background:var(--blue-l);border-radius:var(--r-sm);padding:13px;margin-top:8px">
+            <div style="font-weight:700;color:var(--blue);font-size:13px;margin-bottom:4px">💡 Comprendre vos factures</div>
+            <div style="font-size:12px;color:var(--text-2);line-height:1.6">Le <strong>reste à charge</strong> est ce que vous payez après remboursements Sécu + mutuelle.</div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         ── ONGLET TRADUCTEUR ──
+    ══════════════════════════════════════ -->
+    <div class="tab" id="tab-trad">
+        <div class="pg-title">Traducteur</div>
+        <div class="pg-sub">Communication médicale simplifiée</div>
+        <div class="trad-area">
+            <div>
+                <span class="trad-label">Phrases rapides</span>
+                <div class="trad-chips">
+                    <button class="chip" onclick="setPhrase(\"J'ai mal au ventre\")">🤢 Ventre</button>
+                    <button class="chip" onclick="setPhrase(\"J'ai de la fièvre\")">🌡️ Fièvre</button>
+                    <button class="chip" onclick="setPhrase(\"J'ai besoin d'aide\")">🆘 Aide</button>
+                    <button class="chip" onclick="setPhrase(\"Où sont les toilettes ?\")">🚻 Toilettes</button>
+                    <button class="chip" onclick="setPhrase(\"Je suis perdu\")">🗺️ Perdu</button>
+                </div>
+            </div>
+            <div>
+                <span class="trad-label">Texte à traduire</span>
+                <textarea class="trad-input" id="srcText" rows="3" placeholder="Ex. : J'ai mal au ventre…"></textarea>
+            </div>
+            <div>
+                <span class="trad-label">Langue cible</span>
+                <select class="trad-sel" id="tgtLang">
+                    <option value="ar">🇸🇦 Arabe</option>
+                    <option value="en">🇬🇧 Anglais</option>
+                    <option value="es">🇪🇸 Espagnol</option>
+                    <option value="tr">🇹🇷 Turc</option>
+                    <option value="pt">🇵🇹 Portugais</option>
+                </select>
+            </div>
+            <button class="btn-trad" onclick="doTranslate()">
+                <i class="fas fa-language"></i> Traduire
+            </button>
+            <div id="tradResult" style="display:none">
+                <span class="trad-label">Traduction</span>
+                <textarea class="trad-input" id="tradOut" rows="3" readonly style="background:var(--green-l);border-color:var(--green)"></textarea>
+            </div>
+        </div>
+    </div>
+
+</div><!-- fin app-body -->
+
+<!-- ═══════════════════════════════════════
+     BOTTOM NAV
+════════════════════════════════════════ -->
+<nav class="bottom-nav" id="bottomNav">
+    <div class="nav-item active" onclick="openTab('tab-alice', this)">
+        <i class="fas fa-robot"></i>
+        <div class="nav-label">Alice</div>
+    </div>
+    <div class="nav-item" onclick="openTab('tab-rdv', this)">
+        <i class="fas fa-calendar-check"></i>
+        <div class="nav-badge"></div>
+        <div class="nav-label">RDV</div>
+    </div>
+    <div class="nav-item" onclick="openTab('tab-carte', this)">
+        <i class="fas fa-map-marked-alt"></i>
+        <div class="nav-label">Plan</div>
+    </div>
+    <div class="nav-item" onclick="openTab('tab-fiche', this)">
+        <i class="fas fa-file-medical"></i>
+        <div class="nav-label">Fiche</div>
+    </div>
+    <div class="nav-item" onclick="openTab('tab-docs', this)">
+        <i class="fas fa-folder-open"></i>
+        <div class="nav-label">Docs</div>
+    </div>
+    <div class="nav-item" onclick="openTab('tab-trad', this)">
+        <i class="fas fa-language"></i>
+        <div class="nav-label">Trad.</div>
+    </div>
+</nav>
+
+<!-- ═══════════════════════════════════════
+     MODALS
+════════════════════════════════════════ -->
+<!-- Modal langue -->
+<div class="modal-bg" id="langModal" onclick="if(event.target===this)closeModal('langModal')">
+    <div class="modal-sheet">
+        <div class="modal-handle"></div>
+        <div class="modal-title">Choisir la langue</div>
+        <div class="lang-row sel" id="lang-fr" onclick="setLang('fr','🇫🇷','Français')">
+            <span class="lang-flag">🇫🇷</span><div><div class="lang-nm">Français</div><div class="lang-nat">Français</div></div><i class="fas fa-check lang-chk"></i>
+        </div>
+        <div class="lang-row" id="lang-en" onclick="setLang('en','🇬🇧','English')">
+            <span class="lang-flag">🇬🇧</span><div><div class="lang-nm">Anglais</div><div class="lang-nat">English</div></div><i class="fas fa-check lang-chk"></i>
+        </div>
+        <div class="lang-row" id="lang-es" onclick="setLang('es','🇪🇸','Español')">
+            <span class="lang-flag">🇪🇸</span><div><div class="lang-nm">Espagnol</div><div class="lang-nat">Español</div></div><i class="fas fa-check lang-chk"></i>
+        </div>
+        <div class="lang-row" id="lang-ar" onclick="setLang('ar','🇸🇦','العربية')">
+            <span class="lang-flag">🇸🇦</span><div><div class="lang-nm">Arabe</div><div class="lang-nat">العربية</div></div><i class="fas fa-check lang-chk"></i>
+        </div>
+        <div class="lang-row" id="lang-tr" onclick="setLang('tr','🇹🇷','Türkçe')">
+            <span class="lang-flag">🇹🇷</span><div><div class="lang-nm">Turc</div><div class="lang-nat">Türkçe</div></div><i class="fas fa-check lang-chk"></i>
+        </div>
+    </div>
+</div>
+
+<!-- Modal ajout document -->
+<div class="modal-bg" id="addDocModal" onclick="if(event.target===this)closeModal('addDocModal')">
+    <div class="modal-sheet">
+        <div class="modal-handle"></div>
+        <div class="modal-title" id="addDocTitle">Ajouter un document</div>
+        <form id="addDocForm">
+            <input type="hidden" id="addDocType">
+            <div class="form-field"><label>Nom du document</label><input type="text" id="addDocName" placeholder="Ex: Ordonnance Dr. Martin" required></div>
+            <div class="form-field" id="invDateWrap" style="display:none"><label>Date</label><input type="date" id="invDate"></div>
+            <div class="form-field" id="invStatusWrap" style="display:none"><label>Statut</label>
+                <select id="invStatus"><option value="paid">✅ Payée</option><option value="partial">🔄 Partiellement payée</option><option value="pending">⏳ En attente</option></select>
+            </div>
+            <div class="form-field" id="invTotalWrap" style="display:none"><label>Montant total (€)</label><input type="number" id="invTotal" step="0.01"></div>
+            <div class="form-field" id="invRacWrap" style="display:none"><label>Reste à charge (€)</label><input type="number" id="invRac" step="0.01"></div>
+            <div class="form-field"><label>Description (optionnel)</label><textarea id="addDocDesc" rows="2" placeholder="Notes…"></textarea></div>
+            <div class="form-field"><label>Fichier</label><input type="file" id="addDocFile" accept=".pdf,.jpg,.jpeg,.png"></div>
+            <div class="modal-acts">
+                <button type="button" class="modal-cancel" onclick="closeModal('addDocModal')">Annuler</button>
+                <button type="submit" class="modal-submit">✅ Ajouter</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════ -->
+<script>
+/* ───────────────────────────────────────
+   ⚠️  COLLEZ VOTRE CLÉ API MISTRAL ICI
+   ─────────────────────────────────────── */
+const MISTRAL_API_KEY = "xBV2XyOTKU8P9ET1dzh6DGoJVwJcg26C";
+/* ───────────────────────────────────────
+   (Remplacez VOTRE_CLE_API_ICI par votre
+   vraie clé Mistral, ex : "AbCdEfGh123…")
+   ─────────────────────────────────────── */
+
+// ── ÉTAT GLOBAL ──
+let lang = 'fr';
+let msgHistory = [];
+let chatStarted = false;
+let convComplete = false;
+let mapScale = 1, mapX = 0, mapY = 0, dragging = false, sx = 0, sy = 0;
+
+// ── PROMPT SYSTÈME ALICE ──
+const SYSTEM_PROMPTS = {
+    fr: `Tu es Alice, une assistante virtuelle bienveillante et professionnelle du CHI Robert Ballanger. 
+Tu aides les patients à préparer leur consultation médicale en recueillant leurs informations de santé.
+Conduis un entretien structuré en 5 étapes maximum, une question à la fois :
+1. Motif principal de la consultation
+2. Intensité/durée des symptômes  
+3. Allergies connues (médicaments, aliments)
+4. Médicaments en cours
+5. Antécédents médicaux importants
+
+À la fin, quand tu as toutes les informations, dis EXACTEMENT cette phrase : "Merci ! J'ai bien transmis ces informations à votre médecin."
+
+Règles strictes :
+- Réponds TOUJOURS en français
+- Sois chaleureux, empathique, rassurant
+- Questions courtes, une à la fois
+- Maximum 2 phrases par réponse
+- NE donne JAMAIS de diagnostic médical`,
+
+    en: `You are Alice, a warm and professional virtual assistant at CHI Robert Ballanger hospital.
+You help patients prepare for their medical consultation by collecting their health information.
+Conduct a structured interview in 5 steps maximum, one question at a time:
+1. Main reason for the consultation
+2. Intensity/duration of symptoms
+3. Known allergies (medications, foods)
+4. Current medications
+5. Important medical history
+
+When you have all information, say EXACTLY: "Thank you! I have transmitted this information to your doctor."
+
+Strict rules:
+- ALWAYS respond in English
+- Be warm, empathetic, reassuring
+- Short questions, one at a time
+- Maximum 2 sentences per response
+- NEVER give a medical diagnosis`,
+
+    es: `Eres Alice, una asistente virtual amable y profesional del CHI Robert Ballanger.
+Ayudas a los pacientes a preparar su consulta médica recopilando su información de salud.
+Realiza una entrevista estructurada en máximo 5 pasos, una pregunta a la vez:
+1. Motivo principal de la consulta
+2. Intensidad/duración de los síntomas
+3. Alergias conocidas (medicamentos, alimentos)
+4. Medicamentos actuales
+5. Antecedentes médicos importantes
+
+Al final, di EXACTAMENTE: "¡Gracias! He transmitido esta información a su médico."
+
+Reglas estrictas:
+- Responde SIEMPRE en español
+- Sé cálido, empático, tranquilizador
+- Preguntas cortas, una a la vez
+- Máximo 2 frases por respuesta
+- NUNCA des un diagnóstico médico`,
+
+    ar: `أنت أليس، مساعدة افتراضية لطيفة ومهنية في مستشفى CHI Robert Ballanger.
+تساعد المرضى على التحضير لاستشارتهم الطبية بجمع معلوماتهم الصحية.
+أجري مقابلة منظمة في 5 خطوات كحد أقصى، سؤال واحد في كل مرة:
+1. السبب الرئيسي للاستشارة
+2. شدة/مدة الأعراض
+3. الحساسيات المعروفة (أدوية، أطعمة)
+4. الأدوية الحالية
+5. التاريخ الطبي المهم
+
+في النهاية، قولي بالضبط: "شكراً! لقد أرسلت هذه المعلومات إلى طبيبك."
+
+قواعد صارمة:
+- أجب دائماً بالعربية
+- كن دافئاً، متعاطفاً، مطمئناً
+- أسئلة قصيرة، واحدة في كل مرة
+- جملتان كحد أقصى لكل رد
+- لا تعط أبداً تشخيصاً طبياً`,
+
+    tr: `Sen Alice, CHI Robert Ballanger hastanesinin sıcak ve profesyonel sanal asistanısın.
+Hastalara sağlık bilgilerini toplayarak tıbbi konsültasyonlarına hazırlanmalarında yardımcı olursun.
+Maksimum 5 adımda yapılandırılmış bir görüşme yap, bir seferde bir soru:
+1. Konsültasyonun ana nedeni
+2. Semptomların yoğunluğu/süresi
+3. Bilinen alerjiler (ilaçlar, yiyecekler)
+4. Mevcut ilaçlar
+5. Önemli tıbbi geçmiş
+
+Sonunda TAM OLARAK şunu söyle: "Teşekkürler! Bu bilgileri doktorunuza ilettim."
+
+Katı kurallar:
+- HER ZAMAN Türkçe yanıtla
+- Sıcak, empatik, güven verici ol
+- Kısa sorular, bir seferde bir tane
+- Yanıt başına maksimum 2 cümle
+- ASLA tıbbi teşhis verme`
+};
+
+// ── INTRO MESSAGES ──
+const INTRO = {
+    fr: "Bonjour ! Je suis Alice 👋 Je vais vous aider à préparer votre consultation. Quel est le motif de votre visite aujourd'hui ?",
+    en: "Hello! I'm Alice 👋 I'll help you prepare for your appointment. What brings you in today?",
+    es: "¡Hola! Soy Alice 👋 Le ayudaré a preparar su consulta. ¿Cuál es el motivo de su visita hoy?",
+    ar: "مرحباً! أنا أليس 👋 سأساعدك على التحضير لاستشارتك. ما سبب زيارتك اليوم؟",
+    tr: "Merhaba! Ben Alice 👋 Randevunuza hazırlanmanıza yardımcı olacağım. Bugün sizi ne getiriyor?"
+};
+
+// ── LOGIN ──
+function doLogin() {
+    document.getElementById('loginPage').style.display = 'none';
+    document.getElementById('bottomNav').classList.add('show');
+    openTab('tab-alice', document.querySelector('.nav-item'));
+    // Alice parle en premier
+    setTimeout(() => {
+        msgHistory = [{ role: "system", content: SYSTEM_PROMPTS[lang] }];
+        addBubble('alice', INTRO[lang]);
+        msgHistory.push({ role: "assistant", content: INTRO[lang] });
+        chatStarted = true;
+    }, 300);
+    setTimeout(() => document.getElementById('notifBar').classList.add('show'), 2500);
+}
+
+// ── NAVIGATION ──
+function openTab(tabId, el) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    if (el) el.classList.add('active');
+    document.getElementById('appBody').scrollTop = 0;
+    if (tabId === 'tab-carte') mapReset();
+}
+
+// ── CHAT ALICE ──
+function addBubble(who, text) {
+    const box = document.getElementById('chatBox');
+    const dots = document.getElementById('typingDots');
+
+    const wrap = document.createElement('div');
+    wrap.className = `msg-wrap ${who}`;
+
+    const lbl = document.createElement('div');
+    lbl.className = 'msg-label';
+    lbl.textContent = who === 'alice' ? 'Alice' : 'Vous';
+
+    const bub = document.createElement('div');
+    bub.className = `msg-bubble ${who === 'alice' ? 'alice-b' : 'user-b'}`;
+    bub.textContent = text;
+
+    wrap.appendChild(lbl);
+    wrap.appendChild(bub);
+    box.insertBefore(wrap, dots);
+    box.scrollTop = box.scrollHeight;
+}
+
+function updateProgress(step) {
+    const segs = document.querySelectorAll('.prog-seg');
+    segs.forEach((s, i) => {
+        s.className = 'prog-seg';
+        if (i < step) s.classList.add('done');
+        else if (i === step) s.classList.add('active');
+    });
+}
+
+async function sendMsg() {
+    if (!chatStarted || convComplete) return;
+    const input = document.getElementById('chatInput');
+    const btn = document.getElementById('sendBtn');
+    const text = input.value.trim();
+    if (!text) return;
+
+    // Affiche message utilisateur
+    addBubble('user', text);
+    msgHistory.push({ role: "user", content: text });
+    input.value = '';
+    btn.disabled = true;
+
+    // Typing indicator
+    const dots = document.getElementById('typingDots');
+    dots.classList.add('show');
+    document.getElementById('chatBox').scrollTop = document.getElementById('chatBox').scrollHeight;
+
+    try {
+        const res = await fetch("https://api.mistral.ai/v1/chat/completions", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${MISTRAL_API_KEY}`
+            },
+            body: JSON.stringify({
+                model: "mistral-small-latest",
+                messages: msgHistory,
+                max_tokens: 120,
+                temperature: 0.6
+            })
+        });
+
+        if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            throw new Error(errData.message || `HTTP ${res.status}`);
+        }
+
+        const data = await res.json();
+        const aliceReply = data.choices[0].message.content.trim();
+
+        dots.classList.remove('show');
+        addBubble('alice', aliceReply);
+        msgHistory.push({ role: "assistant", content: aliceReply });
+
+        // Progression (basée sur le nb de tours)
+        const turns = msgHistory.filter(m => m.role === 'user').length;
+        updateProgress(Math.min(turns, 4));
+
+        // Mise à jour de la fiche en temps réel
+        updateFiche();
+
+        // Détecter fin de conversation
+        if (aliceReply.includes("transmis ces informations") ||
+            aliceReply.includes("transmitted this information") ||
+            aliceReply.includes("transmitido esta información") ||
+            aliceReply.includes("أرسلت هذه المعلومات") ||
+            aliceReply.includes("ilettim")) {
+            convComplete = true;
+            updateProgress(5);
+            setTimeout(() => {
+                document.getElementById('pdfCta').classList.add('show');
+                document.getElementById('ficheDl').classList.add('show');
+            }, 600);
+        }
+
+    } catch (err) {
+        dots.classList.remove('show');
+        console.error("Erreur Mistral:", err);
+        addBubble('alice', "Désolée, j'ai un problème de connexion. Vérifiez votre clé API ou réessayez dans un instant.");
+    }
+
+    btn.disabled = false;
+    document.getElementById('chatInput').focus();
+}
+
+// Enter pour envoyer
+document.getElementById('chatInput').addEventListener('keypress', e => {
+    if (e.key === 'Enter') sendMsg();
+});
+
+// ── MISE À JOUR FICHE EN TEMPS RÉEL ──
+function updateFiche() {
+    const userMsgs = msgHistory.filter(m => m.role === 'user').map(m => m.content);
+    if (userMsgs.length === 0) return;
+    const preview = document.getElementById('fichePreview');
+    preview.innerHTML = `
+        <div style="text-align:center;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border)">
+            <div style="font-size:17px;font-weight:800;color:var(--blue)">🏥 Fiche de Pré-Consultation</div>
+            <div style="font-size:11px;color:var(--text-3);margin-top:3px">Générée par Alice · ${new Date().toLocaleDateString('fr-FR')}</div>
+        </div>
+        <div style="font-size:14px;line-height:2">
+            ${userMsgs[0] ? `<p><strong>Motif :</strong> ${userMsgs[0]}</p>` : ''}
+            ${userMsgs[1] ? `<p><strong>Symptômes :</strong> ${userMsgs[1]}</p>` : ''}
+            ${userMsgs[2] ? `<p><strong>Allergies :</strong> ${userMsgs[2]}</p>` : ''}
+            ${userMsgs[3] ? `<p><strong>Médicaments :</strong> ${userMsgs[3]}</p>` : ''}
+            ${userMsgs[4] ? `<p><strong>Antécédents :</strong> ${userMsgs[4]}</p>` : ''}
+        </div>
+        <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-size:11px;color:var(--text-3);text-align:center">
+            Compagnon Hospitalier · CHI Robert Ballanger · Document confidentiel
+        </div>
+    `;
+}
+
+// ── GÉNÉRATION PDF ──
+function genererPDF() {
+    if (!window.jspdf) { alert('jsPDF non disponible.'); return; }
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    // En-tête
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(20);
+    doc.setTextColor(37, 99, 235);
+    doc.text("FICHE DE PRÉ-CONSULTATION", 105, 18, { align: "center" });
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+    doc.setTextColor(100, 116, 139);
+    doc.text(`Générée par Alice le ${new Date().toLocaleDateString('fr-FR')} à ${new Date().toLocaleTimeString('fr-FR')}`, 105, 26, { align: "center" });
+    doc.text("CHI Robert Ballanger · Document confidentiel à remettre au médecin", 105, 33, { align: "center" });
+
+    // Ligne séparatrice
+    doc.setDrawColor(226, 232, 240);
+    doc.line(14, 37, 196, 37);
+
+    // Résumé structuré
+    const userMsgs = msgHistory.filter(m => m.role === 'user').map(m => m.content);
+    const labels = ["Motif de consultation", "Symptômes (intensité/durée)", "Allergies connues", "Médicaments en cours", "Antécédents médicaux"];
+    let y = 48;
+    labels.forEach((lbl, i) => {
+        if (userMsgs[i]) {
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(11);
+            doc.setTextColor(37, 99, 235);
+            doc.text(lbl, 14, y);
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(11);
+            doc.setTextColor(15, 23, 42);
+            const lines = doc.splitTextToSize(userMsgs[i], 175);
+            doc.text(lines, 14, y + 7);
+            y += 7 + lines.length * 6 + 8;
+        }
+    });
+
+    // Dialogue complet
+    doc.line(14, y, 196, y);
+    y += 8;
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(11);
+    doc.setTextColor(37, 99, 235);
+    doc.text("Dialogue complet avec Alice", 14, y);
+    y += 8;
+
+    const rows = msgHistory
+        .filter(m => m.role !== 'system')
+        .map(m => [m.role === 'user' ? 'Patient' : 'Alice', m.content]);
+
+    doc.autoTable({
+        startY: y,
+        head: [['Interlocuteur', 'Message']],
+        body: rows,
+        theme: 'striped',
+        headStyles: { fillColor: [37, 99, 235], textColor: 255, fontStyle: 'bold' },
+        columnStyles: { 0: { cellWidth: 30 }, 1: { cellWidth: 155 } },
+        styles: { fontSize: 9, cellPadding: 5, lineColor: [226, 232, 240], lineWidth: 0.3 },
+        alternateRowStyles: { fillColor: [248, 250, 252] }
+    });
+
+    // Pied de page
+    const finalY = doc.lastAutoTable.finalY + 8;
+    doc.setFontSize(8);
+    doc.setTextColor(239, 68, 68);
+    doc.text("⚠ Document confidentiel - À remettre au médecin dès votre entrée en consultation.", 14, finalY);
+    doc.setTextColor(148, 163, 184);
+    doc.text("Compagnon Hospitalier · Powered by Mistral AI", 196, finalY, { align: "right" });
+
+    doc.save(`Fiche_Alice_${new Date().toISOString().slice(0,10)}.pdf`);
+}
+
+// ── LANGUE ──
+function setLang(code, flag, name) {
+    lang = code;
+    document.getElementById('curFlag').textContent = flag;
+    document.getElementById('curLang').textContent = name;
+    document.querySelectorAll('.lang-row').forEach(r => r.classList.remove('sel'));
+    document.getElementById('lang-' + code)?.classList.add('sel');
+    closeModal('langModal');
+    // Si conversation déjà commencée, relancer avec nouvelle langue
+    if (chatStarted) {
+        msgHistory = [{ role: "system", content: SYSTEM_PROMPTS[lang] }];
+        const box = document.getElementById('chatBox');
+        const dots = document.getElementById('typingDots');
+        // Effacer les messages mais garder le typing indicator
+        while (box.firstChild && box.firstChild !== dots) box.removeChild(box.firstChild);
+        box.insertBefore(dots, box.firstChild);
+        setTimeout(() => {
+            addBubble('alice', INTRO[lang]);
+            msgHistory.push({ role: "assistant", content: INTRO[lang] });
+            convComplete = false;
+            updateProgress(0);
+            document.getElementById('pdfCta').classList.remove('show');
+        }, 200);
+    }
+}
+
+// ── CARTE ──
+function initMap() {
+    const img = document.getElementById('mapImg');
+    const wrap = document.getElementById('mapWrap');
+    img.addEventListener('mousedown', e => { dragging=true; sx=e.clientX-mapX; sy=e.clientY-mapY; img.style.cursor='grabbing'; e.preventDefault(); });
+    window.addEventListener('mousemove', e => { if (!dragging) return; mapX=e.clientX-sx; mapY=e.clientY-sy; applyMap(); });
+    window.addEventListener('mouseup', () => { dragging=false; img.style.cursor='grab'; });
+    let lastD = 0;
+    wrap.addEventListener('touchstart', e => {
+        if (e.touches.length===1) { dragging=true; sx=e.touches[0].clientX-mapX; sy=e.touches[0].clientY-mapY; }
+        else if (e.touches.length===2) lastD = Math.hypot(e.touches[0].clientX-e.touches[1].clientX, e.touches[0].clientY-e.touches[1].clientY);
+        e.preventDefault();
+    }, {passive:false});
+    wrap.addEventListener('touchmove', e => {
+        if (e.touches.length===1 && dragging) { mapX=e.touches[0].clientX-sx; mapY=e.touches[0].clientY-sy; applyMap(); }
+        else if (e.touches.length===2) {
+            const d = Math.hypot(e.touches[0].clientX-e.touches[1].clientX, e.touches[0].clientY-e.touches[1].clientY);
+            mapScale = Math.min(Math.max(mapScale*(d/lastD), 0.5), 3); lastD=d; applyMap();
+        }
+        e.preventDefault();
+    }, {passive:false});
+    wrap.addEventListener('touchend', () => dragging=false);
+    wrap.addEventListener('wheel', e => { e.preventDefault(); mapScale=Math.min(Math.max(mapScale*(e.deltaY>0?0.9:1.1),0.5),3); applyMap(); }, {passive:false});
+}
+function applyMap() { document.getElementById('mapImg').style.transform=`translate(${mapX}px,${mapY}px) scale(${mapScale})`; }
+function mapZoomIn() { mapScale=Math.min(mapScale*1.25,3); applyMap(); }
+function mapZoomOut() { mapScale=Math.max(mapScale/1.25,0.5); applyMap(); }
+function mapReset() { mapScale=1; mapX=0; mapY=0; applyMap(); }
+
+// ── TRADUCTEUR ──
+function setPhrase(t) { document.getElementById('srcText').value = t; }
+function doTranslate() {
+    const src = document.getElementById('srcText').value.trim();
+    const tgt = document.getElementById('tgtLang').value;
+    if (!src) return;
+    const dict = {
+        ar: { ventre:"ألم في بطني. أحتاج إلى رؤية طبيب.", fièvre:"لدي حمى. أحتاج إلى مساعدة طبية.", aide:"أحتاج إلى مساعدة.", toilettes:"أين الحمامات؟", perdu:"لقد ضللت طريقي." },
+        en: { ventre:"I have stomach pain. I need to see a doctor.", fièvre:"I have a fever. I need medical help.", aide:"I need help.", toilettes:"Where are the toilets?", perdu:"I am lost." },
+        es: { ventre:"Tengo dolor de estómago. Necesito ver a un médico.", fièvre:"Tengo fiebre. Necesito ayuda médica.", aide:"Necesito ayuda.", toilettes:"¿Dónde están los baños?", perdu:"Estoy perdido." },
+        tr: { ventre:"Karnım ağrıyor. Doktor görmem lazım.", fièvre:"Ateşim var. Tıbbi yardım lazım.", aide:"Yardım lazım.", toilettes:"Tuvaletler nerede?", perdu:"Kayboldum." },
+        pt: { ventre:"Tenho dor de estômago.", fièvre:"Tenho febre.", aide:"Preciso de ajuda.", toilettes:"Onde ficam as casas de banho?", perdu:"Estou perdido." }
+    };
+    const s = src.toLowerCase(); let result = null;
+    if (dict[tgt]) for (const [k,v] of Object.entries(dict[tgt])) { if (s.includes(k)) { result=v; break; } }
+    if (!result) { const n={ar:'Arabe',en:'Anglais',es:'Espagnol',tr:'Turc',pt:'Portugais'}; result=`[Simulation – ${n[tgt]}]\n"${src}"`; }
+    document.getElementById('tradOut').value = result;
+    document.getElementById('tradResult').style.display = 'block';
+}
+
+// ── MODALS ──
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function openAddDoc(type) {
+    document.getElementById('addDocType').value = type;
+    const titles = { ordonnance:'📋 Ajouter une ordonnance', carnet:'📗 Carnet de santé', mutuelle:'🛡️ Document mutuelle', examen:'🧪 Résultat d\'examen', 'compte-rendu':'📄 Compte-rendu', facture:'🧾 Ajouter une facture' };
+    document.getElementById('addDocTitle').textContent = titles[type] || 'Ajouter';
+    const inv = type === 'facture';
+    ['invDateWrap','invStatusWrap','invTotalWrap','invRacWrap'].forEach(id => document.getElementById(id).style.display = inv ? 'block' : 'none');
+    openModal('addDocModal');
+}
+document.getElementById('addDocForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const type = document.getElementById('addDocType').value;
+    const name = document.getElementById('addDocName').value;
+    const desc = document.getElementById('addDocDesc').value;
+    const icons = { ordonnance:'fa-file-prescription blue', carnet:'fa-book-medical green', mutuelle:'fa-shield-alt green', examen:'fa-vials orange', 'compte-rendu':'fa-file-alt blue', facture:'fa-file-invoice orange' };
+    const lists = { ordonnance:'list-ordonnances', carnet:'list-carnet', mutuelle:'list-carnet', examen:'list-examens', 'compte-rendu':'list-examens', facture:'list-factures' };
+    const [icon, color] = (icons[type]||'fa-file blue').split(' ');
+    const card = document.createElement('div');
+    card.className = 'doc-card';
+    if (type === 'facture') {
+        const total = parseFloat(document.getElementById('invTotal').value)||0;
+        const rac   = parseFloat(document.getElementById('invRac').value)||0;
+        const st    = document.getElementById('invStatus').value;
+        const stClass = {paid:'inv-paid',partial:'inv-partial',pending:'inv-pending'}[st]||'inv-paid';
+        const stLabel = {paid:'Payée',partial:'Partielle',pending:'En attente'}[st]||'Payée';
+        card.innerHTML = `<div class="doc-row" style="justify-content:space-between;align-items:flex-start"><div style="display:flex;gap:10px;align-items:center"><div class="doc-ico ${color}"><i class="fas ${icon}"></i></div><div><div class="doc-name">${name}</div><div class="doc-meta">${desc||'Nouvelle facture'}</div></div></div><span class="inv-status ${stClass}">${stLabel}</span></div><div style="margin-top:10px;padding:10px;background:var(--bg);border-radius:8px"><div class="inv-row"><span>Total</span><span>${total.toFixed(2)} €</span></div><div class="inv-row"><span>— Remboursement</span><span>-${(total-rac).toFixed(2)} €</span></div><div class="inv-total"><span>Reste à charge</span><span style="color:${rac>0?'var(--orange)':'var(--green-d)'}">${rac.toFixed(2)} €</span></div></div><div class="doc-acts"><button class="btn-ghost"><i class="fas fa-eye"></i> Voir</button><button class="btn-fill"><i class="fas fa-download"></i> PDF</button></div>`;
+    } else {
+        card.innerHTML = `<div class="doc-row"><div class="doc-ico ${color}"><i class="fas ${icon}"></i></div><div><div class="doc-name">${name}</div><div class="doc-meta">${desc||'Ajouté le '+new Date().toLocaleDateString('fr-FR')}</div></div></div><div class="doc-acts"><button class="btn-ghost"><i class="fas fa-eye"></i> Voir</button><button class="btn-fill"><i class="fas fa-download"></i> PDF</button></div>`;
+    }
+    const listEl = document.getElementById(lists[type]);
+    if (listEl) listEl.prepend(card);
+    closeModal('addDocModal');
+    this.reset();
+});
+
+// ── INIT ──
+window.addEventListener('load', initMap);
+</script>
+</body>
+</html>

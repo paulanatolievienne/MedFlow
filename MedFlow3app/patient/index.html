@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>MedFlow · Alice</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg:     #EAF7FB;
+      --card:   #BFEAF2;
+      --accent: #63C9D6;
+      --dark:   #1E7F8C;
+      --text:   #20343A;
+      --white:  #FFFFFF;
+      --red:    #D93B3B;
+      --green:  #2A9D5C;
+      --r:      4px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      background: var(--dark);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .header-logo {
+      width: 34px; height: 34px;
+      background: var(--accent);
+      border-radius: var(--r);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 15px; color: var(--dark);
+      flex-shrink: 0;
+    }
+    .header-title { font-size: 15px; font-weight: 600; }
+    .header-sub   { font-size: 11px; opacity: 0.65; margin-top: 1px; }
+
+    /* ── PROGRESS ── */
+    .progress-bar { height: 3px; background: rgba(99,201,214,0.2); flex-shrink: 0; }
+    .progress-fill { height: 100%; background: var(--accent); transition: width 0.4s ease; width: 0%; }
+
+    /* ── CHAT AREA ── */
+    .chat-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .chat-area::-webkit-scrollbar { width: 4px; }
+    .chat-area::-webkit-scrollbar-thumb { background: var(--card); border-radius: 2px; }
+
+    /* ── BUBBLES ── */
+    .bwrap            { display: flex; flex-direction: column; gap: 4px; }
+    .bwrap.alice      { align-items: flex-start; }
+    .bwrap.user       { align-items: flex-end; }
+    .bubble-row       { display: flex; align-items: flex-end; gap: 8px; }
+    .bwrap.user .bubble-row { flex-direction: row-reverse; }
+
+    .alice-av {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--dark); color: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; flex-shrink: 0;
+    }
+
+    .bubble {
+      max-width: 80%;
+      padding: 10px 14px;
+      border-radius: var(--r);
+      font-size: 15px;
+      line-height: 1.55;
+    }
+    .bubble.alice  { background: var(--white); border: 1px solid var(--card); border-bottom-left-radius: 2px; }
+    .bubble.user   { background: var(--dark); color: #fff; border-bottom-right-radius: 2px; }
+    .bubble.urgent { background: #FFF0F0; border: 2px solid var(--red); color: var(--red); font-weight: 600; }
+
+    .bsender {
+      font-size: 10px; font-weight: 700; color: var(--dark);
+      margin-left: 40px; margin-bottom: 3px;
+      text-transform: uppercase; letter-spacing: 0.6px;
+    }
+
+    /* ── TYPING DOTS ── */
+    @keyframes blink { 0%,80%,100%{opacity:0} 40%{opacity:1} }
+    .dots span {
+      display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--accent); margin: 0 2px;
+      animation: blink 1.2s infinite;
+    }
+    .dots span:nth-child(2) { animation-delay: .2s; }
+    .dots span:nth-child(3) { animation-delay: .4s; }
+
+    /* ── FICHE CARD ── */
+    .fiche-card {
+      background: var(--white);
+      border: 2px solid var(--accent);
+      border-radius: var(--r);
+      padding: 16px;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .fiche-card.visible { display: flex; }
+    .fiche-title {
+      font-size: 12px; font-weight: 700; color: var(--dark);
+      text-transform: uppercase; letter-spacing: 0.6px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--card);
+      display: flex; align-items: center; gap: 7px;
+    }
+    .fiche-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .fiche-row  { display: flex; flex-direction: column; gap: 2px; }
+    .fiche-row.full { grid-column: 1 / -1; }
+    .fiche-lbl  { font-size: 10px; font-weight: 700; color: var(--dark); opacity: 0.6; text-transform: uppercase; letter-spacing: 0.4px; }
+    .fiche-val  { font-size: 14px; color: var(--text); }
+    .eva-badge  { display: inline-block; padding: 1px 8px; border-radius: var(--r); font-weight: 700; font-size: 14px; }
+    .eva-ok     { background: #E8F8EE; color: var(--green); }
+    .eva-warn   { background: #FFF4E0; color: #9A6500; }
+    .eva-bad    { background: #FFF0F0; color: var(--red); }
+    .allergy-tag {
+      display: inline-block; background: #FFF0F0;
+      color: var(--red); padding: 1px 8px; border-radius: var(--r); font-size: 13px;
+    }
+
+    /* ── BOUTON NFC ── */
+    .btn-nfc {
+      background: var(--dark); color: #fff; border: none;
+      padding: 13px; border-radius: var(--r);
+      font-size: 15px; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; transition: background .15s; font-family: inherit;
+    }
+    .btn-nfc:hover   { background: #155f6b; }
+    .btn-nfc:disabled { background: var(--card); cursor: default; }
+
+    /* ── MODAL CODE ── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(32,52,58,.6);
+      display: none; align-items: center; justify-content: center;
+      z-index: 100;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: var(--white); border-radius: var(--r);
+      padding: 28px 24px; max-width: 340px; width: 92%;
+      display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center;
+    }
+    .modal-title { font-size: 17px; font-weight: 700; color: var(--text); }
+    .modal-sub   { font-size: 13px; color: var(--text); opacity: 0.65; line-height: 1.5; }
+    .code-display {
+      font-size: 44px; font-weight: 700; letter-spacing: 10px;
+      color: var(--dark); font-variant-numeric: tabular-nums;
+      padding: 14px 18px; background: var(--bg);
+      border-radius: var(--r); border: 2px solid var(--card);
+    }
+    .code-hint {
+      font-size: 12px; color: var(--text); opacity: 0.55;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .btn-close {
+      background: var(--bg); border: 1px solid var(--card);
+      color: var(--text); padding: 10px 24px;
+      border-radius: var(--r); font-size: 14px; cursor: pointer;
+      width: 100%; font-family: inherit;
+    }
+
+    /* ── INPUT BAR ── */
+    .input-bar {
+      padding: 10px 12px; background: var(--white);
+      border-top: 1px solid var(--card);
+      display: flex; gap: 8px; flex-shrink: 0; align-items: flex-end;
+    }
+    .input-text {
+      flex: 1; border: 1px solid var(--card); border-radius: var(--r);
+      padding: 10px 12px; font-family: inherit; font-size: 16px;
+      resize: none; outline: none; min-height: 42px; max-height: 100px;
+      line-height: 1.4; background: var(--bg); color: var(--text);
+    }
+    .input-text:focus { border-color: var(--accent); }
+    .btn-send {
+      background: var(--dark); color: #fff; border: none;
+      width: 42px; height: 42px; border-radius: var(--r);
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      font-size: 16px; flex-shrink: 0; transition: background .15s;
+    }
+    .btn-send:hover    { background: #155f6b; }
+    .btn-send:disabled { background: var(--card); cursor: default; }
+
+    @media (min-width: 600px) {
+      body { max-width: 480px; margin: 0 auto; border-right: 1px solid var(--card); border-left: 1px solid var(--card); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">M</div>
+  <div>
+    <div class="header-title">MedFlow · Alice</div>
+    <div class="header-sub">Pré-consultation IA</div>
+  </div>
+</div>
+<div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+
+<div class="chat-area" id="chat-area">
+  <!-- La fiche est insérée ici en fin de conversation -->
+  <div class="fiche-card" id="fiche-card">
+    <div class="fiche-title"><i class="fas fa-file-medical"></i> Votre fiche de pré-consultation</div>
+    <div class="fiche-grid" id="fiche-grid"></div>
+    <button class="btn-nfc" id="btn-nfc" onclick="generateCode()">
+      <i class="fas fa-barcode"></i> Obtenir mon code borne
+    </button>
+  </div>
+</div>
+
+<!-- Modal code 6 chiffres -->
+<div class="modal-overlay" id="modal-code">
+  <div class="modal-box">
+    <div class="modal-title">Votre code borne</div>
+    <div class="modal-sub">Tapez ce code sur la borne NFC pour encoder votre fiche sur la puce bracelet.</div>
+    <div class="code-display" id="code-value">— — —</div>
+    <div class="code-hint"><i class="fas fa-clock"></i> Valable 30 minutes</div>
+    <button class="btn-close" onclick="document.getElementById('modal-code').classList.remove('open')">Fermer</button>
+  </div>
+</div>
+
+<div class="input-bar" id="input-bar">
+  <textarea
+    class="input-text" id="input-text"
+    placeholder="Répondez à Alice…" rows="1"
+    onkeydown="handleKey(event)" oninput="onInputChange()"
+  ></textarea>
+  <button class="btn-send" id="btn-send" onclick="sendMessage()" disabled>
+    <i class="fas fa-paper-plane"></i>
+  </button>
+</div>
+
+<script>
+/* ── CONFIG ── */
+const MISTRAL_API_KEY  = "tGa84drbE90UC17Tr1WmpfTd7RDrScSt";
+const FIREBASE_URL     = "https://medflow-98d3e-default-rtdb.europe-west1.firebasedatabase.app";
+const MISTRAL_ENDPOINT = "https://api.mistral.ai/v1/chat/completions";
+const MISTRAL_MODEL    = "mistral-small-latest";
+
+/* ── MAPPING NFC (clés courtes) ── */
+const NFC_KEY_MAP = {
+  prenom:'p', nom:'n', age:'a', adresse:'ad',
+  motif:'m', symptomes:'s', temporalite:'du',
+  intensite:'ev', localisation:'lo', antecedents:'at',
+  allergies:'al', traitements:'tr', hygiene:'hy', impact:'im',
+};
+
+/* ── ÉTAT ── */
+const App = { messages: [], step: 0, ficheData: {}, ficheReady: false, busy: false };
+
+/* ── SYSTEM PROMPT ── */
+function buildSystemPrompt() {
+  return `Tu es Alice, assistante hospitalière IA de MedFlow. Tu collectes les informations médicales du patient en 14 étapes pour le médecin. Parle en français.
+
+RÈGLES :
+• Un message = une seule question courte (max 140 caractères).
+• Attends toujours la réponse avant de passer à l'étape suivante.
+• Si trolling → "Je suis une assistante médicale. Concentrons-nous sur votre santé."
+• N'anticipe pas les étapes suivantes.
+
+PARCOURS :
+1. "Bonjour ! Je suis Alice. Je prépare votre dossier pour le médecin. Quel est votre prénom ?"
+2. "Et votre nom de famille ?"
+3. "Quel âge avez-vous ?"
+4. "Quelle est votre adresse postale ?"
+5. "Qu'est-ce qui vous amène à l'hôpital aujourd'hui ?"
+6. "Pouvez-vous décrire précisément ce que vous ressentez ?" (adapte le caractère selon le motif : brûlure/pression/élancement pour douleur, frissons pour fièvre, repos/effort pour gêne respiratoire)
+7. "Depuis combien de temps ? C'est apparu soudainement ou progressivement ?"
+8. "Sur une échelle de 0 à 10, quelle est l'intensité de votre gêne ?" (si EVA ≥ 7 : demande ce qui aggrave ou soulage)
+9. "À quel endroit précis ? Est-ce que ça irradie ailleurs ?"
+10. "Avez-vous des maladies chroniques ou avez-vous déjà été opéré(e) ?"
+11. "Avez-vous des allergies connues : médicaments, aliments, latex ?"
+12. "Prenez-vous des médicaments en ce moment ?"
+13. "Fumez-vous ou consommez-vous de l'alcool ?"
+14. "Ces symptômes perturbent-ils votre sommeil ou vos activités quotidiennes ?"
+
+URGENCES : Si douleur thoracique + irradiation bras/mâchoire, difficulté sévère à respirer, perte de connaissance ou paralysie → réponds EXACTEMENT : "URGENCE. Appelez le 15 immédiatement ou prévenez un soignant à voix haute."
+
+FIN : Après l'étape 14, dis EXACTEMENT cette phrase : "Fiche terminée. J'ai transmis ces informations au médecin. Vous pouvez télécharger votre fiche ci-dessous."`;
+}
+
+const EXTRACTION_PROMPT = `Tu es un extracteur de données médicales. Analyse le dialogue et retourne UNIQUEMENT un JSON valide, sans markdown.
+Champs (mets "" si absent) :
+{"prenom":"","nom":"","age":"","adresse":"","motif":"","symptomes":"","temporalite":"","intensite":"","localisation":"","antecedents":"","allergies":"","traitements":"","hygiene":"","impact":""}
+RÈGLES : age = chiffre seul. intensite = chiffre 0-10 seul. Si "non"/"aucun" → mets "non". N'invente rien.
+DIALOGUE :`;
+
+/* ── INIT ── */
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('input-text').disabled = true;
+  startConversation();
+});
+
+async function startConversation() {
+  App.messages = [{ role: 'system', content: buildSystemPrompt() }];
+  App.messages.push({ role: 'user', content: '[DEBUT]' });
+  const reply = await callMistral(200, 0.3);
+  if (reply) {
+    App.messages.push({ role: 'assistant', content: reply });
+    addBubble('alice', reply);
+    enableInput();
+  }
+}
+
+/* ── SEND ── */
+async function sendMessage() {
+  const input = document.getElementById('input-text');
+  const text  = input.value.trim();
+  if (!text || App.busy || App.ficheReady) return;
+
+  App.busy = true;
+  disableSend();
+  input.value = '';
+  input.style.height = 'auto';
+
+  addBubble('user', text);
+  App.messages.push({ role: 'user', content: text });
+  App.step++;
+  updateProgress();
+
+  const tId = addTyping();
+  const reply = await callMistral(220, 0.3);
+  removeEl(tId);
+
+  if (reply) {
+    App.messages.push({ role: 'assistant', content: reply });
+    addBubble('alice', reply);
+    if (reply.includes('Fiche terminée')) {
+      disableInput();
+      await finalizeFiche();
+    } else {
+      App.busy = false;
+      enableSend();
+    }
+  } else {
+    App.busy = false;
+    enableSend();
+  }
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+function onInputChange() {
+  const ta  = document.getElementById('input-text');
+  const btn = document.getElementById('btn-send');
+  ta.style.height = 'auto';
+  ta.style.height = Math.min(ta.scrollHeight, 100) + 'px';
+  btn.disabled = !ta.value.trim() || App.busy;
+}
+
+/* ── MISTRAL ── */
+async function callMistral(maxTokens, temperature) {
+  try {
+    const res = await fetch(MISTRAL_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${MISTRAL_API_KEY}` },
+      body: JSON.stringify({ model: MISTRAL_MODEL, messages: App.messages, max_tokens: maxTokens, temperature }),
+    });
+    const data = await res.json();
+    return data.choices?.[0]?.message?.content?.trim() || null;
+  } catch { return null; }
+}
+
+/* ── FICHE ── */
+async function finalizeFiche() {
+  const dialogue = App.messages
+    .filter(m => m.role !== 'system' && m.content !== '[DEBUT]')
+    .map(m => (m.role === 'user' ? 'Patient' : 'Alice') + ': ' + m.content)
+    .join('\n');
+
+  const extractMsgs = [{ role: 'user', content: EXTRACTION_PROMPT + '\n' + dialogue }];
+  const savedMsgs   = App.messages;
+  App.messages      = extractMsgs;
+
+  const raw = await callMistral(600, 0);
+  App.messages = savedMsgs;
+
+  try {
+    App.ficheData  = JSON.parse((raw || '{}').replace(/```json|```/g, '').trim());
+    App.ficheReady = true;
+    renderFiche(App.ficheData);
+    showFicheCard();
+    setTimeout(() => generateCode(), 800);
+  } catch {
+    addBubble('alice', 'Votre fiche est prête. Demandez votre code à l\'accueil.');
+  }
+  App.busy = false;
+}
+
+function renderFiche(d) {
+  const eva    = parseInt(d.intensite || '0');
+  const evaCls = eva >= 7 ? 'eva-bad' : eva >= 4 ? 'eva-warn' : 'eva-ok';
+  const allergyHtml = (d.allergies && d.allergies !== 'non')
+    ? `<span class="allergy-tag"><i class="fas fa-exclamation-triangle"></i> ${esc(d.allergies)}</span>`
+    : `<span style="color:var(--green);font-size:13px"><i class="fas fa-check"></i> Aucune connue</span>`;
+
+  const rows = [
+    { lbl: 'Prénom',      val: esc(d.prenom) },
+    { lbl: 'Nom',         val: esc(d.nom) },
+    { lbl: 'Âge',         val: d.age ? d.age + ' ans' : '' },
+    { lbl: 'Adresse',     val: esc(d.adresse),    full: true },
+    { lbl: 'Motif',       val: esc(d.motif),       full: true },
+    { lbl: 'Symptômes',   val: esc(d.symptomes),   full: true },
+    { lbl: 'Début',       val: esc(d.temporalite) },
+    { lbl: 'EVA',         val: d.intensite ? `<span class="eva-badge ${evaCls}">${d.intensite}/10</span>` : '' },
+    { lbl: 'Localisation',val: esc(d.localisation),full: true },
+    { lbl: 'Antécédents', val: esc(d.antecedents), full: true },
+    { lbl: 'Allergies',   val: allergyHtml,         full: true },
+    { lbl: 'Traitements', val: esc(d.traitements),  full: true },
+  ].filter(r => r.val);
+
+  document.getElementById('fiche-grid').innerHTML = rows.map(r =>
+    `<div class="fiche-row${r.full ? ' full' : ''}">
+      <span class="fiche-lbl">${r.lbl}</span>
+      <span class="fiche-val">${r.val}</span>
+    </div>`
+  ).join('');
+}
+
+function showFicheCard() {
+  const card = document.getElementById('fiche-card');
+  card.classList.add('visible');
+  setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+}
+
+/* ── CODE BORNE (Firebase) ── */
+async function generateCode() {
+  const btn = document.getElementById('btn-nfc');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Génération…';
+
+  const compact = {};
+  for (const [full, short] of Object.entries(NFC_KEY_MAP)) {
+    const val = App.ficheData[full];
+    if (val && val !== '' && val !== 'non') compact[short] = String(val).slice(0, 70);
+  }
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+
+  try {
+    const res = await fetch(`${FIREBASE_URL}/fiches/${code}.json`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ data: compact, ts: Date.now() }),
+    });
+    if (res.ok) {
+      document.getElementById('code-value').textContent = code.slice(0, 3) + ' ' + code.slice(3);
+      document.getElementById('modal-code').classList.add('open');
+    } else {
+      btn.innerHTML = '<i class="fas fa-times"></i> Erreur — réessayez';
+    }
+  } catch {
+    btn.innerHTML = '<i class="fas fa-wifi"></i> Hors ligne — réessayez';
+  } finally {
+    btn.disabled = false;
+    if (!btn.innerHTML.includes('Erreur') && !btn.innerHTML.includes('ligne')) {
+      btn.innerHTML = '<i class="fas fa-barcode"></i> Obtenir mon code borne';
+    }
+  }
+}
+
+/* ── UI HELPERS ── */
+function addBubble(role, text) {
+  const area    = document.getElementById('chat-area');
+  const fiche   = document.getElementById('fiche-card');
+  const wrap    = document.createElement('div');
+  wrap.className = `bwrap ${role}`;
+
+  const isUrgent = text.includes('URGENCE') || text.includes('15 immédiatement');
+  const cls      = 'bubble alice' + (isUrgent ? ' urgent' : '');
+
+  wrap.innerHTML = role === 'alice'
+    ? `<div class="bsender">Alice</div>
+       <div class="bubble-row">
+         <div class="alice-av"><i class="fas fa-heartbeat"></i></div>
+         <div class="${cls}">${esc(text)}</div>
+       </div>`
+    : `<div class="bubble-row"><div class="bubble user">${esc(text)}</div></div>`;
+
+  area.insertBefore(wrap, fiche);
+  wrap.scrollIntoView({ behavior: 'smooth', block: 'end' });
+}
+
+function addTyping() {
+  const area  = document.getElementById('chat-area');
+  const fiche = document.getElementById('fiche-card');
+  const id    = 'tp-' + Date.now();
+  const wrap  = document.createElement('div');
+  wrap.className = 'bwrap alice'; wrap.id = id;
+  wrap.innerHTML = `<div class="bubble-row">
+    <div class="alice-av"><i class="fas fa-heartbeat"></i></div>
+    <div class="bubble alice"><div class="dots"><span></span><span></span><span></span></div></div>
+  </div>`;
+  area.insertBefore(wrap, fiche);
+  wrap.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  return id;
+}
+
+function removeEl(id) { const el = document.getElementById(id); if (el) el.remove(); }
+
+function updateProgress() {
+  const pct = Math.min((App.step / 14) * 100, 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+function enableInput()  { const ta = document.getElementById('input-text'); ta.disabled = false; ta.focus(); }
+function disableInput() { document.getElementById('input-bar').style.display = 'none'; }
+function enableSend()   { document.getElementById('btn-send').disabled = false; document.getElementById('input-text').focus(); }
+function disableSend()  { document.getElementById('btn-send').disabled = true; }
+
+function esc(t) {
+  if (!t) return '';
+  return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+</script>
+</body>
+</html>

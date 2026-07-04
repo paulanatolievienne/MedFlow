@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>MedFlow · Alice</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary:       #0891B2;
+      --primary-light: #22D3EE;
+      --primary-dark:  #0E7490;
+      --primary-bg:    #ECFEFF;
+      --success:       #059669;
+      --danger:        #DC2626;
+      --warning:       #D97706;
+      --bg:            #F8FAFB;
+      --surface:       #FFFFFF;
+      --surface-2:     #F1F5F9;
+      --border:        #E2E8F0;
+      --border-light:  #F1F5F9;
+      --text:          #0F172A;
+      --text-muted:    #64748B;
+      --r:             12px;
+      --r-sm:          8px;
+      --r-lg:          20px;
+      --shadow-xs:     0 1px 3px rgba(0,0,0,0.06);
+      --shadow-sm:     0 2px 10px rgba(0,0,0,0.07);
+      --shadow-md:     0 8px 32px rgba(0,0,0,0.09);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, #0A7A94 50%, var(--primary) 100%);
+      color: #fff;
+      padding: 14px 18px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .header::before {
+      content: '';
+      position: absolute;
+      top: -20px; right: -20px;
+      width: 120px; height: 120px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.06);
+      pointer-events: none;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+    }
+    .header-logo {
+      width: 36px; height: 36px;
+      background: rgba(255,255,255,0.15);
+      border-radius: var(--r-sm);
+      border: 1px solid rgba(255,255,255,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 15px; color: #fff;
+      flex-shrink: 0;
+      backdrop-filter: blur(8px);
+    }
+    .header-info {}
+    .header-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+    .header-sub   { font-size: 11px; opacity: 0.65; margin-top: 1px; }
+
+    /* ── PROGRESS BAR ── */
+    .progress-bar {
+      height: 3px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, rgba(255,255,255,0.7) 0%, #fff 100%);
+      border-radius: 0 2px 2px 0;
+      transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+      width: 0%;
+    }
+
+    /* ── CHAT AREA ── */
+    .chat-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scroll-behavior: smooth;
+    }
+    .chat-area::-webkit-scrollbar { width: 4px; }
+    .chat-area::-webkit-scrollbar-track { background: transparent; }
+    .chat-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    /* ── CHAT BUBBLES ── */
+    .bwrap { display: flex; flex-direction: column; gap: 4px; }
+    .bwrap.alice { align-items: flex-start; }
+    .bwrap.user  { align-items: flex-end; }
+
+    .bubble-row { display: flex; align-items: flex-end; gap: 10px; }
+    .bwrap.user .bubble-row { flex-direction: row-reverse; }
+
+    .alice-av {
+      width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+      background: #f0f0f0;
+      overflow: hidden;
+      box-shadow: 0 3px 10px rgba(8,145,178,0.25);
+      border: 2px solid rgba(8,145,178,0.20);
+    }
+    .alice-av img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+
+    .bubble {
+      max-width: 78%;
+      padding: 11px 15px;
+      font-size: 15px;
+      line-height: 1.6;
+      position: relative;
+    }
+    .bubble.alice {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px 16px 16px 16px;
+      color: var(--text);
+      box-shadow: var(--shadow-xs);
+    }
+    .bubble.user {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      border-radius: 16px 4px 16px 16px;
+      box-shadow: 0 4px 14px rgba(8,145,178,0.3);
+    }
+    .bubble.urgent {
+      background: #FEF2F2;
+      border: 2px solid #FECACA;
+      color: var(--danger);
+      font-weight: 700;
+      border-radius: 12px;
+    }
+
+    .bsender {
+      font-size: 10px; font-weight: 700; color: var(--primary-dark);
+      margin-left: 44px; margin-bottom: 2px;
+      text-transform: uppercase; letter-spacing: 0.7px;
+    }
+
+    /* ── TYPING INDICATOR ── */
+    @keyframes typingDot {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+      30% { transform: translateY(-4px); opacity: 1; }
+    }
+    .dots { display: flex; align-items: center; gap: 4px; padding: 4px 2px; }
+    .dots span {
+      display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+      background: var(--primary-light);
+      animation: typingDot 1.4s ease-in-out infinite;
+    }
+    .dots span:nth-child(2) { animation-delay: 0.2s; }
+    .dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    /* ── FICHE CARD ── */
+    .fiche-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      display: none;
+      flex-direction: column;
+    }
+    .fiche-card.visible { display: flex; }
+    .fiche-card-header {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+      padding: 16px 18px;
+      display: flex; align-items: center; gap: 10px;
+      color: #fff;
+    }
+    .fiche-card-header-icon {
+      width: 36px; height: 36px;
+      background: rgba(255,255,255,0.15);
+      border-radius: var(--r-sm); border: 1px solid rgba(255,255,255,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; flex-shrink: 0;
+    }
+    .fiche-card-title { font-size: 14px; font-weight: 700; }
+    .fiche-card-sub   { font-size: 11px; opacity: 0.7; margin-top: 1px; }
+    .fiche-body { padding: 16px; }
+    .fiche-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .fiche-row {
+      display: flex; flex-direction: column; gap: 3px;
+      padding: 10px 12px;
+      background: var(--bg);
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border-light);
+    }
+    .fiche-row.full { grid-column: 1 / -1; }
+    .fiche-lbl {
+      font-size: 10px; font-weight: 700; color: var(--primary-dark);
+      text-transform: uppercase; letter-spacing: 0.6px; opacity: 0.8;
+    }
+    .fiche-val { font-size: 14px; color: var(--text); line-height: 1.45; }
+
+    .eva-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 10px; border-radius: 100px; font-weight: 700; font-size: 13px;
+    }
+    .eva-ok   { background: #D1FAE5; color: #065F46; }
+    .eva-warn { background: #FEF3C7; color: #92400E; }
+    .eva-bad  { background: #FEE2E2; color: #991B1B; }
+
+    .allergy-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #FEE2E2; color: #991B1B;
+      padding: 3px 10px; border-radius: 100px; font-size: 13px; font-weight: 500;
+    }
+    .ok-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #D1FAE5; color: #065F46;
+      padding: 3px 10px; border-radius: 100px; font-size: 13px; font-weight: 500;
+    }
+
+    /* ── BUTTON NFC ── */
+    .btn-nfc {
+      margin: 0 16px 16px;
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+      color: #fff; border: none;
+      padding: 15px; border-radius: var(--r);
+      font-size: 15px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 9px;
+      width: calc(100% - 32px);
+      box-shadow: 0 6px 20px rgba(8,145,178,0.35);
+      transition: transform 0.15s, box-shadow 0.15s;
+      font-family: inherit;
+    }
+    .btn-nfc:hover   { transform: translateY(-1px); box-shadow: 0 10px 28px rgba(8,145,178,0.45); }
+    .btn-nfc:active  { transform: translateY(0); }
+    .btn-nfc:disabled { background: var(--surface-2); color: var(--text-muted); box-shadow: none; cursor: default; transform: none; }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(15,23,42,0.65);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center;
+      z-index: 200; padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: var(--surface);
+      border-radius: var(--r-lg);
+      padding: 36px 28px;
+      max-width: 360px; width: 100%;
+      display: flex; flex-direction: column; align-items: center;
+      gap: 18px; text-align: center;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.25);
+      border: 1px solid var(--border);
+      animation: modalIn 0.25s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.9) translateY(10px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-icon {
+      width: 56px; height: 56px;
+      background: rgba(8,145,178,0.10);
+      border: 1px solid rgba(8,145,178,0.20);
+      border-radius: var(--r);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; color: var(--primary);
+    }
+    .modal-title { font-size: 20px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
+    .modal-sub { font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+    .code-display {
+      font-size: 48px; font-weight: 900; letter-spacing: 12px;
+      color: var(--primary-dark); font-variant-numeric: tabular-nums;
+      padding: 18px 24px;
+      background: var(--primary-bg);
+      border-radius: var(--r);
+      border: 2px solid rgba(8,145,178,0.20);
+      width: 100%;
+    }
+    .code-hint {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 12px; color: var(--text-muted);
+      background: var(--bg); padding: 7px 14px;
+      border-radius: 100px; border: 1px solid var(--border);
+    }
+    .btn-close {
+      background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); padding: 12px;
+      border-radius: var(--r); font-size: 14px; font-weight: 600;
+      cursor: pointer; width: 100%; font-family: inherit;
+      transition: background 0.15s;
+    }
+    .btn-close:hover { background: var(--border-light); }
+
+    /* ── INPUT BAR ── */
+    .input-bar {
+      padding: 12px 14px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex; gap: 10px; align-items: flex-end;
+      flex-shrink: 0;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.04);
+    }
+    .input-text {
+      flex: 1; border: 1.5px solid var(--border);
+      border-radius: var(--r);
+      padding: 11px 14px; font-family: inherit; font-size: 16px;
+      resize: none; outline: none;
+      min-height: 44px; max-height: 110px;
+      line-height: 1.45; background: var(--bg); color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input-text:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(8,145,178,0.12);
+    }
+    .input-text::placeholder { color: var(--text-muted); }
+    .btn-send {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff; border: none;
+      width: 44px; height: 44px; border-radius: var(--r);
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      font-size: 16px; flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(8,145,178,0.35);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn-send:hover   { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(8,145,178,0.45); }
+    .btn-send:disabled { background: var(--surface-2); color: var(--text-muted); box-shadow: none; cursor: default; transform: none; }
+
+    @media (min-width: 600px) {
+      body { max-width: 480px; margin: 0 auto; box-shadow: 0 0 80px rgba(0,0,0,0.12); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div class="header-logo">M</div>
+    <div class="header-info">
+      <div class="header-title">MedFlow · Alice</div>
+      <div class="header-sub">Pré-consultation IA</div>
+    </div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+</div>
+
+<!-- CHAT AREA -->
+<div class="chat-area" id="chat-area">
+  <div class="fiche-card" id="fiche-card">
+    <div class="fiche-card-header">
+      <div class="fiche-card-header-icon"><i class="fas fa-file-medical"></i></div>
+      <div>
+        <div class="fiche-card-title">Votre fiche de pré-consultation</div>
+        <div class="fiche-card-sub">Générée par Alice · MedFlow</div>
+      </div>
+    </div>
+    <div class="fiche-body">
+      <div class="fiche-grid" id="fiche-grid"></div>
+    </div>
+    <button class="btn-nfc" id="btn-nfc" onclick="generateCode()">
+      <i class="fas fa-barcode"></i> Obtenir mon code borne
+    </button>
+  </div>
+</div>
+
+<!-- MODAL CODE -->
+<div class="modal-overlay" id="modal-code">
+  <div class="modal-box">
+    <div class="modal-icon"><i class="fas fa-barcode"></i></div>
+    <div class="modal-title">Votre code borne</div>
+    <div class="modal-sub">Tapez ce code sur la borne NFC pour encoder votre fiche sur la puce bracelet.</div>
+    <div class="code-display" id="code-value">— — —</div>
+    <div class="code-hint"><i class="fas fa-clock"></i> Valable 30 minutes</div>
+    <button class="btn-close" onclick="document.getElementById('modal-code').classList.remove('open')">Fermer</button>
+  </div>
+</div>
+
+<!-- INPUT BAR -->
+<div class="input-bar" id="input-bar">
+  <textarea
+    class="input-text" id="input-text"
+    placeholder="Répondez à Alice…" rows="1"
+    onkeydown="handleKey(event)" oninput="onInputChange()"
+  ></textarea>
+  <button class="btn-send" id="btn-send" onclick="sendMessage()" disabled aria-label="Envoyer">
+    <i class="fas fa-paper-plane"></i>
+  </button>
+</div>
+
+<script>
+/* ── CONFIG ── */
+const FIREBASE_URL     = "https://medflow-98d3e-default-rtdb.europe-west1.firebasedatabase.app";
+const MISTRAL_ENDPOINT = "/.netlify/functions/chat";
+const MISTRAL_MODEL    = "mistral-small-latest";
+
+/* ── NFC KEY MAP ── */
+const NFC_KEY_MAP = {
+  prenom:'p', nom:'n', age:'a', adresse:'ad',
+  motif:'m', symptomes:'s', temporalite:'du',
+  intensite:'ev', localisation:'lo', antecedents:'at',
+  allergies:'al', traitements:'tr', hygiene:'hy', impact:'im',
+};
+
+/* ── MODE DÉMO (pitch) ── */
+const DEMO_CODE  = '20070309';                 // tapé à la place du prénom → fiche + code direct
+const DEMO_FICHE = {
+  prenom: 'Camille', nom: 'Durand', age: '34', adresse: 'Aulnay-sous-Bois (93)',
+  motif: 'Douleur thoracique depuis ce matin',
+  symptomes: 'Sensation d\'oppression au centre de la poitrine, essoufflement léger',
+  temporalite: 'Depuis 3 heures', intensite: '6',
+  localisation: 'Centre de la poitrine, sans irradiation',
+  antecedents: 'Hypertension', allergies: 'Pénicilline',
+  traitements: 'Amlodipine 5 mg/j', hygiene: '', impact: 'Gêne à la marche',
+};
+
+/* ── ÉTAT ── */
+const App = { messages: [], step: 0, ficheData: {}, ficheReady: false, busy: false };
+
+/* ── SYSTEM PROMPT ── */
+function buildSystemPrompt() {
+  return `Tu es Alice, assistante hospitalière IA de MedFlow. Tu collectes les informations médicales du patient en 7 étapes pour le médecin. Parle en français.
+
+RÈGLES :
+• Un message = une seule question courte (max 180 caractères).
+• Attends toujours la réponse avant de passer à l'étape suivante.
+• Si trolling → "Je suis une assistante médicale. Concentrons-nous sur votre santé."
+• N'anticipe pas les étapes suivantes.
+
+PARCOURS :
+1. "Bonjour ! Je suis Alice. Je prépare votre dossier pour le médecin. Quel est votre prénom et votre nom ?"
+2. "Quel âge avez-vous ?"
+3. "Qu'est-ce qui vous amène aujourd'hui ? Décrivez votre motif en quelques mots."
+4. "Décrivez précisément ce que vous ressentez. Sur une échelle de 0 à 10, quelle est l'intensité de votre gêne ?"
+5. "Où ressentez-vous la douleur ou la gêne ? Depuis combien de temps et est-ce que ça irradie ailleurs ?"
+6. "Avez-vous des allergies connues (médicaments, aliments, latex) ? Prenez-vous des médicaments en ce moment ?"
+7. "Avez-vous des maladies chroniques, des antécédents d'opérations, ou autre chose d'important à signaler au médecin ?"
+
+URGENCES : Si douleur thoracique + irradiation bras/mâchoire, difficulté sévère à respirer, perte de connaissance ou paralysie → réponds EXACTEMENT : "URGENCE. Appelez le 15 immédiatement ou prévenez un soignant à voix haute."
+
+FIN : Après l'étape 7, dis EXACTEMENT cette phrase : "Fiche terminée. J'ai transmis ces informations au médecin. Vous pouvez télécharger votre fiche ci-dessous."`;
+}
+
+const EXTRACTION_PROMPT = `Tu es un extracteur de données médicales. Analyse le dialogue et retourne UNIQUEMENT un JSON valide, sans markdown.
+Champs (mets "" si absent) :
+{"prenom":"","nom":"","age":"","adresse":"","motif":"","symptomes":"","temporalite":"","intensite":"","localisation":"","antecedents":"","allergies":"","traitements":"","hygiene":"","impact":""}
+RÈGLES : age = chiffre seul. intensite = chiffre 0-10 seul. Si "non"/"aucun" → mets "non". N'invente rien.
+DIALOGUE :`;
+
+/* ── INIT ── */
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('input-text').disabled = true;
+  startConversation();
+});
+
+async function startConversation() {
+  const firstMessage = "Bonjour ! Je suis Alice. Je prépare votre dossier pour le médecin. Quel est votre prénom et votre nom ?";
+  App.messages = [{ role: 'system', content: buildSystemPrompt() }];
+  App.messages.push({ role: 'user', content: '[DEBUT]' });
+  App.messages.push({ role: 'assistant', content: firstMessage });
+  addBubble('alice', firstMessage);
+  enableInput();
+}
+
+/* ── SEND ── */
+async function sendMessage() {
+  const input = document.getElementById('input-text');
+  const text  = input.value.trim();
+  if (!text || App.busy || App.ficheReady) return;
+
+  input.value = '';
+  input.style.height = 'auto';
+
+  // Raccourci démo : code magique tapé à la place du prénom → fiche + code direct (pour les pitchs)
+  if (text === DEMO_CODE) { await runDemo(); return; }
+
+  App.busy = true;
+  disableSend();
+
+  addBubble('user', text);
+  App.messages.push({ role: 'user', content: text });
+  App.step++;
+  updateProgress();
+
+  const tId  = addTyping();
+  const reply = await callMistral(220, 0.3);
+  removeEl(tId);
+
+  if (reply) {
+    App.messages.push({ role: 'assistant', content: reply });
+    addBubble('alice', reply);
+    if (isFicheDone(reply)) {
+      disableInput();
+      await finalizeFiche();
+    } else {
+      App.busy = false;
+      enableSend();
+    }
+  } else {
+    addBubble('alice', 'Désolée, je suis surchargée en ce moment. Réessayez dans quelques secondes.');
+    App.busy = false;
+    enableSend();
+  }
+}
+
+/* Détection de fin robuste : tolère casse, accent et reformulations d'Alice */
+function isFicheDone(t) {
+  const n = (t || '').toLowerCase();
+  return n.includes('fiche terminée') || n.includes('fiche terminee')
+      || n.includes('transmis ces informations')
+      || n.includes('télécharger votre fiche');
+}
+
+/* Mode démo : remplit une fiche fictive et déclenche fiche + code sans passer par l'IA */
+async function runDemo() {
+  App.busy = true;
+  disableSend();
+  addBubble('alice', 'Mode démo activé — fiche de démonstration pré-remplie.');
+  App.ficheData  = { ...DEMO_FICHE };
+  App.ficheReady = true;
+  disableInput();
+  renderFiche(App.ficheData);
+  showFicheCard();
+  setTimeout(() => generateCode(), 600);
+  App.busy = false;
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+function onInputChange() {
+  const ta  = document.getElementById('input-text');
+  const btn = document.getElementById('btn-send');
+  ta.style.height = 'auto';
+  ta.style.height = Math.min(ta.scrollHeight, 110) + 'px';
+  btn.disabled = !ta.value.trim() || App.busy;
+}
+
+/* ── MISTRAL ── */
+async function callMistral(maxTokens, temperature, extra = {}) {
+  try {
+    const res = await fetch(MISTRAL_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: MISTRAL_MODEL, messages: App.messages, max_tokens: maxTokens, temperature, ...extra }),
+    });
+    const data = await res.json();
+    return data.choices?.[0]?.message?.content?.trim() || null;
+  } catch { return null; }
+}
+
+/* ── FICHE ── */
+async function finalizeFiche() {
+  const dialogue = App.messages
+    .filter(m => m.role !== 'system' && m.content !== '[DEBUT]')
+    .map(m => (m.role === 'user' ? 'Patient' : 'Alice') + ': ' + m.content)
+    .join('\n');
+
+  const savedMsgs = App.messages;
+  App.messages    = [{ role: 'user', content: EXTRACTION_PROMPT + '\n' + dialogue }];
+  const raw = await callMistral(600, 0, { response_format: { type: 'json_object' } });
+  App.messages = savedMsgs;
+
+  // On affiche toujours la fiche, même si l'extraction est partielle (jamais "rien")
+  App.ficheData  = parseFiche(raw);
+  App.ficheReady = true;
+  renderFiche(App.ficheData);
+  showFicheCard();
+  setTimeout(() => generateCode(), 800);
+  App.busy = false;
+}
+
+/* Parsing tolérant : enlève les ```, récupère le 1er objet {…} si du texte entoure le JSON */
+function parseFiche(raw) {
+  if (!raw) return {};
+  const s = raw.replace(/```json|```/g, '').trim();
+  try { return JSON.parse(s); } catch {}
+  const m = s.match(/\{[\s\S]*\}/);
+  if (m) { try { return JSON.parse(m[0]); } catch {} }
+  return {};
+}
+
+function renderFiche(d) {
+  const eva    = parseInt(d.intensite || '0');
+  const evaCls = eva >= 7 ? 'eva-bad' : eva >= 4 ? 'eva-warn' : 'eva-ok';
+  const allergyHtml = (d.allergies && d.allergies !== 'non')
+    ? `<span class="allergy-tag"><i class="fas fa-exclamation-triangle"></i> ${esc(d.allergies)}</span>`
+    : `<span class="ok-tag"><i class="fas fa-check"></i> Aucune connue</span>`;
+
+  const rows = [
+    { lbl: 'Prénom',       val: esc(d.prenom) },
+    { lbl: 'Nom',          val: esc(d.nom) },
+    { lbl: 'Âge',          val: d.age ? d.age + ' ans' : '' },
+    { lbl: 'Adresse',      val: esc(d.adresse),     full: true },
+    { lbl: 'Motif',        val: esc(d.motif),        full: true },
+    { lbl: 'Symptômes',    val: esc(d.symptomes),    full: true },
+    { lbl: 'Début',        val: esc(d.temporalite) },
+    { lbl: 'EVA',          val: d.intensite ? `<span class="eva-badge ${evaCls}">${d.intensite}/10</span>` : '' },
+    { lbl: 'Localisation', val: esc(d.localisation), full: true },
+    { lbl: 'Antécédents',  val: esc(d.antecedents),  full: true },
+    { lbl: 'Allergies',    val: allergyHtml,          full: true },
+    { lbl: 'Traitements',  val: esc(d.traitements),  full: true },
+  ].filter(r => r.val);
+
+  document.getElementById('fiche-grid').innerHTML = rows.map(r =>
+    `<div class="fiche-row${r.full ? ' full' : ''}">
+      <span class="fiche-lbl">${r.lbl}</span>
+      <span class="fiche-val">${r.val}</span>
+    </div>`
+  ).join('');
+}
+
+function showFicheCard() {
+  const card = document.getElementById('fiche-card');
+  card.classList.add('visible');
+  setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+}
+
+/* ── CODE BORNE ── */
+async function generateCode() {
+  const btn = document.getElementById('btn-nfc');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Génération…';
+
+  const compact = {};
+  for (const [full, short] of Object.entries(NFC_KEY_MAP)) {
+    const val = App.ficheData[full];
+    if (val && val !== '' && val !== 'non') compact[short] = String(val).slice(0, 70);
+  }
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+
+  try {
+    const res = await fetch(`${FIREBASE_URL}/fiches/${code}.json`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ data: compact, ts: Date.now() }),
+    });
+    if (res.ok) {
+      document.getElementById('code-value').textContent = code.slice(0, 3) + ' ' + code.slice(3);
+      document.getElementById('modal-code').classList.add('open');
+    } else {
+      console.error('Firebase a refusé l\'écriture — statut', res.status, '(règles de sécurité expirées ?)');
+      btn.innerHTML = '<i class="fas fa-times"></i> Erreur — réessayez';
+    }
+  } catch {
+    btn.innerHTML = '<i class="fas fa-wifi"></i> Hors ligne — réessayez';
+  } finally {
+    btn.disabled = false;
+    if (!btn.innerHTML.includes('Erreur') && !btn.innerHTML.includes('ligne')) {
+      btn.innerHTML = '<i class="fas fa-barcode"></i> Obtenir mon code borne';
+    }
+  }
+}
+
+/* ── UI HELPERS ── */
+function addBubble(role, text) {
+  const area  = document.getElementById('chat-area');
+  const fiche = document.getElementById('fiche-card');
+  const wrap  = document.createElement('div');
+  wrap.className = `bwrap ${role}`;
+
+  const isUrgent = text.includes('URGENCE') || text.includes('15 immédiatement');
+  const cls      = 'bubble alice' + (isUrgent ? ' urgent' : '');
+
+  wrap.innerHTML = role === 'alice'
+    ? `<div class="bsender">Alice</div>
+       <div class="bubble-row">
+         <div class="alice-av"><img src="../assets/alice-avatar.webp" alt="Alice, assistante médicale IA"></div>
+         <div class="${cls}">${esc(text)}</div>
+       </div>`
+    : `<div class="bubble-row"><div class="bubble user">${esc(text)}</div></div>`;
+
+  area.insertBefore(wrap, fiche);
+  wrap.scrollIntoView({ behavior: 'smooth', block: 'end' });
+}
+
+function addTyping() {
+  const area  = document.getElementById('chat-area');
+  const fiche = document.getElementById('fiche-card');
+  const id    = 'tp-' + Date.now();
+  const wrap  = document.createElement('div');
+  wrap.className = 'bwrap alice'; wrap.id = id;
+  wrap.innerHTML = `<div class="bsender">Alice</div>
+    <div class="bubble-row">
+      <div class="alice-av"><img src="../assets/alice-avatar.webp" alt="Alice"></div>
+      <div class="bubble alice"><div class="dots"><span></span><span></span><span></span></div></div>
+    </div>`;
+  area.insertBefore(wrap, fiche);
+  wrap.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  return id;
+}
+
+function removeEl(id) { const el = document.getElementById(id); if (el) el.remove(); }
+
+function updateProgress() {
+  document.getElementById('progress-fill').style.width = Math.min((App.step / 7) * 100, 100) + '%';
+}
+
+function enableInput()  { const ta = document.getElementById('input-text'); ta.disabled = false; ta.focus(); }
+function disableInput() { document.getElementById('input-bar').style.display = 'none'; }
+function enableSend()   { document.getElementById('btn-send').disabled = false; document.getElementById('input-text').focus(); }
+function disableSend()  { document.getElementById('btn-send').disabled = true; }
+
+function esc(t) {
+  if (!t) return '';
+  return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+</script>
+</body>
+</html>

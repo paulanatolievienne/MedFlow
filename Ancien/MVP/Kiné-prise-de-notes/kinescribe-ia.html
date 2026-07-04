@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>KinéScribe IA</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+  :root {
+    --blue: #2563EB;
+    --blue-light: #EFF6FF;
+    --blue-mid: #BFDBFE;
+    --blue-dark: #1D4ED8;
+    --red: #EF4444;
+    --red-light: #FEF2F2;
+    --green: #10B981;
+    --green-light: #ECFDF5;
+    --gray-50: #F8FAFC;
+    --gray-100: #F1F5F9;
+    --gray-200: #E2E8F0;
+    --gray-300: #CBD5E1;
+    --gray-400: #94A3B8;
+    --gray-500: #64748B;
+    --gray-600: #475569;
+    --gray-700: #334155;
+    --gray-800: #1E293B;
+    --gray-900: #0F172A;
+    --font-display: 'DM Serif Display', Georgia, serif;
+    --font-body: 'DM Sans', system-ui, sans-serif;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.06);
+    --shadow-md: 0 4px 24px rgba(37,99,235,0.12), 0 1px 4px rgba(0,0,0,0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--gray-100);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 20px 0 40px;
+  }
+
+  /* ── Phone shell ── */
+  .phone {
+    width: 100%;
+    max-width: 400px;
+    min-height: 100vh;
+    background: #fff;
+    box-shadow: 0 8px 64px rgba(0,0,0,0.15), 0 2px 8px rgba(0,0,0,0.08);
+    border-radius: 32px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  /* ── Status bar ── */
+  .statusbar {
+    background: var(--blue);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 20px 8px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    flex-shrink: 0;
+  }
+  .statusbar-center {
+    font-family: var(--font-display);
+    font-size: 13px;
+    letter-spacing: 0.01em;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: var(--blue);
+    color: #fff;
+    padding: 16px 20px 24px;
+    flex-shrink: 0;
+  }
+  .header-title {
+    font-family: var(--font-display);
+    font-size: 26px;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+  .header-title em { font-style: italic; opacity: 0.85; }
+  .header-sub {
+    font-size: 12px;
+    font-weight: 400;
+    opacity: 0.7;
+    margin-top: 4px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  /* ── Patient bar ── */
+  .patient-bar {
+    background: var(--blue-dark);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .patient-bar input {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 8px;
+    color: #fff;
+    font-family: var(--font-body);
+    font-size: 13px;
+    padding: 6px 10px;
+    outline: none;
+    flex: 1;
+  }
+  .patient-bar input::placeholder { color: rgba(255,255,255,0.5); }
+  .patient-bar input:focus { border-color: rgba(255,255,255,0.6); background: rgba(255,255,255,0.2); }
+  .patient-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.65);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* ── Scroll area ── */
+  .scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* ── Mic button ── */
+  .mic-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+  }
+
+  .mic-btn {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    background: var(--blue);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 0 rgba(37,99,235,0.4), var(--shadow-md);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease;
+    position: relative;
+    outline: none;
+    flex-shrink: 0;
+  }
+  .mic-btn:hover { transform: scale(1.04); }
+  .mic-btn:active { transform: scale(0.97); }
+  .mic-btn svg { width: 36px; height: 36px; }
+  .mic-btn.recording {
+    background: var(--red);
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(239,68,68,0.5), var(--shadow-md); }
+    50%  { box-shadow: 0 0 0 18px rgba(239,68,68,0), var(--shadow-md); }
+    100% { box-shadow: 0 0 0 0 rgba(239,68,68,0), var(--shadow-md); }
+  }
+
+  .mic-label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gray-500);
+  }
+  .mic-label.active { color: var(--red); }
+
+  .rec-indicator {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--red);
+    letter-spacing: 0.05em;
+    opacity: 0;
+    transition: opacity 0.3s;
+    text-transform: uppercase;
+  }
+  .rec-indicator.show { opacity: 1; }
+  .rec-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--red);
+    animation: blink 1s step-start infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ── Card ── */
+  .card {
+    background: var(--gray-50);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px 10px;
+    border-bottom: 1px solid var(--gray-200);
+  }
+  .card-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--gray-500);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .card-title-icon {
+    width: 18px; height: 18px;
+    background: var(--blue);
+    border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .card-title-icon svg { width: 10px; height: 10px; color: #fff; }
+
+  .word-count {
+    font-size: 11px;
+    color: var(--gray-400);
+    font-weight: 500;
+  }
+
+  /* ── Transcript area ── */
+  .transcript-area {
+    min-height: 120px;
+    max-height: 240px;
+    overflow-y: auto;
+    padding: 12px 16px;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--gray-700);
+    outline: none;
+    font-family: var(--font-body);
+    background: transparent;
+    -webkit-overflow-scrolling: touch;
+  }
+  .transcript-area:empty::before {
+    content: "Appuyez sur le micro pour démarrer la dictée…";
+    color: var(--gray-400);
+    font-style: italic;
+    pointer-events: none;
+  }
+  .transcript-area:focus { background: #fff; }
+
+  .interim-text { color: var(--gray-400); font-style: italic; }
+
+  /* ── Actions row ── */
+  .actions-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .btn {
+    flex: 1;
+    padding: 13px 12px;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    outline: none;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+  .btn-primary {
+    background: var(--blue);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(37,99,235,0.3);
+  }
+  .btn-primary:hover { background: var(--blue-dark); }
+  .btn-primary:disabled { background: var(--gray-300); color: var(--gray-400); box-shadow: none; cursor: not-allowed; }
+
+  .btn-ghost {
+    background: var(--gray-100);
+    color: var(--gray-600);
+    border: 1px solid var(--gray-200);
+  }
+  .btn-ghost:hover { background: var(--gray-200); }
+
+  .btn-success {
+    background: var(--green);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(16,185,129,0.3);
+    width: 100%;
+  }
+  .btn-success:hover { background: #059669; }
+
+  /* ── Loading spinner ── */
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── BDK Result ── */
+  .bdk-card {
+    background: #fff;
+    border: 1.5px solid var(--blue-mid);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .bdk-card-header {
+    background: var(--blue);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .bdk-card-title {
+    font-family: var(--font-display);
+    font-size: 15px;
+    color: #fff;
+    letter-spacing: 0.01em;
+  }
+  .bdk-badge {
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 20px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .bdk-content {
+    padding: 0;
+  }
+
+  .bdk-section {
+    border-bottom: 1px solid var(--gray-100);
+  }
+  .bdk-section:last-child { border-bottom: none; }
+
+  .bdk-section-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px 8px;
+  }
+  .bdk-section-num {
+    width: 22px; height: 22px;
+    background: var(--blue-light);
+    color: var(--blue);
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .bdk-section-title {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--blue);
+  }
+  .bdk-section-body {
+    padding: 0 16px 14px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--gray-700);
+    white-space: pre-wrap;
+  }
+  .bdk-section-body .missing {
+    color: var(--gray-400);
+    font-style: italic;
+  }
+
+  /* ── Memo card ── */
+  .memo-card {
+    background: var(--green-light);
+    border: 1.5px solid #A7F3D0;
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .memo-card-header {
+    background: var(--green);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .memo-card-title {
+    font-family: var(--font-display);
+    font-size: 14px;
+    color: #fff;
+  }
+  .memo-card-body {
+    padding: 14px 16px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #065F46;
+    white-space: pre-wrap;
+  }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-80px);
+    background: var(--gray-900);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 24px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: var(--shadow-md);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 100;
+    white-space: nowrap;
+    pointer-events: none;
+    max-width: 90vw;
+    text-align: center;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.error { background: var(--red); }
+  .toast.success { background: var(--green); }
+
+  /* ── Error state ── */
+  .error-box {
+    background: var(--red-light);
+    border: 1px solid #FECACA;
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 13px;
+    color: #B91C1C;
+    line-height: 1.5;
+  }
+
+  /* ── Divider ── */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--gray-400);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--gray-200);
+  }
+
+  /* ── Footer ── */
+  .footer {
+    background: var(--gray-50);
+    border-top: 1px solid var(--gray-200);
+    padding: 12px 20px;
+    text-align: center;
+    font-size: 10px;
+    color: var(--gray-400);
+    flex-shrink: 0;
+    letter-spacing: 0.03em;
+  }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--gray-200); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--gray-300); }
+
+  /* ── Collapsed sections (accordion behavior) ── */
+  .bdk-section-body { display: block; }
+</style>
+</head>
+<body>
+
+<div class="phone">
+
+  <!-- Status bar -->
+  <div class="statusbar">
+    <span id="clock">09:41</span>
+    <span class="statusbar-center">KinéScribe IA</span>
+    <span>●●●</span>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-title">Kiné<em>Scribe</em> IA</div>
+    <div class="header-sub">Bilan Diagnostic Kinésithérapique</div>
+  </div>
+
+  <!-- Patient bar -->
+  <div class="patient-bar">
+    <span class="patient-label">Patient :</span>
+    <input type="text" id="patientName" placeholder="Nom Prénom du patient…" autocomplete="off">
+  </div>
+
+  <!-- Scroll area -->
+  <div class="scroll-area" id="scrollArea">
+
+    <!-- Mic section -->
+    <div class="mic-section">
+      <button class="mic-btn" id="micBtn" onclick="toggleRecording()" title="Démarrer / Arrêter la dictée">
+        <svg id="micIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/>
+        </svg>
+      </button>
+      <div class="rec-indicator" id="recIndicator">
+        <div class="rec-dot"></div> En cours d'enregistrement
+      </div>
+      <div class="mic-label" id="micLabel">Démarrer la séance</div>
+    </div>
+
+    <!-- Transcript card -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <div class="card-title-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z"/></svg>
+          </div>
+          Transcription live
+        </div>
+        <span class="word-count" id="wordCount">0 mot(s)</span>
+      </div>
+      <div class="transcript-area" id="transcriptArea" contenteditable="true" spellcheck="true"></div>
+    </div>
+
+    <!-- Actions -->
+    <div class="actions-row">
+      <button class="btn btn-ghost" onclick="clearAll()" title="Effacer tout">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+        Effacer
+      </button>
+      <button class="btn btn-primary" id="analyzeBtn" onclick="analyzeWithAI()" disabled>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/></svg>
+        Générer le Bilan
+      </button>
+    </div>
+
+    <!-- BDK Result area -->
+    <div id="resultArea" style="display:none; flex-direction:column; gap:16px;">
+
+      <div class="divider">Résultats IA</div>
+
+      <!-- BDK Card -->
+      <div class="bdk-card" id="bdkCard">
+        <div class="bdk-card-header">
+          <span class="bdk-card-title">Bilan Diagnostic Kinésithérapique</span>
+          <span class="bdk-badge">IA Validé</span>
+        </div>
+        <div class="bdk-content" id="bdkContent">
+          <!-- Sections injected by JS -->
+        </div>
+      </div>
+
+      <!-- Memo Card -->
+      <div class="memo-card" id="memoCard">
+        <div class="memo-card-header">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="white" stroke-width="2" width="18" height="18"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75"/></svg>
+          <span class="memo-card-title">Mémo Patient — Exercices</span>
+        </div>
+        <div class="memo-card-body" id="memoContent"></div>
+      </div>
+
+      <!-- PDF Download -->
+      <button class="btn btn-success" onclick="downloadPDF()">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+        Télécharger le rapport PDF
+      </button>
+
+    </div>
+
+  </div><!-- end scroll-area -->
+
+  <!-- Footer -->
+  <div class="footer">KinéScribe IA — Usage professionnel uniquement • Données confidentielles</div>
+
+</div><!-- end phone -->
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ──────────────────────────────────────────────
+//  CONFIG — remplacez par votre clé Mistral
+// ──────────────────────────────────────────────
+const MISTRAL_API_KEY = "vl1iUWRcgPVUw2k83aga55xo9PVD6Mka";
+
+const MISTRAL_SYSTEM_PROMPT = `TU ES UN SCRIBE MÉDICAL EXPERT EN KINÉSITHÉRAPIE FRANÇAISE. TA MISSION EST DE STRUCTURER LE BDK.
+
+RÈGLES D'INTÉGRITÉ ABSOLUES :
+• NE JAMAIS INVENTER D'INFORMATIONS.
+• SI UN POINT (EX: ALLERGIES, FORCE MUSCULAIRE) N'EST PAS DANS LE TEXTE, ÉCRIS : "Non abordé" OU "Donnée manquante".
+• NUANCE TOUJOURS : UTILISE DES FORMULATIONS COMME "Le patient rapporte..." OU "Le praticien note..." POUR DISTINGUER LE RESSENTI DES MESURES.
+• STRUCTURE TA RÉPONSE EXACTEMENT AINSI, SANS VARIATION DE FORMAT :
+
+###SUBJECTIF###
+[contenu]
+
+###OBJECTIF###
+[contenu]
+
+###DIAGNOSTIC###
+[contenu]
+
+###PLAN###
+[contenu]
+
+###MEMO###
+[contenu uniquement pour le patient : exercices, conseils, précautions]`;
+
+// ──────────────────────────────────────────────
+//  STATE
+// ──────────────────────────────────────────────
+let recognition = null;
+let isRecording = false;
+let finalTranscript = '';
+let bdkData = {};
+
+// ──────────────────────────────────────────────
+//  CLOCK
+// ──────────────────────────────────────────────
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent =
+    now.getHours().toString().padStart(2,'0') + ':' +
+    now.getMinutes().toString().padStart(2,'0');
+}
+updateClock();
+setInterval(updateClock, 10000);
+
+// ──────────────────────────────────────────────
+//  TOAST
+// ──────────────────────────────────────────────
+let toastTimer;
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = 'toast'; }, 3000);
+}
+
+// ──────────────────────────────────────────────
+//  SPEECH RECOGNITION
+// ──────────────────────────────────────────────
+function toggleRecording() {
+  if (isRecording) {
+    stopRecording();
+  } else {
+    startRecording();
+  }
+}
+
+function startRecording() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    showToast('❌ Web Speech API non supportée sur ce navigateur.', 'error');
+    return;
+  }
+
+  recognition = new SpeechRecognition();
+  recognition.lang = 'fr-FR';
+  recognition.continuous = true;
+  recognition.interimResults = true;
+
+  recognition.onstart = () => {
+    isRecording = true;
+    document.getElementById('micBtn').classList.add('recording');
+    document.getElementById('micLabel').textContent = 'Arrêter la séance';
+    document.getElementById('micLabel').classList.add('active');
+    document.getElementById('recIndicator').classList.add('show');
+    showToast('🎙️ Enregistrement démarré', 'success');
+  };
+
+  recognition.onresult = (event) => {
+    let interim = '';
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const t = event.results[i][0].transcript;
+      if (event.results[i].isFinal) {
+        finalTranscript += t + ' ';
+      } else {
+        interim += t;
+      }
+    }
+    renderTranscript(finalTranscript, interim);
+    updateWordCount();
+    updateAnalyzeBtn();
+  };
+
+  recognition.onerror = (event) => {
+    if (event.error === 'not-allowed') {
+      showToast('❌ Accès au microphone refusé.', 'error');
+    } else if (event.error !== 'no-speech') {
+      showToast('⚠️ Erreur micro : ' + event.error, 'error');
+    }
+  };
+
+  recognition.onend = () => {
+    if (isRecording) {
+      // Auto-restart on end while still recording
+      try { recognition.start(); } catch(e) {}
+    }
+  };
+
+  try {
+    recognition.start();
+  } catch(e) {
+    showToast('❌ Impossible de démarrer le micro.', 'error');
+  }
+}
+
+function stopRecording() {
+  isRecording = false;
+  if (recognition) recognition.stop();
+  document.getElementById('micBtn').classList.remove('recording');
+  document.getElementById('micLabel').textContent = 'Démarrer la séance';
+  document.getElementById('micLabel').classList.remove('active');
+  document.getElementById('recIndicator').classList.remove('show');
+  showToast('⏹ Séance terminée');
+}
+
+function renderTranscript(final, interim) {
+  const area = document.getElementById('transcriptArea');
+  area.innerHTML = escapeHtml(final) +
+    (interim ? `<span class="interim-text"> ${escapeHtml(interim)}</span>` : '');
+  area.scrollTop = area.scrollHeight;
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function updateWordCount() {
+  const text = document.getElementById('transcriptArea').innerText.trim();
+  const count = text ? text.split(/\s+/).length : 0;
+  document.getElementById('wordCount').textContent = count + ' mot' + (count > 1 ? 's' : '');
+}
+
+function updateAnalyzeBtn() {
+  const text = document.getElementById('transcriptArea').innerText.trim();
+  document.getElementById('analyzeBtn').disabled = text.length < 5;
+}
+
+function clearAll() {
+  if (isRecording) stopRecording();
+  finalTranscript = '';
+  document.getElementById('transcriptArea').innerHTML = '';
+  document.getElementById('wordCount').textContent = '0 mot(s)';
+  document.getElementById('analyzeBtn').disabled = true;
+  document.getElementById('resultArea').style.display = 'none';
+  showToast('🗑️ Contenu effacé');
+}
+
+// Allow manual edits in transcript
+document.getElementById('transcriptArea').addEventListener('input', () => {
+  finalTranscript = document.getElementById('transcriptArea').innerText;
+  updateWordCount();
+  updateAnalyzeBtn();
+});
+
+// ──────────────────────────────────────────────
+//  AI ANALYSIS
+// ──────────────────────────────────────────────
+async function analyzeWithAI() {
+  const text = document.getElementById('transcriptArea').innerText.trim();
+  if (!text || text.length < 5) {
+    showToast('⚠️ Aucun texte à analyser.', 'error');
+    return;
+  }
+
+  if (MISTRAL_API_KEY === 'VOTRE_CLE_ICI') {
+    showToast('⚠️ Configurez votre clé Mistral AI.', 'error');
+    return;
+  }
+
+  // Loading state
+  const btn = document.getElementById('analyzeBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> Analyse en cours…';
+
+  try {
+    const response = await fetch('https://api.mistral.ai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${MISTRAL_API_KEY}`
+      },
+      body: JSON.stringify({
+        model: 'mistral-large-latest',
+        temperature: 0.2,
+        messages: [
+          { role: 'system', content: MISTRAL_SYSTEM_PROMPT },
+          { role: 'user', content: `Voici la transcription de la séance :\n\n${text}` }
+        ]
+      })
+    });
+
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.message || `Erreur HTTP ${response.status}`);
+    }
+
+    const data = await response.json();
+    const aiText = data.choices?.[0]?.message?.content || '';
+
+    if (!aiText) throw new Error('Réponse vide de l\'IA.');
+
+    parseBDK(aiText);
+    document.getElementById('resultArea').style.display = 'flex';
+    document.getElementById('scrollArea').scrollTop = document.getElementById('scrollArea').scrollHeight;
+    showToast('✅ Bilan généré avec succès !', 'success');
+
+  } catch(e) {
+    console.error(e);
+    document.getElementById('resultArea').style.display = 'none';
+    showToast('❌ ' + e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/></svg> Générer le Bilan`;
+    updateAnalyzeBtn();
+  }
+}
+
+// ──────────────────────────────────────────────
+//  PARSE BDK SECTIONS
+// ──────────────────────────────────────────────
+function parseBDK(text) {
+  const sections = [
+    { key: 'SUBJECTIF', label: 'Subjectif', sub: 'Douleur, motif de consultation, ressenti patient', num: '1' },
+    { key: 'OBJECTIF',  label: 'Objectif',  sub: 'Tests cliniques, mesures, observations du praticien', num: '2' },
+    { key: 'DIAGNOSTIC',label: 'Diagnostic Kinésithérapique', sub: 'Analyse et hypothèses diagnostiques', num: '3' },
+    { key: 'PLAN',      label: 'Plan de Traitement', sub: 'Objectifs thérapeutiques, techniques, fréquence', num: '4' },
+  ];
+
+  bdkData = {};
+
+  sections.forEach(s => {
+    const regex = new RegExp(`###${s.key}###\\s*([\\s\\S]*?)(?=###|$)`, 'i');
+    const match = text.match(regex);
+    bdkData[s.key] = match ? match[1].trim() : 'Donnée manquante';
+  });
+
+  // Memo
+  const memoMatch = text.match(/###MEMO###\s*([\s\S]*?)(?=###|$)/i);
+  bdkData['MEMO'] = memoMatch ? memoMatch[1].trim() : 'Non abordé';
+
+  // Render BDK sections
+  const bdkContent = document.getElementById('bdkContent');
+  bdkContent.innerHTML = sections.map(s => `
+    <div class="bdk-section">
+      <div class="bdk-section-header">
+        <div class="bdk-section-num">${s.num}</div>
+        <div class="bdk-section-title">${s.label}</div>
+      </div>
+      <div class="bdk-section-body">${formatSectionBody(bdkData[s.key])}</div>
+    </div>
+  `).join('');
+
+  // Render memo
+  document.getElementById('memoContent').textContent = bdkData['MEMO'];
+}
+
+function formatSectionBody(text) {
+  if (!text) return '<span class="missing">Donnée manquante</span>';
+  const escaped = text
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return escaped.replace(/(Non abordé|Donnée manquante)/g,
+    '<span class="missing">$1</span>');
+}
+
+// ──────────────────────────────────────────────
+//  PDF EXPORT
+// ──────────────────────────────────────────────
+function downloadPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+  const patientName = document.getElementById('patientName').value.trim() || 'Patient non renseigné';
+  const today = new Date().toLocaleDateString('fr-FR', { day:'2-digit', month:'long', year:'numeric' });
+  const pageW = doc.internal.pageSize.getWidth();
+  const margin = 15;
+  const contentW = pageW - margin * 2;
+
+  // Header background
+  doc.setFillColor(37, 99, 235);
+  doc.rect(0, 0, pageW, 32, 'F');
+
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(18);
+  doc.text('KinéScribe IA', margin, 13);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  doc.text('Bilan Diagnostic Kinésithérapique', margin, 20);
+  doc.text('Usage professionnel — Document confidentiel', margin, 26);
+
+  // Patient info box
+  doc.setFillColor(239, 246, 255);
+  doc.setDrawColor(191, 219, 254);
+  doc.roundedRect(margin, 36, contentW, 18, 2, 2, 'FD');
+
+  doc.setTextColor(37, 99, 235);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9);
+  doc.text('PATIENT', margin + 4, 43);
+  doc.setTextColor(30, 41, 59);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(11);
+  doc.text(patientName, margin + 4, 50);
+
+  doc.setTextColor(100, 116, 139);
+  doc.setFontSize(9);
+  doc.text('Date : ' + today, pageW - margin, 43, { align: 'right' });
+
+  let y = 62;
+
+  // BDK sections
+  const sections = [
+    { key: 'SUBJECTIF',  label: '1. Subjectif' },
+    { key: 'OBJECTIF',   label: '2. Objectif' },
+    { key: 'DIAGNOSTIC', label: '3. Diagnostic Kinésithérapique' },
+    { key: 'PLAN',       label: '4. Plan de Traitement' },
+  ];
+
+  sections.forEach(s => {
+    const text = bdkData[s.key] || 'Donnée manquante';
+    const lines = doc.splitTextToSize(text, contentW - 8);
+    const cellH = lines.length * 5 + 8;
+
+    if (y + cellH + 14 > 280) {
+      doc.addPage();
+      y = 15;
+    }
+
+    // Section header
+    doc.setFillColor(37, 99, 235);
+    doc.roundedRect(margin, y, contentW, 8, 1.5, 1.5, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.text(s.label.toUpperCase(), margin + 4, y + 5.5);
+    y += 8;
+
+    // Section body
+    doc.setFillColor(248, 250, 252);
+    doc.setDrawColor(226, 232, 240);
+    doc.rect(margin, y, contentW, cellH, 'FD');
+    doc.setTextColor(51, 65, 85);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.text(lines, margin + 4, y + 6);
+    y += cellH + 6;
+  });
+
+  // Memo section
+  const memoText = bdkData['MEMO'] || 'Non abordé';
+  const memoLines = doc.splitTextToSize(memoText, contentW - 8);
+  const memoCellH = memoLines.length * 5 + 8;
+
+  if (y + memoCellH + 14 > 280) { doc.addPage(); y = 15; }
+
+  doc.setFillColor(16, 185, 129);
+  doc.roundedRect(margin, y, contentW, 8, 1.5, 1.5, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9);
+  doc.text('5. MÉMO PATIENT — EXERCICES & CONSEILS', margin + 4, y + 5.5);
+  y += 8;
+
+  doc.setFillColor(236, 253, 245);
+  doc.setDrawColor(167, 243, 208);
+  doc.rect(margin, y, contentW, memoCellH, 'FD');
+  doc.setTextColor(6, 95, 70);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  doc.text(memoLines, margin + 4, y + 6);
+  y += memoCellH + 10;
+
+  // Transcription originale
+  const rawText = document.getElementById('transcriptArea').innerText.trim();
+  if (rawText) {
+    if (y + 20 > 270) { doc.addPage(); y = 15; }
+    doc.setFillColor(241, 245, 249);
+    doc.setDrawColor(203, 213, 225);
+    doc.roundedRect(margin, y, contentW, 7, 1.5, 1.5, 'F');
+    doc.setTextColor(100, 116, 139);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    doc.text('TRANSCRIPTION BRUTE (SOURCE)', margin + 4, y + 5);
+    y += 7;
+    const rawLines = doc.splitTextToSize(rawText, contentW - 6);
+    const rawH = Math.min(rawLines.length * 4.5 + 6, 60);
+    doc.setFillColor(255,255,255);
+    doc.rect(margin, y, contentW, rawH, 'FD');
+    doc.setTextColor(148, 163, 184);
+    doc.setFont('helvetica', 'italic');
+    doc.setFontSize(7.5);
+    const capped = rawLines.slice(0, Math.floor((rawH - 6) / 4.5));
+    doc.text(capped, margin + 3, y + 5);
+  }
+
+  // Footer on all pages
+  const totalPages = doc.internal.getNumberOfPages();
+  for (let i = 1; i <= totalPages; i++) {
+    doc.setPage(i);
+    doc.setFillColor(248, 250, 252);
+    doc.rect(0, 285, pageW, 12, 'F');
+    doc.setTextColor(148, 163, 184);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7);
+    doc.text('Généré par KinéScribe IA — ' + today, margin, 291);
+    doc.text('Page ' + i + '/' + totalPages, pageW - margin, 291, { align: 'right' });
+  }
+
+  const filename = `BDK_${patientName.replace(/\s+/g,'_')}_${new Date().toISOString().slice(0,10)}.pdf`;
+  doc.save(filename);
+  showToast('📄 PDF téléchargé !', 'success');
+}
+</script>
+</body>
+</html>

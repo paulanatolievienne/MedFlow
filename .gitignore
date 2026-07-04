@@ -1,0 +1,26 @@
+# Clé API — ne jamais versionner
+**/config.js
+
+# Dépendances
+node_modules/
+.next/
+dist/
+build/
+
+# Environnement
+.env
+.env.local
+.env*.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.suo
+*.user
+
+# Archives
+*.zip

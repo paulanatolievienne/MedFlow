@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MedFlow · Soignant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    :root {
+      --primary:       #0891B2;
+      --primary-light: #22D3EE;
+      --primary-dark:  #0E7490;
+      --primary-bg:    #ECFEFF;
+      --success:       #059669;
+      --success-bg:    #D1FAE5;
+      --danger:        #DC2626;
+      --danger-bg:     #FEE2E2;
+      --warning:       #D97706;
+      --warning-bg:    #FEF3C7;
+      --bg:            #F8FAFB;
+      --surface:       #FFFFFF;
+      --surface-2:     #F1F5F9;
+      --border:        #E2E8F0;
+      --border-light:  #F1F5F9;
+      --text:          #0F172A;
+      --text-muted:    #64748B;
+      --r:             10px;
+      --r-sm:          7px;
+      --r-lg:          16px;
+      --shadow-xs:     0 1px 3px rgba(0,0,0,0.06);
+      --shadow-sm:     0 2px 10px rgba(0,0,0,0.07);
+      --shadow-md:     0 8px 32px rgba(0,0,0,0.09);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, #0A7A94 50%, var(--primary) 100%);
+      color: #fff;
+      padding: 0 20px;
+      height: 60px;
+      display: flex; align-items: center; gap: 14px;
+      position: sticky; top: 0; z-index: 50;
+      box-shadow: 0 4px 20px rgba(8,145,178,0.25);
+    }
+    .header-logo {
+      width: 36px; height: 36px;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: var(--r-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 15px; color: #fff; flex-shrink: 0;
+    }
+    .header-info {}
+    .header-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+    .header-sub   { font-size: 11px; opacity: 0.65; margin-top: 1px; }
+    .header-right { margin-left: auto; display: flex; gap: 10px; }
+    .btn-pdf {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #fff;
+      padding: 7px 14px; border-radius: var(--r-sm);
+      font-size: 13px; font-weight: 600;
+      cursor: pointer;
+      display: none; align-items: center; gap: 7px;
+      font-family: inherit; backdrop-filter: blur(8px);
+      transition: background 0.15s;
+    }
+    .btn-pdf:hover { background: rgba(255,255,255,0.25); }
+
+    /* ── WELCOME SCREEN ── */
+    .welcome {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: calc(100vh - 60px); padding: 40px 24px; text-align: center; gap: 24px;
+    }
+    .welcome-icon-wrap {
+      width: 88px; height: 88px; border-radius: 50%;
+      background: var(--primary-bg);
+      border: 2px solid rgba(8,145,178,0.20);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 34px; color: var(--primary);
+      animation: nfcPulse 2.5s ease-in-out infinite;
+    }
+    @keyframes nfcPulse {
+      0%,100%{ box-shadow: 0 0 0 0 rgba(8,145,178,0.15); }
+      50%    { box-shadow: 0 0 0 16px rgba(8,145,178,0); }
+    }
+    .welcome h2 { font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
+    .welcome-desc { font-size: 15px; color: var(--text-muted); line-height: 1.65; max-width: 340px; }
+    .welcome-sep {
+      color: var(--text-muted); font-size: 12px; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      display: flex; align-items: center; gap: 12px; width: 100%; max-width: 280px;
+    }
+    .welcome-sep::before, .welcome-sep::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+    .code-input-wrap { display: flex; gap: 10px; width: 100%; max-width: 300px; }
+    .code-input {
+      flex: 1; border: 1.5px solid var(--border); border-radius: var(--r);
+      padding: 12px 16px; font-size: 22px; letter-spacing: 8px; text-align: center;
+      background: var(--surface); color: var(--primary-dark); font-weight: 800;
+      outline: none; font-family: 'Inter', monospace;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .code-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(8,145,178,0.12); }
+    .btn-load {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff; border: none;
+      padding: 12px 18px; border-radius: var(--r); cursor: pointer;
+      font-size: 14px; font-weight: 600; white-space: nowrap; font-family: inherit;
+      box-shadow: 0 4px 14px rgba(8,145,178,0.35);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn-load:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(8,145,178,0.45); }
+    .welcome-error {
+      font-size: 13px; color: var(--danger);
+      background: var(--danger-bg); border: 1px solid #FECACA;
+      border-radius: var(--r-sm); padding: 10px 16px; display: none;
+    }
+    .welcome-error.visible { display: block; }
+
+    /* ── MAIN VIEW ── */
+    .main-view { display: none; }
+    .main-view.visible { display: block; }
+
+    .two-col {
+      display: grid; grid-template-columns: 1fr;
+    }
+    @media (min-width: 900px) {
+      .two-col {
+        grid-template-columns: 1fr 1fr;
+        min-height: calc(100vh - 60px);
+      }
+    }
+
+    /* ── FICHE PANEL ── */
+    .col-fiche {
+      padding: 24px; background: var(--surface);
+      border-right: 1px solid var(--border);
+    }
+
+    .patient-banner {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, #0A7A94 50%, var(--primary) 100%);
+      border-radius: var(--r-lg); padding: 20px 20px;
+      display: flex; align-items: center; gap: 16px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 24px rgba(8,145,178,0.25);
+    }
+    .patient-av {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      border: 2px solid rgba(255,255,255,0.3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; color: #fff; flex-shrink: 0;
+    }
+    .patient-name { font-size: 20px; font-weight: 800; color: #fff; letter-spacing: -0.02em; }
+    .patient-meta { font-size: 13px; color: rgba(255,255,255,0.7); margin-top: 3px; }
+
+    /* ── SECTION CARDS ── */
+    .fiche-section {
+      margin-bottom: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-xs);
+    }
+    .fsec-title {
+      background: var(--bg); padding: 11px 16px;
+      font-size: 11px; font-weight: 700; color: var(--primary-dark);
+      text-transform: uppercase; letter-spacing: 0.6px;
+      display: flex; align-items: center; gap: 8px;
+      border-bottom: 1px solid var(--border);
+      border-left: 3px solid var(--primary);
+    }
+    .fsec-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .frow { display: flex; flex-direction: column; gap: 3px; }
+    .frow-lbl {
+      font-size: 10px; font-weight: 700; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .frow-val { font-size: 14px; color: var(--text); line-height: 1.5; }
+
+    /* ── EVA BLOCK ── */
+    .eva-block {
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-xs);
+    }
+    .eva-num-wrap {}
+    .eva-num   { font-size: 38px; font-weight: 900; color: var(--primary-dark); line-height: 1; letter-spacing: -0.03em; }
+    .eva-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+    .eva-track { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+    .eva-bar   { height: 10px; background: var(--border); border-radius: 100px; overflow: hidden; }
+    .eva-fill  {
+      height: 100%; border-radius: 100px;
+      transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+      background: linear-gradient(90deg, #059669 0%, #D97706 55%, #DC2626 100%);
+    }
+    .eva-scale {
+      display: flex; justify-content: space-between;
+      font-size: 10px; color: var(--text-muted); font-weight: 600;
+    }
+
+    .allergy-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: var(--danger-bg); color: var(--danger);
+      padding: 5px 12px; border-radius: 100px; font-size: 13px; font-weight: 600;
+      border: 1px solid #FECACA;
+    }
+    .ok-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: var(--success-bg); color: var(--success);
+      padding: 5px 12px; border-radius: 100px; font-size: 13px; font-weight: 600;
+      border: 1px solid #A7F3D0;
+    }
+
+    /* ── NOTES PANEL ── */
+    .col-notes {
+      padding: 24px; display: flex; flex-direction: column; gap: 18px;
+      background: var(--bg);
+    }
+
+    .notes-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .notes-label {
+      font-size: 12px; font-weight: 800; color: var(--primary-dark);
+      text-transform: uppercase; letter-spacing: 0.6px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .voice-controls { display: flex; align-items: center; gap: 10px; }
+    .rec-indicator {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 12px; color: var(--text-muted); opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .rec-indicator.visible { opacity: 1; }
+    .rec-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--danger);
+      animation: recBlink 1s ease-in-out infinite;
+    }
+    @keyframes recBlink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+    .btn-voice {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+      color: #fff; border: none;
+      padding: 8px 16px; border-radius: var(--r-sm);
+      font-size: 13px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; gap: 7px;
+      font-family: inherit;
+      box-shadow: 0 3px 10px rgba(8,145,178,0.3);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn-voice:hover    { transform: translateY(-1px); box-shadow: 0 5px 14px rgba(8,145,178,0.4); }
+    .btn-voice.active   { background: linear-gradient(135deg, var(--danger) 0%, #B91C1C 100%); box-shadow: 0 3px 10px rgba(220,38,38,0.3); }
+    .btn-voice:disabled { background: var(--surface-2); color: var(--text-muted); box-shadow: none; cursor: default; transform: none; }
+
+    .voice-error-banner {
+      background: var(--warning-bg);
+      border: 1px solid #FCD34D;
+      border-radius: var(--r);
+      padding: 12px 16px; font-size: 13px; color: #78350F;
+      line-height: 1.55; display: none; align-items: flex-start; gap: 10px;
+    }
+    .voice-error-banner.visible { display: flex; }
+    .voice-error-banner a { color: var(--primary-dark); font-weight: 600; }
+    .voice-status {
+      font-size: 12px; color: var(--text-muted);
+      font-style: italic; min-height: 18px;
+    }
+
+    .notes-textarea {
+      flex: 1; min-height: 280px;
+      border: 1.5px solid var(--border); border-radius: var(--r-lg);
+      padding: 16px; font-family: inherit; font-size: 14px; line-height: 1.7;
+      resize: vertical; outline: none;
+      background: var(--surface); color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .notes-textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(8,145,178,0.10); }
+    .notes-textarea::placeholder { color: var(--text-muted); }
+
+    @keyframes flashInsert {
+      0%,100%{ background: var(--surface); }
+      40%    { background: var(--primary-bg); }
+    }
+    .notes-textarea.inserted { animation: flashInsert 0.5s ease; }
+
+    .notes-footer {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      flex-wrap: wrap;
+    }
+    .notes-hint {
+      font-size: 12px; color: var(--text-muted);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .notes-actions { display: flex; gap: 10px; }
+
+    .btn-save {
+      background: linear-gradient(135deg, var(--success) 0%, #047857 100%);
+      color: #fff; border: none;
+      padding: 10px 20px; border-radius: var(--r);
+      font-size: 14px; font-weight: 600;
+      cursor: pointer; display: none; align-items: center; gap: 8px;
+      font-family: inherit;
+      box-shadow: 0 4px 14px rgba(5,150,105,0.3);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn-save:hover  { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(5,150,105,0.4); }
+    .btn-save.saved  { background: var(--surface-2); color: var(--text-muted); box-shadow: none; transform: none; }
+    .btn-save.saved:hover { transform: none; }
+
+    .btn-export {
+      background: var(--surface); border: 1.5px solid var(--border);
+      color: var(--text); padding: 10px 20px; border-radius: var(--r);
+      font-size: 14px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; gap: 8px;
+      font-family: inherit; transition: border-color 0.15s, background 0.15s;
+    }
+    .btn-export:hover { border-color: var(--primary); background: var(--primary-bg); color: var(--primary-dark); }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-logo">M</div>
+  <div class="header-info">
+    <div class="header-title">MedFlow · Soignant</div>
+    <div class="header-sub">Espace soignant</div>
+  </div>
+  <div class="header-right">
+    <button class="btn-pdf" id="btn-pdf" onclick="downloadPdf()">
+      <i class="fas fa-file-pdf"></i> Exporter PDF
+    </button>
+  </div>
+</div>
+
+<!-- WELCOME SCREEN -->
+<div class="welcome" id="welcome-screen">
+  <div class="welcome-icon-wrap"><i class="fas fa-wifi fa-rotate-90"></i></div>
+  <h2>Scannez la puce NFC du patient</h2>
+  <p class="welcome-desc">La fiche s'affiche automatiquement après le scan. Ou entrez le code à 6 chiffres si la puce n'est pas disponible.</p>
+  <div class="welcome-sep">ou</div>
+  <div class="code-input-wrap">
+    <input class="code-input" id="code-input" type="text" maxlength="6"
+      placeholder="000000" inputmode="numeric"
+      oninput="this.value=this.value.replace(/\D/g,'')"
+      onkeydown="if(event.key==='Enter')loadByCode()"
+      aria-label="Code patient à 6 chiffres">
+    <button class="btn-load" onclick="loadByCode()">Charger</button>
+  </div>
+  <div class="welcome-error" id="welcome-error">Code introuvable ou expiré.</div>
+</div>
+
+<!-- MAIN VIEW -->
+<div class="main-view" id="main-view">
+  <div class="two-col">
+
+    <!-- FICHE PATIENT -->
+    <div class="col-fiche" id="col-fiche">
+      <div class="patient-banner" id="patient-banner">
+        <div class="patient-av"><i class="fas fa-user"></i></div>
+        <div>
+          <div class="patient-name" id="patient-name">—</div>
+          <div class="patient-meta" id="patient-meta">—</div>
+        </div>
+      </div>
+      <div id="fiche-content"></div>
+    </div>
+
+    <!-- NOTES CLINIQUES -->
+    <div class="col-notes">
+      <div class="notes-header">
+        <span class="notes-label"><i class="fas fa-notes-medical"></i> Notes cliniques</span>
+        <div class="voice-controls">
+          <div class="rec-indicator" id="rec-indicator">
+            <div class="rec-dot"></div>
+            <span id="voice-status"></span>
+          </div>
+          <button class="btn-voice" id="btn-voice" onclick="toggleVoice()" aria-label="Dicter une note vocale">
+            <i class="fas fa-microphone"></i> Dicter
+          </button>
+        </div>
+      </div>
+
+      <div class="voice-error-banner" id="voice-error-banner">
+        <i class="fas fa-exclamation-triangle" style="margin-top:2px;flex-shrink:0;color:var(--warning)"></i>
+        <span id="voice-error-msg">Microphone non disponible.</span>
+      </div>
+
+      <textarea class="notes-textarea" id="notes-textarea"
+        placeholder="Notes cliniques, observations, diagnostic suspecté, conduite à tenir…"
+        aria-label="Notes cliniques"></textarea>
+
+      <div class="notes-footer">
+        <span class="notes-hint"><i class="fas fa-robot" style="color:var(--primary)"></i> Structuration IA via Mistral</span>
+        <div class="notes-actions">
+          <button class="btn-save" id="btn-save-notes" onclick="saveNotes()">
+            <i class="fas fa-cloud-upload-alt"></i> Sauvegarder
+          </button>
+          <button class="btn-export" onclick="downloadPdf()">
+            <i class="fas fa-file-pdf"></i> Exporter PDF
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ── CONFIG ── */
+const MISTRAL_API_KEY  = "tGa84drbE90UC17Tr1WmpfTd7RDrScSt";
+const FIREBASE_URL     = "https://medflow-98d3e-default-rtdb.europe-west1.firebasedatabase.app";
+const MISTRAL_ENDPOINT = "https://api.mistral.ai/v1/chat/completions";
+const MISTRAL_MODEL    = "mistral-small-latest";
+
+/* ── NFC DECODE ── */
+const NFC_KEY_UNMAP = {
+  p:'prenom', n:'nom', a:'age', ad:'adresse',
+  m:'motif', s:'symptomes', du:'temporalite',
+  ev:'intensite', lo:'localisation', at:'antecedents',
+  al:'allergies', tr:'traitements', hy:'hygiene', im:'impact',
+};
+
+function decodeNfcData(b64) {
+  try {
+    const compact = JSON.parse(decodeURIComponent(escape(atob(b64))));
+    const out = {};
+    for (const [k, v] of Object.entries(compact)) out[NFC_KEY_UNMAP[k] || k] = v;
+    return out;
+  } catch { return null; }
+}
+
+/* ── ÉTAT ── */
+let ficheData   = null;
+let currentCode = null;
+let _vRec = null, _vFinal = '', _vInterim = '', _vState = 'idle';
+
+/* ── INIT ── */
+document.addEventListener('DOMContentLoaded', async () => {
+  const hash = location.hash;
+  if (hash.startsWith('#nfc/')) {
+    const data = decodeNfcData(hash.slice(5));
+    if (data) { loadFiche(data, null); return; }
+  }
+  if (hash.startsWith('#ref/')) {
+    const code = hash.slice(5);
+    try {
+      const res = await fetch(`${FIREBASE_URL}/fiches/${code}.json`);
+      const obj = await res.json();
+      if (!obj || !obj.data) return;
+      const out = {};
+      for (const [k, v] of Object.entries(obj.data)) out[NFC_KEY_UNMAP[k] || k] = v;
+      currentCode = code;
+      loadFiche(out, obj.notes || '');
+    } catch {}
+  }
+});
+
+/* ── LOAD BY CODE ── */
+async function loadByCode() {
+  const code = document.getElementById('code-input').value.trim();
+  if (code.length !== 6) return;
+  const btn = document.querySelector('.btn-load');
+  btn.textContent = '…'; btn.disabled = true;
+  try {
+    const res = await fetch(`${FIREBASE_URL}/fiches/${code}.json`);
+    const obj = await res.json();
+    if (!obj || !obj.data) throw new Error('not found');
+    const out = {};
+    for (const [k, v] of Object.entries(obj.data)) out[NFC_KEY_UNMAP[k] || k] = v;
+    currentCode = code;
+    loadFiche(out, obj.notes || '');
+  } catch { showWelcomeError(); }
+  finally   { btn.textContent = 'Charger'; btn.disabled = false; }
+}
+
+function showWelcomeError() {
+  const el = document.getElementById('welcome-error');
+  el.classList.add('visible');
+  setTimeout(() => el.classList.remove('visible'), 3000);
+}
+
+async function saveNotes() {
+  if (!currentCode) return;
+  const btn   = document.getElementById('btn-save-notes');
+  const notes = document.getElementById('notes-textarea').value;
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sauvegarde…';
+  try {
+    await fetch(`${FIREBASE_URL}/fiches/${currentCode}.json`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ notes }),
+    });
+    btn.classList.add('saved');
+    btn.innerHTML = '<i class="fas fa-check"></i> Sauvegardé';
+    setTimeout(() => {
+      btn.classList.remove('saved');
+      btn.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Sauvegarder';
+      btn.disabled = false;
+    }, 2500);
+  } catch {
+    btn.innerHTML = '<i class="fas fa-times"></i> Erreur';
+    setTimeout(() => {
+      btn.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Sauvegarder';
+      btn.disabled = false;
+    }, 2000);
+  }
+}
+
+/* ── AFFICHER FICHE ── */
+function loadFiche(data, notes) {
+  ficheData = data;
+  document.getElementById('welcome-screen').style.display = 'none';
+  document.getElementById('main-view').classList.add('visible');
+  const pdfBtn = document.getElementById('btn-pdf');
+  pdfBtn.style.display = 'flex';
+  renderFiche(data);
+  if (notes !== null) {
+    document.getElementById('notes-textarea').value = notes;
+    const saveBtn = document.getElementById('btn-save-notes');
+    saveBtn.style.display = 'flex';
+  }
+}
+
+function renderFiche(d) {
+  const name = `${d.prenom || ''} ${d.nom || ''}`.trim() || 'Patient inconnu';
+  const meta  = [d.age ? d.age + ' ans' : '', d.adresse].filter(Boolean).join(' · ');
+  document.getElementById('patient-name').textContent = name;
+  document.getElementById('patient-meta').textContent = meta || '—';
+
+  const eva    = parseInt(d.intensite || '0');
+  const evaW   = Math.min(eva * 10, 100);
+
+  const allergyBlock = (d.allergies && d.allergies !== 'non')
+    ? `<div class="frow"><span class="frow-lbl">Allergies</span>
+         <span class="frow-val"><span class="allergy-pill"><i class="fas fa-exclamation-triangle"></i> ${esc(d.allergies)}</span></span></div>`
+    : `<div class="frow"><span class="frow-lbl">Allergies</span>
+         <span class="frow-val"><span class="ok-pill"><i class="fas fa-check"></i> Aucune connue</span></span></div>`;
+
+  const section = (title, icon, rows) => {
+    const body = rows.filter(r => r.val).map(r =>
+      `<div class="frow"><span class="frow-lbl">${r.lbl}</span><span class="frow-val">${r.val}</span></div>`
+    ).join('');
+    if (!body) return '';
+    return `<div class="fiche-section">
+      <div class="fsec-title"><i class="fas fa-${icon}"></i> ${title}</div>
+      <div class="fsec-body">${body}</div>
+    </div>`;
+  };
+
+  const evaBlock = d.intensite ? `
+    <div class="eva-block">
+      <div class="eva-num-wrap">
+        <div class="eva-num">${d.intensite}</div>
+        <div class="eva-label">EVA / 10</div>
+      </div>
+      <div class="eva-track">
+        <div class="eva-bar">
+          <div class="eva-fill" style="width:${evaW}%"></div>
+        </div>
+        <div class="eva-scale"><span>0</span><span>5</span><span>10</span></div>
+      </div>
+    </div>` : '';
+
+  document.getElementById('fiche-content').innerHTML =
+    section('Motif & Symptômes', 'stethoscope', [
+      { lbl: 'Motif principal', val: esc(d.motif) },
+      { lbl: 'Symptômes',       val: esc(d.symptomes) },
+      { lbl: 'Début',           val: esc(d.temporalite) },
+      { lbl: 'Localisation',    val: esc(d.localisation) },
+    ]) +
+    evaBlock +
+    section('Antécédents & Traitements', 'history', [
+      { lbl: 'Antécédents', val: esc(d.antecedents) },
+      { lbl: 'Traitements', val: esc(d.traitements) },
+    ]) +
+    `<div class="fiche-section">
+      <div class="fsec-title"><i class="fas fa-allergies"></i> Allergies & Intolérances</div>
+      <div class="fsec-body">${allergyBlock}</div>
+    </div>` +
+    section('Mode de vie', 'heartbeat', [
+      { lbl: 'Hygiène de vie',   val: esc(d.hygiene) },
+      { lbl: 'Impact quotidien', val: esc(d.impact) },
+    ]);
+}
+
+/* ── VOIX ── */
+async function toggleVoice() {
+  if (_vState === 'idle')          await startVoice();
+  else if (_vState === 'recording') await stopVoice();
+}
+
+function showVoiceError(msg) {
+  const banner = document.getElementById('voice-error-banner');
+  document.getElementById('voice-error-msg').innerHTML = msg;
+  banner.classList.add('visible');
+  setTimeout(() => banner.classList.remove('visible'), 8000);
+}
+
+async function startVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    showVoiceError('La dictée vocale nécessite <strong>Google Chrome</strong> ou <strong>Microsoft Edge</strong>. Ecosia et Firefox ne la supportent pas. <a href="https://www.google.com/chrome/" target="_blank">Télécharger Chrome</a>');
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream.getTracks().forEach(t => t.stop());
+  } catch {
+    showVoiceError('Accès au microphone refusé. Dans Chrome : cliquez sur <strong>l\'icône cadenas</strong> à gauche de l\'URL → <strong>Microphone → Autoriser</strong>, puis rechargez la page.');
+    return;
+  }
+  _vFinal = ''; _vInterim = ''; _vState = 'recording';
+  setVoiceUI('recording');
+  _vRec = new SR();
+  _vRec.lang = 'fr-FR'; _vRec.continuous = true; _vRec.interimResults = true;
+  _vRec.onresult = e => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) _vFinal += t + ' ';
+      else interim = t;
+    }
+    _vInterim = interim;
+    document.getElementById('voice-status').textContent = (_vFinal + _vInterim).slice(-40) || 'En écoute…';
+  };
+  _vRec.onerror = e => { if (e.error !== 'no-speech') stopVoice(); };
+  _vRec.onend   = () => { if (_vState === 'recording') _vRec.start(); };
+  _vRec.start();
+}
+
+async function stopVoice() {
+  _vState = 'processing';
+  if (_vRec) { _vRec.onend = null; _vRec.stop(); _vRec = null; }
+  const raw = (_vFinal + _vInterim).trim();
+  if (!raw) { _vState = 'idle'; setVoiceUI('idle'); return; }
+  setVoiceUI('processing');
+  let structured = raw;
+  try {
+    const res = await fetch(MISTRAL_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${MISTRAL_API_KEY}` },
+      body: JSON.stringify({
+        model: MISTRAL_MODEL,
+        messages: [{ role: 'user', content:
+          `Tu es un assistant médical. Le médecin a dicté cette note :\n"${raw}"\n\nReformule en compte-rendu médical structuré (français médical concis, sans introduction). Réponds UNIQUEMENT avec la note.`
+        }],
+        max_tokens: 450, temperature: 0.15,
+      }),
+    });
+    const data = await res.json();
+    structured = data.choices?.[0]?.message?.content?.trim() || raw;
+  } catch {}
+  const ta  = document.getElementById('notes-textarea');
+  const ts  = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  ta.value += (ta.value.trim() ? '\n\n' : '') + `── Note vocale ${ts} ──\n${structured}`;
+  ta.scrollTop = ta.scrollHeight;
+  ta.classList.add('inserted');
+  setTimeout(() => ta.classList.remove('inserted'), 600);
+  _vState = 'idle';
+  setVoiceUI('idle');
+}
+
+function setVoiceUI(state) {
+  const btn  = document.getElementById('btn-voice');
+  const ind  = document.getElementById('rec-indicator');
+  const stat = document.getElementById('voice-status');
+  if (state === 'recording') {
+    btn.innerHTML = '<i class="fas fa-stop"></i> Arrêter';
+    btn.classList.add('active'); btn.disabled = false;
+    ind.classList.add('visible'); stat.textContent = 'En écoute…';
+  } else if (state === 'processing') {
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    btn.classList.remove('active'); btn.disabled = true;
+    ind.classList.add('visible'); stat.textContent = 'Structuration IA…';
+  } else {
+    btn.innerHTML = '<i class="fas fa-microphone"></i> Dicter';
+    btn.classList.remove('active'); btn.disabled = false;
+    ind.classList.remove('visible'); stat.textContent = '';
+  }
+}
+
+/* ── PDF ── */
+function downloadPdf() {
+  if (!ficheData) return;
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const W = 210; const M = 18;
+  let y = 0;
+
+  doc.setFillColor(14, 116, 144);
+  doc.rect(0, 0, W, 28, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(14);
+  doc.text('MedFlow · Fiche de pré-consultation', M, 11);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
+  doc.text('MedFlow · Fiche de pré-consultation IA', M, 18);
+  const now = new Date();
+  doc.text(`Ref: MF-${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}-${String(now.getHours()).padStart(2,'0')}${String(now.getMinutes()).padStart(2,'0')}`, W - M, 18, { align: 'right' });
+  y = 34;
+
+  const d = ficheData;
+  const name = `${d.prenom || ''} ${d.nom || ''}`.trim();
+  doc.setFillColor(236, 254, 255);
+  doc.rect(M, y, W - 2*M, 14, 'F');
+  doc.setTextColor(14, 116, 144); doc.setFont('helvetica', 'bold'); doc.setFontSize(13);
+  doc.text(name || 'Patient', M + 4, y + 6);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(32, 52, 58);
+  const meta = [d.age ? d.age + ' ans' : '', d.adresse].filter(Boolean).join('  ·  ');
+  doc.text(meta, M + 4, y + 11);
+  y += 20;
+
+  const field = (lbl, val) => {
+    if (!val) return;
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(14, 116, 144);
+    doc.text(lbl.toUpperCase(), M, y); y += 4;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(15, 23, 42);
+    const lines = doc.splitTextToSize(val, W - 2*M);
+    doc.text(lines, M, y); y += lines.length * 5 + 3;
+  };
+
+  const separator = (title) => {
+    y += 2;
+    doc.setFillColor(14, 116, 144); doc.rect(M, y, 2, 6, 'F');
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(14, 116, 144);
+    doc.text(title, M + 5, y + 4.5); y += 10;
+  };
+
+  separator('Motif & Symptômes');
+  field('Motif principal', d.motif);
+  field('Symptômes', d.symptomes);
+  field('Temporalité', d.temporalite);
+  field('Localisation', d.localisation);
+
+  if (d.intensite) {
+    const eva = parseInt(d.intensite);
+    y += 2;
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(14, 116, 144);
+    doc.text('INTENSITE (EVA)', M, y); y += 5;
+    doc.setFillColor(220, 220, 220); doc.rect(M, y, 120, 6, 'F');
+    const col = eva >= 7 ? [220,38,38] : eva >= 4 ? [217,119,6] : [5,150,105];
+    doc.setFillColor(...col); doc.rect(M, y, 120 * eva / 10, 6, 'F');
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(15, 23, 42);
+    doc.text(`${d.intensite}/10`, M + 125, y + 4.5); y += 12;
+  }
+
+  separator('Antécédents & Traitements');
+  field('Antécédents médicaux', d.antecedents !== 'non' ? d.antecedents : 'Aucun signalé');
+  field('Allergies', d.allergies !== 'non' ? `[!] ${d.allergies}` : 'Aucune connue');
+  field('Traitements en cours', d.traitements !== 'non' ? d.traitements : 'Aucun');
+  separator('Mode de vie');
+  field('Hygiène de vie', d.hygiene);
+  field('Impact & contexte', d.impact);
+
+  const notes = document.getElementById('notes-textarea').value.trim();
+  if (notes) {
+    separator('Notes cliniques');
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(15, 23, 42);
+    const lines = doc.splitTextToSize(notes, W - 2*M);
+    lines.forEach(line => {
+      if (y > 270) { doc.addPage(); y = 20; }
+      doc.text(line, M, y); y += 5;
+    });
+  }
+
+  doc.setFillColor(236, 254, 255);
+  doc.rect(0, 285, W, 12, 'F');
+  doc.setFont('helvetica', 'italic'); doc.setFontSize(8); doc.setTextColor(14, 116, 144);
+  doc.text('Généré par Alice · MedFlow · Document non contractuel', W/2, 292, { align: 'center' });
+
+  const fileName = `MedFlow_${name.replace(/\s+/g, '_')}_${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}.pdf`;
+  doc.save(fileName);
+}
+
+function esc(t) {
+  if (!t) return '';
+  return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+</script>
+</body>
+</html>

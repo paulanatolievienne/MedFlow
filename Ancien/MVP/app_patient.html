@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Compagnon Hospitalier</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --primary: #2563EB;
+            --primary-light: #EFF6FF;
+            --primary-dark: #1D4ED8;
+            --accent: #10B981;
+            --accent-light: #ECFDF5;
+            --warning: #F59E0B;
+            --warning-light: #FFFBEB;
+            --error: #EF4444;
+            --urgent: #E11D48;
+            --white: #FFFFFF;
+            --bg: #F8FAFC;
+            --card: #FFFFFF;
+            --text: #1E293B;
+            --text-secondary: #64748B;
+            --border: #E2E8F0;
+            --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --nav-h: 72px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ─── PHONE WRAPPER (demo mode) ─── */
+        .phone-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .phone-frame {
+            width: 390px;
+            height: 844px;
+            background: var(--bg);
+            border-radius: 50px;
+            box-shadow: 0 0 0 10px #1a1a2e, 0 30px 80px rgba(0,0,0,0.5);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        .phone-notch {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 30px;
+            background: #1a1a2e;
+            border-radius: 0 0 20px 20px;
+            z-index: 9999;
+        }
+
+        /* ─── HEADER ─── */
+        .app-header {
+            background: var(--white);
+            padding: 44px 20px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+        .logo-wrap { display: flex; align-items: center; gap: 10px; }
+        .logo-icon {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 16px;
+        }
+        .logo-text { font-size: 17px; font-weight: 700; color: var(--text); }
+        .logo-sub { font-size: 11px; color: var(--text-secondary); }
+        .lang-btn {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 6px 12px;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex; align-items: center; gap: 6px;
+        }
+
+        /* ─── NOTIFICATION BAR ─── */
+        #notificationBar {
+            background: linear-gradient(135deg, var(--accent), #059669);
+            color: white;
+            padding: 10px 16px;
+            font-size: 13px;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        #notificationBar.show { display: flex; }
+        #notificationBar span { flex: 1; line-height: 1.4; }
+        #notificationBar button {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 24px; height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        /* ─── SCROLL AREA ─── */
+        .app-body {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* ─── LOGIN PAGE ─── */
+        .auth-page {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100%;
+            padding: 40px 24px;
+            text-align: center;
+        }
+        .auth-hero {
+            width: 100px; height: 100px;
+            background: linear-gradient(135deg, var(--primary-light), #DBEAFE);
+            border-radius: 30px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 44px;
+            margin-bottom: 24px;
+        }
+        .auth-page h1 { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
+        .auth-page p { color: var(--text-secondary); font-size: 14px; margin-bottom: 36px; line-height: 1.6; }
+        .auth-btns { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+        .btn-login-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 15px 20px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            transition: transform 0.1s, box-shadow 0.2s;
+            box-shadow: 0 4px 14px rgba(37,99,235,0.4);
+        }
+        .btn-login-primary:active { transform: scale(0.97); }
+        .btn-login-secondary {
+            background: var(--white);
+            color: var(--text);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 14px 20px;
+            font-size: 15px;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            transition: background 0.2s;
+        }
+        .btn-login-secondary:active { background: var(--bg); }
+        .demo-badge {
+            margin-top: 24px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* ─── TABS CONTENT ─── */
+        .tab-content { display: none; padding: 16px; padding-bottom: calc(var(--nav-h) + 16px); }
+        .tab-content.active { display: block; }
+
+        /* ─── PAGE TITLES ─── */
+        .page-title {
+            font-size: 22px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+        .page-subtitle {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        /* ─── CARDS ─── */
+        .card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 16px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            margin-bottom: 12px;
+        }
+
+        /* ─── BOTTOM NAV ─── */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: var(--nav-h);
+            background: var(--white);
+            border-top: 1px solid var(--border);
+            display: none;
+            align-items: center;
+            justify-content: space-around;
+            padding: 0 4px 8px;
+            z-index: 100;
+        }
+        .bottom-nav.active { display: flex; }
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            padding: 8px 4px;
+            border-radius: 12px;
+            transition: background 0.2s;
+            position: relative;
+        }
+        .nav-item:active { background: var(--bg); }
+        .nav-item i { font-size: 20px; color: var(--text-secondary); transition: color 0.2s; }
+        .nav-label { font-size: 10px; color: var(--text-secondary); font-weight: 500; transition: color 0.2s; }
+        .nav-item.active i { color: var(--primary); }
+        .nav-item.active .nav-label { color: var(--primary); font-weight: 700; }
+        .nav-dot {
+            position: absolute;
+            top: 6px; right: 20%;
+            width: 7px; height: 7px;
+            background: var(--urgent);
+            border-radius: 50%;
+            border: 1.5px solid white;
+        }
+
+        /* ─── CHAT ─── */
+        .chat-header {
+            display: flex; align-items: center; gap: 12px;
+            margin-bottom: 16px;
+        }
+        .bot-avatar {
+            width: 44px; height: 44px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 20px; flex-shrink: 0;
+        }
+        .chat-messages {
+            height: 340px;
+            overflow-y: auto;
+            padding: 12px;
+            background: var(--bg);
+            border-radius: var(--radius-sm);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .message {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.5;
+            animation: msgIn 0.25s ease;
+        }
+        @keyframes msgIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .bot-message {
+            background: white;
+            color: var(--text);
+            border-bottom-left-radius: 6px;
+            box-shadow: var(--shadow);
+            align-self: flex-start;
+        }
+        .user-message {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border-bottom-right-radius: 6px;
+            align-self: flex-end;
+        }
+        .chat-input-row {
+            display: flex;
+            gap: 8px;
+            background: white;
+            border: 1.5px solid var(--border);
+            border-radius: 24px;
+            padding: 6px 6px 6px 16px;
+            align-items: center;
+        }
+        .chat-input-row input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 14px;
+            background: transparent;
+            color: var(--text);
+        }
+        .chat-send-btn {
+            width: 38px; height: 38px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: transform 0.1s;
+        }
+        .chat-send-btn:active { transform: scale(0.9); }
+        .send-to-doc-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--accent), #059669);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 14px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 12px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 14px rgba(16,185,129,0.35);
+        }
+        .send-to-doc-btn.visible { display: flex; }
+
+        /* ─── APPOINTMENTS ─── */
+        .appt-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 16px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            margin-bottom: 12px;
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+        }
+        .appt-icon {
+            width: 48px; height: 48px;
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        .appt-icon.upcoming { background: var(--primary-light); }
+        .appt-icon.done { background: var(--accent-light); }
+        .appt-icon.future { background: var(--warning-light); }
+        .appt-info h3 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+        .appt-info p { font-size: 13px; color: var(--text-secondary); margin-bottom: 2px; }
+        .appt-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-top: 6px;
+        }
+        .badge-upcoming { background: var(--primary-light); color: var(--primary); }
+        .badge-done { background: var(--accent-light); color: #059669; }
+        .badge-soon { background: var(--warning-light); color: #B45309; }
+
+        /* ─── MAP ─── */
+        .map-container {
+            position: relative;
+            width: 100%;
+            height: 360px;
+            overflow: hidden;
+            border-radius: var(--radius);
+            background: #e8eef4;
+            touch-action: none;
+            border: 1px solid var(--border);
+        }
+        .map-image {
+            width: 100%;
+            height: 100%;
+            background-image: url('plan-RB-A4.jpg');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            transform-origin: 0 0;
+            position: relative;
+            cursor: grab;
+        }
+        .map-image:active { cursor: grabbing; }
+        .map-point {
+            position: absolute;
+            width: 20px; height: 20px;
+            border-radius: 50%;
+            cursor: pointer;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+        }
+        .map-point.current {
+            background: var(--urgent);
+            top: 70%; left: 30%;
+            box-shadow: 0 0 0 3px white, 0 0 0 5px var(--urgent);
+            animation: pulse 2s infinite;
+        }
+        .map-point.next {
+            background: var(--primary);
+            top: 40%; left: 60%;
+            box-shadow: 0 0 0 3px white;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(225,29,72,0.6), 0 0 0 3px white; }
+            70% { box-shadow: 0 0 0 12px rgba(225,29,72,0), 0 0 0 3px white; }
+            100% { box-shadow: 0 0 0 0 rgba(225,29,72,0), 0 0 0 3px white; }
+        }
+        .map-controls {
+            position: absolute;
+            bottom: 14px; right: 14px;
+            display: flex; flex-direction: column; gap: 8px; z-index: 20;
+        }
+        .map-ctrl-btn {
+            width: 38px; height: 38px;
+            border-radius: 10px;
+            background: white;
+            border: none;
+            box-shadow: var(--shadow-md);
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px; color: var(--text);
+        }
+        .map-legend {
+            display: flex;
+            gap: 16px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+        .map-legend-item {
+            display: flex; align-items: center; gap: 6px;
+            font-size: 13px; color: var(--text-secondary);
+        }
+        .legend-dot {
+            width: 12px; height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* ─── PRECONSULTATION ─── */
+        .preconsult-empty {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+        }
+        .preconsult-empty i { font-size: 48px; margin-bottom: 12px; opacity: 0.3; display: block; }
+        .pdf-preview {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 12px;
+        }
+        .download-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 14px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .download-btn.visible { display: flex; }
+
+        /* ─── DOCUMENTS ─── */
+        .doc-section-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin: 20px 0 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .doc-add-link {
+            font-size: 12px;
+            color: var(--primary);
+            cursor: pointer;
+            font-weight: 600;
+            text-transform: none;
+            letter-spacing: 0;
+            display: flex; align-items: center; gap: 4px;
+        }
+        .doc-card {
+            background: var(--white);
+            border-radius: var(--radius-sm);
+            padding: 14px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            margin-bottom: 10px;
+        }
+        .doc-row {
+            display: flex; align-items: center; gap: 12px;
+        }
+        .doc-icon-wrap {
+            width: 42px; height: 42px;
+            border-radius: 12px;
+            background: var(--primary-light);
+            display: flex; align-items: center; justify-content: center;
+            color: var(--primary);
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .doc-icon-wrap.green { background: var(--accent-light); color: var(--accent); }
+        .doc-icon-wrap.orange { background: var(--warning-light); color: var(--warning); }
+        .doc-title { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+        .doc-meta { font-size: 12px; color: var(--text-secondary); }
+        .doc-actions {
+            display: flex; gap: 8px;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+        }
+        .btn-sm {
+            flex: 1;
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            display: flex; align-items: center; justify-content: center; gap: 5px;
+            transition: opacity 0.2s;
+        }
+        .btn-sm:active { opacity: 0.7; }
+        .btn-outline { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+        .btn-blue { background: var(--primary); color: white; }
+
+        /* Invoice specific */
+        .invoice-status {
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .status-paid { background: #DCFCE7; color: #166534; }
+        .status-pending { background: #FEF9C3; color: #854D0E; }
+        .status-partially { background: #DBEAFE; color: #1E40AF; }
+        .invoice-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-bottom: 4px;
+            color: var(--text-secondary);
+        }
+        .invoice-total-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 15px;
+            font-weight: 700;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1.5px dashed var(--border);
+        }
+
+        /* ─── TRANSLATOR ─── */
+        .translator-area {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .translator-box label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 6px;
+        }
+        .translator-box textarea {
+            width: 100%;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            font-size: 14px;
+            resize: none;
+            font-family: inherit;
+            color: var(--text);
+            background: var(--white);
+            outline: none;
+        }
+        .translator-box textarea:focus { border-color: var(--primary); }
+        .lang-select-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+        .lang-select-row select {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+            color: var(--text);
+            cursor: pointer;
+        }
+        .translate-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 14px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .quick-phrases {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 4px;
+        }
+        .phrase-chip {
+            background: var(--primary-light);
+            color: var(--primary);
+            border: none;
+            border-radius: 20px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* ─── MODAL ─── */
+        .modal-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: flex-end;
+            z-index: 200;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .modal-sheet {
+            background: white;
+            width: 100%;
+            border-radius: 24px 24px 0 0;
+            padding: 20px 20px 32px;
+            max-height: 85%;
+            overflow-y: auto;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+        .modal-overlay.active .modal-sheet {
+            transform: translateY(0);
+        }
+        .modal-handle {
+            width: 36px; height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            margin: 0 auto 20px;
+        }
+        .modal-title {
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 14px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            color: var(--text);
+            background: var(--white);
+            outline: none;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus { border-color: var(--primary); }
+        .modal-actions {
+            display: flex; gap: 10px; margin-top: 20px;
+        }
+        .btn-cancel {
+            flex: 1; padding: 13px;
+            background: var(--bg);
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px; font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-submit {
+            flex: 2; padding: 13px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px; font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* ─── LANG MODAL ─── */
+        .lang-option {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+        }
+        .lang-option:last-child { border-bottom: none; }
+        .lang-option:active { background: var(--bg); }
+        .lang-emoji { font-size: 28px; }
+        .lang-name { font-size: 16px; font-weight: 600; }
+        .lang-native { font-size: 13px; color: var(--text-secondary); }
+        .lang-check { margin-left: auto; color: var(--primary); display: none; }
+        .lang-option.selected .lang-check { display: block; }
+
+        /* ─── SCROLLBAR ─── */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+<div class="phone-wrapper">
+    <div class="phone-frame">
+        <div class="phone-notch"></div>
+
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="logo-wrap">
+                <div class="logo-icon"><i class="fas fa-heartbeat"></i></div>
+                <div>
+                    <div class="logo-text">Compagnon</div>
+                    <div class="logo-sub">Hospitalier</div>
+                </div>
+            </div>
+            <button class="lang-btn" onclick="openLangModal()">
+                <span id="currentFlag">🇫🇷</span>
+                <span id="currentLangName">Français</span>
+                <i class="fas fa-chevron-down" style="font-size:10px;color:var(--text-secondary)"></i>
+            </button>
+        </header>
+
+        <!-- NOTIFICATION BAR -->
+        <div id="notificationBar">
+            <span>🔔 RDV Dr. Martin confirmé — 10h00, Salle 3</span>
+            <button onclick="this.parentElement.classList.remove('show')">✕</button>
+        </div>
+
+        <!-- SCROLL BODY -->
+        <div class="app-body" id="appBody">
+
+            <!-- ── LOGIN ── -->
+            <div class="auth-page" id="authSection">
+                <div class="auth-hero">🏥</div>
+                <h1>Bienvenue !</h1>
+                <p>Votre compagnon de santé intelligent pour simplifier chaque étape de votre parcours hospitalier.</p>
+                <div class="auth-btns">
+                    <button class="btn-login-primary" onclick="login()">
+                        <i class="fas fa-envelope"></i> Se connecter avec Email
+                    </button>
+                    <button class="btn-login-secondary" onclick="login()">
+                        <span>📱</span> Continuer avec le téléphone
+                    </button>
+                    <button class="btn-login-secondary" onclick="login()">
+                        <span>🔵</span> Continuer avec Google
+                    </button>
+                </div>
+                <div class="demo-badge">✨ Mode démonstration</div>
+            </div>
+
+            <!-- ── CHAT ── -->
+            <div id="chat" class="tab-content">
+                <div class="chat-header">
+                    <div class="bot-avatar">🤖</div>
+                    <div>
+                        <div style="font-weight:700;font-size:15px">Assistant Médical</div>
+                        <div style="font-size:12px;color:var(--accent);display:flex;align-items:center;gap:4px">
+                            <span style="width:7px;height:7px;background:var(--accent);border-radius:50%;display:inline-block"></span>
+                            En ligne
+                        </div>
+                    </div>
+                </div>
+                <div class="chat-messages" id="chatMessages"></div>
+                <div class="chat-input-row">
+                    <input type="text" id="userInput" placeholder="Tapez votre réponse…">
+                    <button class="chat-send-btn" onclick="sendMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+                <button class="send-to-doc-btn" id="sendToDoctorBtn" onclick="generatePDF()">
+                    <i class="fas fa-file-medical"></i> Envoyer au médecin
+                </button>
+            </div>
+
+            <!-- ── RENDEZ-VOUS ── -->
+            <div id="appointments" class="tab-content">
+                <div class="page-title">Rendez-vous</div>
+                <div class="page-subtitle">Aujourd'hui et à venir</div>
+
+                <div class="appt-card">
+                    <div class="appt-icon upcoming">❤️</div>
+                    <div class="appt-info">
+                        <h3>Dr. Martin – Cardiologie</h3>
+                        <p>📅 25 fév. 2026 à 10h00</p>
+                        <p>📍 Salle 3 – Bâtiment A</p>
+                        <span class="appt-badge badge-upcoming">⏰ Présentez-vous 10 min avant</span>
+                    </div>
+                </div>
+
+                <div class="appt-card">
+                    <div class="appt-icon done">🩸</div>
+                    <div class="appt-info">
+                        <h3>Examen sanguin</h3>
+                        <p>📅 25 fév. 2026 à 09h30</p>
+                        <p>📍 Laboratoire – Rez-de-chaussée</p>
+                        <span class="appt-badge badge-done">✅ Terminé</span>
+                    </div>
+                </div>
+
+                <div class="appt-card">
+                    <div class="appt-icon future">🧲</div>
+                    <div class="appt-info">
+                        <h3>IRM Cervicale</h3>
+                        <p>📅 28 fév. 2026 à 14h00</p>
+                        <p>📍 Imagerie – Salle 12</p>
+                        <span class="appt-badge badge-soon">⏰ Présentez-vous 15 min avant</span>
+                    </div>
+                </div>
+
+                <div class="appt-card">
+                    <div class="appt-icon future">🔬</div>
+                    <div class="appt-info">
+                        <h3>Dr. Dubois – Dermatologie</h3>
+                        <p>📅 02 mars 2026 à 11h00</p>
+                        <p>📍 Salle 5 – Bâtiment B</p>
+                        <span class="appt-badge badge-soon">⏰ Présentez-vous 10 min avant</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── CARTE ── -->
+            <div id="map" class="tab-content">
+                <div class="page-title">Plan du CHI</div>
+                <div class="page-subtitle">Robert Ballanger – Navigation interactive</div>
+
+                <div class="map-container" id="mapContainer">
+                    <div class="map-image" id="mapImage">
+                        <!-- Fallback visuel si l'image n'est pas disponible -->
+                        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;opacity:0.4">
+                            <i class="fas fa-map" style="font-size:64px;color:var(--primary)"></i>
+                            <span style="font-size:14px;color:var(--text-secondary)">plan-RB-A4.jpg</span>
+                        </div>
+                        <div class="map-point current" title="Vous êtes ici : Accueil principal"></div>
+                        <div class="map-point next" title="Prochain RDV : Cardiologie"></div>
+                    </div>
+                    <div class="map-controls">
+                        <button class="map-ctrl-btn" onclick="zoomIn()"><i class="fas fa-plus"></i></button>
+                        <button class="map-ctrl-btn" onclick="zoomOut()"><i class="fas fa-minus"></i></button>
+                        <button class="map-ctrl-btn" onclick="resetView()"><i class="fas fa-compress-alt"></i></button>
+                    </div>
+                </div>
+
+                <div class="map-legend">
+                    <div class="map-legend-item">
+                        <div class="legend-dot" style="background:var(--urgent)"></div>
+                        Vous êtes ici (Accueil)
+                    </div>
+                    <div class="map-legend-item">
+                        <div class="legend-dot" style="background:var(--primary)"></div>
+                        Prochain rendez-vous
+                    </div>
+                </div>
+                <p style="font-size:12px;color:var(--text-secondary);margin-top:10px;text-align:center">
+                    👆 Glissez pour déplacer · Pincez pour zoomer
+                </p>
+            </div>
+
+            <!-- ── FICHE PRÉ-CONSULTATION ── -->
+            <div id="preconsultation" class="tab-content">
+                <div class="page-title">Ma Fiche</div>
+                <div class="page-subtitle">Pré-consultation générée par le chatbot</div>
+
+                <div class="pdf-preview" id="pdfPreview">
+                    <div class="preconsult-empty">
+                        <i class="fas fa-file-medical"></i>
+                        Aucune fiche générée.<br>Utilisez le chatbot pour commencer.
+                    </div>
+                </div>
+
+                <button class="download-btn" id="downloadPDFBtn" onclick="downloadPDF()">
+                    <i class="fas fa-download"></i> Télécharger la fiche PDF
+                </button>
+            </div>
+
+            <!-- ── DOCUMENTS ── -->
+            <div id="documents" class="tab-content">
+                <div class="page-title">Mes Documents</div>
+                <div class="page-subtitle">Ordonnances, résultats, factures…</div>
+
+                <!-- Ordonnances -->
+                <div class="doc-section-title">
+                    Ordonnances
+                    <span class="doc-add-link" onclick="openAddDocModal('ordonnance')"><i class="fas fa-plus"></i> Ajouter</span>
+                </div>
+                <div id="ordonnances-list">
+                    <div class="doc-card">
+                        <div class="doc-row">
+                            <div class="doc-icon-wrap"><i class="fas fa-file-prescription"></i></div>
+                            <div>
+                                <div class="doc-title">Paracétamol 1g</div>
+                                <div class="doc-meta">Dr. Martin · 15/02/2026</div>
+                            </div>
+                        </div>
+                        <div class="doc-actions">
+                            <button class="btn-sm btn-outline" onclick="viewDoc('ordonnance1')"><i class="fas fa-eye"></i> Voir</button>
+                            <button class="btn-sm btn-blue" onclick="downloadDoc('ordonnance.pdf')"><i class="fas fa-download"></i> Télécharger</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Carnet de santé -->
+                <div class="doc-section-title">
+                    Carnet de Santé
+                    <span class="doc-add-link" onclick="openAddDocModal('carnet')"><i class="fas fa-plus"></i> Ajouter</span>
+                </div>
+                <div id="carnet-list">
+                    <div class="doc-card">
+                        <div class="doc-row">
+                            <div class="doc-icon-wrap green"><i class="fas fa-book-medical"></i></div>
+                            <div>
+                                <div class="doc-title">Carnet électronique</div>
+                                <div class="doc-meta">MAJ: 10/02/2026 · Vaccin grippe: 03/11/2025</div>
+                            </div>
+                        </div>
+                        <div class="doc-actions">
+                            <button class="btn-sm btn-outline" onclick="viewDoc('carnet1')"><i class="fas fa-eye"></i> Voir</button>
+                            <button class="btn-sm btn-blue" onclick="downloadDoc('carnet.pdf')"><i class="fas fa-download"></i> Télécharger</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Résultats -->
+                <div class="doc-section-title">
+                    Résultats d'Examens
+                    <span class="doc-add-link" onclick="openAddDocModal('examen')"><i class="fas fa-plus"></i> Ajouter</span>
+                </div>
+                <div id="examens-list">
+                    <div class="doc-card">
+                        <div class="doc-row">
+                            <div class="doc-icon-wrap orange"><i class="fas fa-vials"></i></div>
+                            <div>
+                                <div class="doc-title">Analyse sanguine complète</div>
+                                <div class="doc-meta">Laboratoire Bio26 · 20/02/2026</div>
+                            </div>
+                        </div>
+                        <div class="doc-actions">
+                            <button class="btn-sm btn-outline" onclick="viewDoc('examen1')"><i class="fas fa-eye"></i> Voir</button>
+                            <button class="btn-sm btn-blue" onclick="downloadDoc('analyse.pdf')"><i class="fas fa-download"></i> Télécharger</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Comptes-rendus -->
+                <div class="doc-section-title">
+                    Comptes-rendus
+                    <span class="doc-add-link" onclick="openAddDocModal('compte-rendu')"><i class="fas fa-plus"></i> Ajouter</span>
+                </div>
+                <div id="compte-rendu-list">
+                    <div class="doc-card">
+                        <div class="doc-row">
+                            <div class="doc-icon-wrap"><i class="fas fa-file-alt"></i></div>
+                            <div>
+                                <div class="doc-title">Consultation cardiologie</div>
+                                <div class="doc-meta">Dr. Martin · 15/02/2026</div>
+                            </div>
+                        </div>
+                        <div class="doc-actions">
+                            <button class="btn-sm btn-outline" onclick="viewDoc('cr1')"><i class="fas fa-eye"></i> Voir</button>
+                            <button class="btn-sm btn-blue" onclick="downloadDoc('cr_cardio.pdf')"><i class="fas fa-download"></i> Télécharger</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mutuelle -->
+                <div class="doc-section-title">
+                    Mutuelle
+                    <span class="doc-add-link" onclick="openAddDocModal('mutuelle')"><i class="fas fa-plus"></i> Ajouter</span>
+                </div>
+                <div id="mutuelle-list">
+                    <div class="doc-card">
+                        <div class="doc-row">
+                            <div class="doc-icon-wrap green"><i class="fas fa-shield-alt"></i></div>
+                            <div>
+                                <div class="doc-title">Attestation de droits 2026</div>
+                                <div class="doc-meta">Mutuelle Générale · Valide jusqu'au 31/12/2026</div>
+                            </div>
+                        </div>
+                        <div class="doc-actions">
+                            <button class="btn-sm btn-outline" onclick="viewDoc('mutuelle1')"><i class="fas fa-eye"></i> Voir</button>
+                            <button class="btn-sm btn-blue" onclick="downloadDoc('attestation.pdf')"><i class="fas fa-download"></i> Télécharger</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Factures -->
+                <div class="doc-section-title">
+                    Factures
+                    <span class="doc-add-link" onclick="openAddDocModal('facture')"><i class="fas fa-plus"></i> Ajouter</span>
+                </div>
+                <div id="factures-list">
+
+                    <div class="doc-card">
+                        <div class="doc-row" style="justify-content:space-between;align-items:flex-start">
+                            <div style="display:flex;gap:10px;align-items:center">
+                                <div class="doc-icon-wrap orange"><i class="fas fa-file-invoice"></i></div>
+                                <div>
+                                    <div class="doc-title">Hospitalisation – Fév. 2026</div>
+                                    <div class="doc-meta">CHI Robert Ballanger · INV-2026-02-4567</div>
+                                </div>
+                            </div>
+                            <span class="invoice-status status-paid">Payée</span>
+                        </div>
+                        <div style="margin-top:12px;padding:12px;background:var(--bg);border-radius:8px">
+                            <div class="invoice-row"><span>Séjour (5 jours)</span><span>1 250 €</span></div>
+                            <div class="invoice-row"><span>Analyses + Imagerie</span><span>500 €</span></div>
+                            <div class="invoice-row"><span>Chambre particulière</span><span>250 €</span></div>
+                            <div class="invoice-row" style="color:var(--text-secondary)"><span>— Sécu</span><span>-1 400 €</span></div>
+                            <div class="invoice-row" style="color:var(--text-secondary)"><span>— Mutuelle</span><span>-500 €</span></div>
+                            <div class="invoice-total-row"><span>Reste à charge</span><span style="color:var(--accent)">100 €</span></div>
+                        </div>
+                        <div class="doc-actions">
+                            <button class="btn-sm btn-outline" onclick="viewDoc('facture1')"><i class="fas fa-eye"></i> Détails</button>
+                            <button class="btn-sm btn-blue" onclick="downloadDoc('facture_hosp.pdf')"><i class="fas fa-download"></i> PDF</button>
+                        </div>
+                    </div>
+
+                    <div class="doc-card">
+                        <div class="doc-row" style="justify-content:space-between;align-items:flex-start">
+                            <div style="display:flex;gap:10px;align-items:center">
+                                <div class="doc-icon-wrap orange"><i class="fas fa-file-invoice"></i></div>
+                                <div>
+                                    <div class="doc-title">Consultation spécialisée – Mars 2026</div>
+                                    <div class="doc-meta">Dr. Martin · INV-2026-03-1234</div>
+                                </div>
+                            </div>
+                            <span class="invoice-status status-partially">Partielle</span>
+                        </div>
+                        <div style="margin-top:12px;padding:12px;background:var(--bg);border-radius:8px">
+                            <div class="invoice-row"><span>Consultation + ECG</span><span>130 €</span></div>
+                            <div class="invoice-row" style="color:var(--text-secondary)"><span>— Sécu + Mutuelle</span><span>-100 €</span></div>
+                            <div class="invoice-total-row"><span>Reste à charge</span><span style="color:var(--warning)">30 €</span></div>
+                        </div>
+                        <div class="doc-actions">
+                            <button class="btn-sm btn-outline" onclick="viewDoc('facture2')"><i class="fas fa-eye"></i> Détails</button>
+                            <button class="btn-sm btn-blue" onclick="downloadDoc('facture_consult.pdf')"><i class="fas fa-download"></i> PDF</button>
+                        </div>
+                    </div>
+
+                    <div class="doc-card">
+                        <div class="doc-row" style="justify-content:space-between;align-items:flex-start">
+                            <div style="display:flex;gap:10px;align-items:center">
+                                <div class="doc-icon-wrap orange"><i class="fas fa-file-invoice"></i></div>
+                                <div>
+                                    <div class="doc-title">Urgences – Janv. 2026</div>
+                                    <div class="doc-meta">Service Urgences · INV-2026-01-7890</div>
+                                </div>
+                            </div>
+                            <span class="invoice-status status-paid">Payée</span>
+                        </div>
+                        <div style="margin-top:12px;padding:12px;background:var(--bg);border-radius:8px">
+                            <div class="invoice-row"><span>Urgences + Radio + Plâtre</span><span>380 €</span></div>
+                            <div class="invoice-row" style="color:var(--text-secondary)"><span>— Sécu + Mutuelle</span><span>-360 €</span></div>
+                            <div class="invoice-total-row"><span>Reste à charge</span><span style="color:var(--accent)">20 €</span></div>
+                        </div>
+                        <div class="doc-actions">
+                            <button class="btn-sm btn-outline" onclick="viewDoc('facture3')"><i class="fas fa-eye"></i> Détails</button>
+                            <button class="btn-sm btn-blue" onclick="downloadDoc('facture_urgences.pdf')"><i class="fas fa-download"></i> PDF</button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Info remboursements -->
+                <div style="background:var(--primary-light);border-radius:var(--radius-sm);padding:14px;margin-top:8px">
+                    <div style="font-weight:700;color:var(--primary);margin-bottom:6px">💡 Comprendre vos factures</div>
+                    <div style="font-size:13px;color:var(--text-secondary);line-height:1.6">
+                        Le <strong>reste à charge</strong> est ce que vous payez après remboursement Sécu + mutuelle. En cas de doute, contactez votre mutuelle.
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── TRADUCTEUR ── -->
+            <div id="translator" class="tab-content">
+                <div class="page-title">Traducteur</div>
+                <div class="page-subtitle">Communication médicale simplifiée</div>
+
+                <div class="translator-area">
+                    <div class="translator-box">
+                        <label>Phrases rapides</label>
+                        <div class="quick-phrases">
+                            <button class="phrase-chip" onclick="setPhrase(\"J'ai mal au ventre depuis hier\")">🤢 Mal au ventre</button>
+                            <button class="phrase-chip" onclick="setPhrase(\"J'ai de la fièvre\")">🌡️ Fièvre</button>
+                            <button class="phrase-chip" onclick="setPhrase(\"J'ai besoin d'aide\")">🆘 Aide</button>
+                            <button class="phrase-chip" onclick="setPhrase(\"Où sont les toilettes ?\")">🚻 Toilettes</button>
+                            <button class="phrase-chip" onclick="setPhrase(\"J'ai perdu mon chemin\")">🗺️ Perdu</button>
+                        </div>
+                    </div>
+
+                    <div class="translator-box">
+                        <label>Texte à traduire</label>
+                        <textarea id="sourceText" rows="4" placeholder="Ex. : J'ai mal au ventre depuis hier…"></textarea>
+                    </div>
+
+                    <div class="translator-box">
+                        <label>Traduire en</label>
+                        <div class="lang-select-row">
+                            <select id="targetLang">
+                                <option value="ar">🇸🇦 Arabe</option>
+                                <option value="en">🇬🇧 Anglais</option>
+                                <option value="es">🇪🇸 Espagnol</option>
+                                <option value="tr">🇹🇷 Turc</option>
+                                <option value="pt">🇵🇹 Portugais</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button class="translate-btn" onclick="simulateTranslation()">
+                        <i class="fas fa-language"></i> Traduire
+                    </button>
+
+                    <div class="translator-box" id="translationResult" style="display:none">
+                        <label>Traduction</label>
+                        <textarea id="translatedText" rows="4" readonly style="background:var(--accent-light);border-color:var(--accent)"></textarea>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- end app-body -->
+
+        <!-- BOTTOM NAV -->
+        <nav class="bottom-nav" id="bottomNav">
+            <div class="nav-item active" onclick="openTab('chat', this)">
+                <i class="fas fa-comments"></i>
+                <div class="nav-label">Chatbot</div>
+            </div>
+            <div class="nav-item" onclick="openTab('appointments', this)">
+                <i class="fas fa-calendar-check"></i>
+                <div class="nav-dot"></div>
+                <div class="nav-label">RDV</div>
+            </div>
+            <div class="nav-item" onclick="openTab('map', this)">
+                <i class="fas fa-map-marked-alt"></i>
+                <div class="nav-label">Plan</div>
+            </div>
+            <div class="nav-item" onclick="openTab('preconsultation', this)">
+                <i class="fas fa-file-medical"></i>
+                <div class="nav-label">Fiche</div>
+            </div>
+            <div class="nav-item" onclick="openTab('documents', this)">
+                <i class="fas fa-folder-open"></i>
+                <div class="nav-label">Docs</div>
+            </div>
+            <div class="nav-item" onclick="openTab('translator', this)">
+                <i class="fas fa-language"></i>
+                <div class="nav-label">Trad.</div>
+            </div>
+        </nav>
+
+    </div><!-- end phone-frame -->
+</div><!-- end phone-wrapper -->
+
+<!-- MODAL AJOUT DOCUMENT -->
+<div class="modal-overlay" id="addDocModal" onclick="closeModalOutside(event)">
+    <div class="modal-sheet">
+        <div class="modal-handle"></div>
+        <div class="modal-title" id="modalTitle">Ajouter un document</div>
+        <form id="addDocForm">
+            <input type="hidden" id="docType">
+            <div class="form-group">
+                <label>Nom du document</label>
+                <input type="text" id="docName" placeholder="Ex: Ordonnance Dr. Martin" required>
+            </div>
+            <div class="form-group" id="invoiceDateGroup" style="display:none">
+                <label>Date de facture</label>
+                <input type="date" id="invoiceDate">
+            </div>
+            <div class="form-group" id="invoiceStatusGroup" style="display:none">
+                <label>Statut</label>
+                <select id="invoiceStatus">
+                    <option value="paid">✅ Payée</option>
+                    <option value="partially">🔄 Partiellement payée</option>
+                    <option value="pending">⏳ En attente</option>
+                </select>
+            </div>
+            <div class="form-group" id="invoiceTotalGroup" style="display:none">
+                <label>Montant total (€)</label>
+                <input type="number" id="invoiceTotal" step="0.01" placeholder="Ex: 1250.00">
+            </div>
+            <div class="form-group" id="invoiceRemainingGroup" style="display:none">
+                <label>Reste à charge (€)</label>
+                <input type="number" id="invoiceRemaining" step="0.01" placeholder="Ex: 100.00">
+            </div>
+            <div class="form-group">
+                <label>Description (optionnel)</label>
+                <textarea id="docDescription" rows="3" placeholder="Notes…"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Fichier (PDF/image)</label>
+                <input type="file" id="docFile" accept=".pdf,.jpg,.jpeg,.png">
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="closeAddDocModal()">Annuler</button>
+                <button type="submit" class="btn-submit">✅ Ajouter</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL LANGUE -->
+<div class="modal-overlay" id="langModal" onclick="closeLangOutside(event)">
+    <div class="modal-sheet">
+        <div class="modal-handle"></div>
+        <div class="modal-title">Choisir la langue</div>
+        <div class="lang-option selected" onclick="selectLang('fr','🇫🇷','Français')" id="lang-fr">
+            <span class="lang-emoji">🇫🇷</span>
+            <div><div class="lang-name">Français</div><div class="lang-native">Français</div></div>
+            <i class="fas fa-check lang-check"></i>
+        </div>
+        <div class="lang-option" onclick="selectLang('en','🇬🇧','English')" id="lang-en">
+            <span class="lang-emoji">🇬🇧</span>
+            <div><div class="lang-name">Anglais</div><div class="lang-native">English</div></div>
+            <i class="fas fa-check lang-check"></i>
+        </div>
+        <div class="lang-option" onclick="selectLang('es','🇪🇸','Español')" id="lang-es">
+            <span class="lang-emoji">🇪🇸</span>
+            <div><div class="lang-name">Espagnol</div><div class="lang-native">Español</div></div>
+            <i class="fas fa-check lang-check"></i>
+        </div>
+        <div class="lang-option" onclick="selectLang('ar','🇸🇦','العربية')" id="lang-ar">
+            <span class="lang-emoji">🇸🇦</span>
+            <div><div class="lang-name">Arabe</div><div class="lang-native">العربية</div></div>
+            <i class="fas fa-check lang-check"></i>
+        </div>
+        <div class="lang-option" onclick="selectLang('tr','🇹🇷','Türkçe')" id="lang-tr">
+            <span class="lang-emoji">🇹🇷</span>
+            <div><div class="lang-name">Turc</div><div class="lang-native">Türkçe</div></div>
+            <i class="fas fa-check lang-check"></i>
+        </div>
+    </div>
+</div>
+
+<script>
+// ──────────────────────────────────────────────
+// ÉTAT GLOBAL
+// ──────────────────────────────────────────────
+let currentQuestionIndex = 0;
+let currentLanguage = 'fr';
+let patientAnswers = {};
+let pdfContent = null;
+let mapScale = 1, mapX = 0, mapY = 0;
+let isDragging = false, startX, startY;
+
+const questions = {
+    fr: [
+        "Bonjour 👋 Quel est le <strong>motif de votre consultation</strong> aujourd'hui ?",
+        "Avez-vous des <strong>allergies connues</strong> ? Si oui, lesquelles ?",
+        "Prenez-vous des <strong>médicaments actuellement</strong> ? Si oui, lesquels ?",
+        "Y a-t-il des <strong>antécédents médicaux</strong> importants à signaler ?",
+    ],
+    en: [
+        "Hello 👋 What is the <strong>reason for your visit</strong> today?",
+        "Do you have any <strong>known allergies</strong>? If yes, which ones?",
+        "Are you currently taking any <strong>medication</strong>? If yes, which ones?",
+        "Are there any <strong>significant medical history</strong> to report?",
+    ],
+    es: [
+        "¡Hola 👋! ¿Cuál es el <strong>motivo de su consulta</strong> hoy?",
+        "¿Tiene <strong>alergias conocidas</strong>? Si es así, ¿cuáles?",
+        "¿Está tomando algún <strong>medicamento</strong>? Si es así, ¿cuáles?",
+        "¿Hay algún <strong>historial médico</strong> importante que reportar?",
+    ],
+    ar: [
+        "مرحباً 👋 ما هو <strong>سبب زيارتك</strong> اليوم؟",
+        "هل لديك أي <strong>حساسيات معروفة</strong>؟",
+        "هل تتناول أي <strong>أدوية حالياً</strong>؟",
+        "هل هناك <strong>تاريخ طبي</strong> مهم للإبلاغ عنه؟",
+    ],
+    tr: [
+        "Merhaba 👋 Bugün <strong>randevunuzun nedeni</strong> nedir?",
+        "Bilinen <strong>alerjiniz</strong> var mı?",
+        "Şu anda herhangi bir <strong>ilaç</strong> kullanıyor musunuz?",
+        "Önemli bir <strong>tıbbi geçmişiniz</strong> var mı?",
+    ]
+};
+
+const languageNames = { fr:"Français", en:"Anglais", es:"Espagnol", ar:"Arabe", tr:"Turc" };
+
+// ──────────────────────────────────────────────
+// LOGIN
+// ──────────────────────────────────────────────
+function login() {
+    document.getElementById('authSection').style.display = 'none';
+    document.getElementById('bottomNav').classList.add('active');
+    document.getElementById('chat').classList.add('active');
+    displayBotMessage(questions[currentLanguage][0]);
+    setTimeout(() => {
+        document.getElementById('notificationBar').classList.add('show');
+    }, 2500);
+}
+
+// ──────────────────────────────────────────────
+// NAVIGATION ONGLETS
+// ──────────────────────────────────────────────
+function openTab(tabId, navEl) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    if (navEl) navEl.classList.add('active');
+    // scroll to top
+    document.getElementById('appBody').scrollTop = 0;
+    if (tabId === 'map') resetView();
+}
+
+// ──────────────────────────────────────────────
+// CHAT
+// ──────────────────────────────────────────────
+function displayBotMessage(msg) {
+    const wrap = document.getElementById('chatMessages');
+    const div = document.createElement('div');
+    div.className = 'message bot-message';
+    div.innerHTML = msg;
+    wrap.appendChild(div);
+    wrap.scrollTop = wrap.scrollHeight;
+}
+function displayUserMessage(msg) {
+    const wrap = document.getElementById('chatMessages');
+    const div = document.createElement('div');
+    div.className = 'message user-message';
+    div.textContent = msg;
+    wrap.appendChild(div);
+    wrap.scrollTop = wrap.scrollHeight;
+}
+function sendMessage() {
+    const input = document.getElementById('userInput');
+    const msg = input.value.trim();
+    if (!msg) return;
+    displayUserMessage(msg);
+    patientAnswers[`q${currentQuestionIndex + 1}`] = msg;
+    input.value = '';
+    currentQuestionIndex++;
+    const q = questions[currentLanguage];
+    if (currentQuestionIndex < q.length) {
+        setTimeout(() => displayBotMessage(q[currentQuestionIndex]), 500);
+    } else {
+        setTimeout(() => {
+            displayBotMessage("✅ Merci pour vos réponses ! Appuyez sur le bouton ci-dessous pour envoyer votre fiche au médecin.");
+            document.getElementById('sendToDoctorBtn').classList.add('visible');
+        }, 500);
+    }
+}
+
+// ──────────────────────────────────────────────
+// PDF
+// ──────────────────────────────────────────────
+function generatePDF() {
+    pdfContent = `
+        <div style="text-align:center;margin-bottom:16px">
+            <div style="font-size:20px;font-weight:800;color:#2563EB">🏥 Fiche de Pré-Consultation</div>
+            <div style="font-size:13px;color:#64748B;margin-top:4px">Générée le ${new Date().toLocaleDateString('fr-FR')} · Langue : ${languageNames[currentLanguage]}</div>
+        </div>
+        <div style="border-top:1px solid #E2E8F0;padding-top:12px">
+            <p><strong>Motif :</strong> ${patientAnswers.q1 || 'Non précisé'}</p>
+            <p><strong>Allergies :</strong> ${patientAnswers.q2 || 'Aucune'}</p>
+            <p><strong>Médicaments :</strong> ${patientAnswers.q3 || 'Aucun'}</p>
+            <p><strong>Antécédents :</strong> ${patientAnswers.q4 || 'Aucun'}</p>
+        </div>
+        <div style="margin-top:12px;font-size:11px;color:#94A3B8;text-align:center">
+            Compagnon Hospitalier · Solution souveraine et sécurisée
+        </div>
+    `;
+    document.getElementById('pdfPreview').innerHTML = pdfContent;
+    document.getElementById('downloadPDFBtn').classList.add('visible');
+    // navigate to tab
+    const preconsultNav = document.querySelector('.nav-item:nth-child(4)');
+    openTab('preconsultation', preconsultNav);
+}
+
+function downloadPDF() {
+    if (!pdfContent || !window.jspdf) return;
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    doc.setFontSize(18);
+    doc.setTextColor(37, 99, 235);
+    doc.text("Fiche de Pré-Consultation", 105, 18, { align: 'center' });
+    doc.setFontSize(11);
+    doc.setTextColor(100, 116, 139);
+    doc.text(`Date : ${new Date().toLocaleDateString('fr-FR')} | Langue : ${languageNames[currentLanguage]}`, 105, 26, { align: 'center' });
+    doc.setDrawColor(226, 232, 240);
+    doc.line(10, 30, 200, 30);
+    doc.setFontSize(12);
+    doc.setTextColor(30, 41, 59);
+    doc.text("Motif de consultation :", 10, 40);
+    doc.setFont(undefined, 'normal');
+    doc.text(patientAnswers.q1 || 'Non précisé', 10, 48);
+    doc.setFont(undefined, 'bold');
+    doc.text("Allergies :", 10, 60);
+    doc.setFont(undefined, 'normal');
+    doc.text(patientAnswers.q2 || 'Aucune', 10, 68);
+    doc.setFont(undefined, 'bold');
+    doc.text("Médicaments actuels :", 10, 80);
+    doc.setFont(undefined, 'normal');
+    doc.text(patientAnswers.q3 || 'Aucun', 10, 88);
+    doc.setFont(undefined, 'bold');
+    doc.text("Antécédents médicaux :", 10, 100);
+    doc.setFont(undefined, 'normal');
+    doc.text(patientAnswers.q4 || 'Aucun', 10, 108);
+    doc.setFontSize(9);
+    doc.setTextColor(148, 163, 184);
+    doc.text("Compagnon Hospitalier – Solution souveraine et sécurisée", 105, 285, { align: 'center' });
+    doc.save(`Fiche_preconsultation_${new Date().toISOString().slice(0,10)}.pdf`);
+}
+
+// ──────────────────────────────────────────────
+// LANGUE
+// ──────────────────────────────────────────────
+function openLangModal() {
+    document.getElementById('langModal').classList.add('active');
+}
+function closeLangOutside(e) {
+    if (e.target === document.getElementById('langModal')) closeLangModal();
+}
+function closeLangModal() {
+    document.getElementById('langModal').classList.remove('active');
+}
+function selectLang(code, flag, name) {
+    currentLanguage = code;
+    document.getElementById('currentFlag').textContent = flag;
+    document.getElementById('currentLangName').textContent = name;
+    document.querySelectorAll('.lang-option').forEach(el => el.classList.remove('selected'));
+    document.getElementById('lang-' + code)?.classList.add('selected');
+    closeLangModal();
+    if (currentQuestionIndex < (questions[code]?.length || 3)) {
+        displayBotMessage(questions[code][currentQuestionIndex]);
+    }
+}
+
+// ──────────────────────────────────────────────
+// CARTE
+// ──────────────────────────────────────────────
+function initMap() {
+    const img = document.getElementById('mapImage');
+    const container = document.getElementById('mapContainer');
+
+    // Mouse
+    img.addEventListener('mousedown', e => {
+        isDragging = true;
+        startX = e.clientX - mapX;
+        startY = e.clientY - mapY;
+        img.style.cursor = 'grabbing';
+        e.preventDefault();
+    });
+    window.addEventListener('mousemove', e => {
+        if (!isDragging) return;
+        mapX = e.clientX - startX;
+        mapY = e.clientY - startY;
+        img.style.transform = `translate(${mapX}px,${mapY}px) scale(${mapScale})`;
+    });
+    window.addEventListener('mouseup', () => { isDragging = false; img.style.cursor = 'grab'; });
+
+    // Touch
+    let lastDist = 0;
+    container.addEventListener('touchstart', e => {
+        if (e.touches.length === 1) {
+            isDragging = true;
+            startX = e.touches[0].clientX - mapX;
+            startY = e.touches[0].clientY - mapY;
+        } else if (e.touches.length === 2) {
+            lastDist = Math.hypot(
+                e.touches[0].clientX - e.touches[1].clientX,
+                e.touches[0].clientY - e.touches[1].clientY
+            );
+        }
+        e.preventDefault();
+    }, { passive: false });
+    container.addEventListener('touchmove', e => {
+        if (e.touches.length === 1 && isDragging) {
+            mapX = e.touches[0].clientX - startX;
+            mapY = e.touches[0].clientY - startY;
+            img.style.transform = `translate(${mapX}px,${mapY}px) scale(${mapScale})`;
+        } else if (e.touches.length === 2) {
+            const dist = Math.hypot(
+                e.touches[0].clientX - e.touches[1].clientX,
+                e.touches[0].clientY - e.touches[1].clientY
+            );
+            mapScale = Math.min(Math.max(mapScale * (dist / lastDist), 0.5), 3);
+            lastDist = dist;
+            img.style.transform = `translate(${mapX}px,${mapY}px) scale(${mapScale})`;
+        }
+        e.preventDefault();
+    }, { passive: false });
+    container.addEventListener('touchend', () => { isDragging = false; });
+
+    // Wheel
+    container.addEventListener('wheel', e => {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? 0.9 : 1.1;
+        mapScale = Math.min(Math.max(mapScale * delta, 0.5), 3);
+        img.style.transform = `translate(${mapX}px,${mapY}px) scale(${mapScale})`;
+    }, { passive: false });
+}
+
+function zoomIn()  { mapScale = Math.min(mapScale * 1.25, 3); applyMapTransform(); }
+function zoomOut() { mapScale = Math.max(mapScale / 1.25, 0.5); applyMapTransform(); }
+function resetView() { mapScale = 1; mapX = 0; mapY = 0; applyMapTransform(); }
+function applyMapTransform() {
+    document.getElementById('mapImage').style.transform = `translate(${mapX}px,${mapY}px) scale(${mapScale})`;
+}
+
+// ──────────────────────────────────────────────
+// TRADUCTEUR
+// ──────────────────────────────────────────────
+function setPhrase(text) {
+    document.getElementById('sourceText').value = text;
+}
+function simulateTranslation() {
+    const source = document.getElementById('sourceText').value.trim();
+    const target = document.getElementById('targetLang').value;
+    if (!source) return;
+    const translations = {
+        ar: {
+            "ventre": "ألم في بطني منذ أمس. أحتاج إلى رؤية طبيب.",
+            "fièvre": "لدي حمى. أحتاج إلى مساعدة طبية.",
+            "aide": "أحتاج إلى مساعدة.",
+            "toilettes": "أين الحمامات من فضلك؟",
+            "perdu": "لقد ضللت طريقي.",
+        },
+        en: {
+            "ventre": "I have had stomach pain since yesterday. I need to see a doctor.",
+            "fièvre": "I have a fever. I need medical assistance.",
+            "aide": "I need help.",
+            "toilettes": "Where are the toilets please?",
+            "perdu": "I have lost my way.",
+        },
+        es: {
+            "ventre": "Tengo dolor de estómago desde ayer. Necesito ver a un médico.",
+            "fièvre": "Tengo fiebre. Necesito asistencia médica.",
+            "aide": "Necesito ayuda.",
+            "toilettes": "¿Dónde están los baños?",
+            "perdu": "Me he perdido.",
+        },
+        tr: {
+            "ventre": "Dünden beri karnım ağrıyor. Doktor görmem lazım.",
+            "fièvre": "Ateşim var. Tıbbi yardıma ihtiyacım var.",
+            "aide": "Yardıma ihtiyacım var.",
+            "toilettes": "Tuvaletler nerede lütfen?",
+            "perdu": "Yolumu kaybettim.",
+        },
+        pt: {
+            "ventre": "Tenho dor de estômago desde ontem. Preciso ver um médico.",
+            "fièvre": "Tenho febre. Preciso de assistência médica.",
+            "aide": "Preciso de ajuda.",
+            "toilettes": "Onde ficam as casas de banho?",
+            "perdu": "Perdi-me.",
+        }
+    };
+    let result = null;
+    const src = source.toLowerCase();
+    if (translations[target]) {
+        for (const [key, val] of Object.entries(translations[target])) {
+            if (src.includes(key)) { result = val; break; }
+        }
+    }
+    if (!result) {
+        const langNames = { ar:'Arabe', en:'Anglais', es:'Espagnol', tr:'Turc', pt:'Portugais' };
+        result = `[Traduction simulée en ${langNames[target] || target}]\n"${source}"`;
+    }
+    document.getElementById('translatedText').value = result;
+    document.getElementById('translationResult').style.display = 'block';
+}
+
+// ──────────────────────────────────────────────
+// DOCUMENTS – MODAL
+// ──────────────────────────────────────────────
+function openAddDocModal(type) {
+    document.getElementById('docType').value = type;
+    const titles = {
+        ordonnance: '📋 Ajouter une ordonnance',
+        carnet: '📗 Ajouter au carnet de santé',
+        mutuelle: '🛡️ Ajouter un doc mutuelle',
+        examen: '🧪 Ajouter un résultat',
+        'compte-rendu': '📄 Ajouter un compte-rendu',
+        hospitalisation: '🏥 Ajouter un CR d\'hospitalisation',
+        facture: '🧾 Ajouter une facture'
+    };
+    document.getElementById('modalTitle').textContent = titles[type] || 'Ajouter un document';
+    const invoiceFields = ['invoiceDateGroup','invoiceStatusGroup','invoiceTotalGroup','invoiceRemainingGroup'];
+    invoiceFields.forEach(id => {
+        document.getElementById(id).style.display = type === 'facture' ? 'block' : 'none';
+    });
+    document.getElementById('addDocModal').classList.add('active');
+}
+function closeAddDocModal() {
+    document.getElementById('addDocModal').classList.remove('active');
+    document.getElementById('addDocForm').reset();
+}
+function closeModalOutside(e) {
+    if (e.target === document.getElementById('addDocModal')) closeAddDocModal();
+}
+
+document.getElementById('addDocForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const type = document.getElementById('docType').value;
+    const name = document.getElementById('docName').value;
+    const desc = document.getElementById('docDescription').value;
+
+    if (type === 'facture') {
+        const status = document.getElementById('invoiceStatus').value;
+        const total = parseFloat(document.getElementById('invoiceTotal').value) || 0;
+        const remaining = parseFloat(document.getElementById('invoiceRemaining').value) || 0;
+        const statusClass = { paid:'status-paid', partially:'status-partially', pending:'status-pending' };
+        const statusText = { paid:'Payée', partially:'Partielle', pending:'En attente' };
+        const card = document.createElement('div');
+        card.className = 'doc-card';
+        card.innerHTML = `
+            <div class="doc-row" style="justify-content:space-between;align-items:flex-start">
+                <div style="display:flex;gap:10px;align-items:center">
+                    <div class="doc-icon-wrap orange"><i class="fas fa-file-invoice"></i></div>
+                    <div><div class="doc-title">${name}</div><div class="doc-meta">Nouvelle facture</div></div>
+                </div>
+                <span class="invoice-status ${statusClass[status]}">${statusText[status]}</span>
+            </div>
+            <div style="margin-top:12px;padding:12px;background:var(--bg);border-radius:8px">
+                <div class="invoice-row"><span>Total</span><span>${total.toFixed(2)} €</span></div>
+                <div class="invoice-row" style="color:var(--text-secondary)"><span>— Remboursement</span><span>-${(total-remaining).toFixed(2)} €</span></div>
+                <div class="invoice-total-row"><span>Reste à charge</span><span style="color:${remaining>0?'var(--warning)':'var(--accent)'}">${remaining.toFixed(2)} €</span></div>
+            </div>
+            <div class="doc-actions">
+                <button class="btn-sm btn-outline"><i class="fas fa-eye"></i> Détails</button>
+                <button class="btn-sm btn-blue"><i class="fas fa-download"></i> PDF</button>
+            </div>
+        `;
+        document.getElementById('factures-list').prepend(card);
+    } else {
+        const iconMap = {
+            ordonnance:'fa-file-prescription', carnet:'fa-book-medical', mutuelle:'fa-shield-alt',
+            examen:'fa-vials', 'compte-rendu':'fa-file-alt', hospitalisation:'fa-hospital-alt'
+        };
+        const listMap = {
+            ordonnance:'ordonnances-list', carnet:'carnet-list', mutuelle:'mutuelle-list',
+            examen:'examens-list', 'compte-rendu':'compte-rendu-list', hospitalisation:'hospitalisation-list'
+        };
+        const card = document.createElement('div');
+        card.className = 'doc-card';
+        card.innerHTML = `
+            <div class="doc-row">
+                <div class="doc-icon-wrap"><i class="fas ${iconMap[type]||'fa-file'}"></i></div>
+                <div><div class="doc-title">${name}</div><div class="doc-meta">${desc||'Ajouté le '+new Date().toLocaleDateString('fr-FR')}</div></div>
+            </div>
+            <div class="doc-actions">
+                <button class="btn-sm btn-outline"><i class="fas fa-eye"></i> Voir</button>
+                <button class="btn-sm btn-blue"><i class="fas fa-download"></i> Télécharger</button>
+            </div>
+        `;
+        if (listMap[type]) document.getElementById(listMap[type]).prepend(card);
+    }
+    closeAddDocModal();
+});
+
+// ──────────────────────────────────────────────
+// HELPERS
+// ──────────────────────────────────────────────
+function viewDoc(id) {
+    alert(`📄 Visualisation du document "${id}"\n(Dans la version complète, le document s'ouvrirait en plein écran.)`);
+}
+function downloadDoc(filename) {
+    alert(`⬇️ Téléchargement de "${filename}"\n(Dans la version réelle, le fichier serait téléchargé depuis le serveur sécurisé.)`);
+}
+
+// ENTER dans le chat
+document.getElementById('userInput').addEventListener('keypress', e => {
+    if (e.key === 'Enter') sendMessage();
+});
+
+// ──────────────────────────────────────────────
+// INIT
+// ──────────────────────────────────────────────
+window.addEventListener('load', initMap);
+</script>
+</body>
+</html>

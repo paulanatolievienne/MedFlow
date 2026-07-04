@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compagnon Hospitalier – Espace Soignant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1E88E5;
+            --secondary: #f5f5f5;
+            --white: #ffffff;
+            --gray: #757575;
+            --dark: #212121;
+            --success: #4CAF50;
+            --warning: #FF9800;
+            --error: #F44336;
+            --urgent: #E91E63;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f9f9f9;
+            color: var(--dark);
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        /* Header */
+        .header {
+            background-color: var(--white);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        /* Menu latéral */
+        .side-menu {
+            width: 250px;
+            background: var(--white);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            position: fixed;
+            top: 60px;
+            bottom: 0;
+            left: 0;
+            padding: 20px 0;
+            overflow-y: auto;
+        }
+        .menu-item {
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            color: var(--dark);
+            text-decoration: none;
+        }
+        .menu-item.active {
+            background: rgba(30, 136, 229, 0.1);
+            color: var(--primary);
+            border-left: 3px solid var(--primary);
+        }
+        .menu-item:hover {
+            background: #f5f5f5;
+        }
+        /* Contenu principal */
+        .main-content {
+            margin-left: 270px;
+            padding: 20px;
+        }
+        /* Tableau de bord */
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .card {
+            background: var(--white);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        .card-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin: 0;
+        }
+        .card-footnote {
+            font-size: 12px;
+            color: var(--gray);
+            margin-top: 5px;
+        }
+        /* Liste des patients */
+        .patients-table {
+            background: var(--white);
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+        .table-header {
+            display: grid;
+            grid-template-columns: 50px 150px 150px 120px 120px 100px 100px;
+            padding: 15px 20px;
+            background: #f8f9fa;
+            font-weight: 600;
+            border-bottom: 1px solid #eee;
+        }
+        .table-row {
+            display: grid;
+            grid-template-columns: 50px 150px 150px 120px 120px 100px 100px;
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            align-items: center;
+        }
+        .table-row:hover {
+            background: #f8f9fa;
+        }
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+            text-align: center;
+        }
+        .status-waiting {
+            background: #fff3e0;
+            color: #ff9800;
+        }
+        .status-consulting {
+            background: #e8f5e8;
+            color: #4caf50;
+        }
+        .status-done {
+            background: #f5f5f5;
+            color: #757575;
+        }
+        .status-urgent {
+            background: #ffebee;
+            color: #e91e63;
+        }
+        .patient-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--dark);
+        }
+        /* Fiche patient */
+        .patient-file {
+            background: var(--white);
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        .file-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+        .file-info {
+            flex: 1;
+        }
+        .file-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .file-section {
+            margin-bottom: 20px;
+        }
+        .file-section h3 {
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+        /* Messagerie */
+        .messaging-container {
+            display: flex;
+            gap: 20px;
+            background: var(--white);
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+            height: 500px;
+        }
+        .conversation-list {
+            width: 300px;
+            border-right: 1px solid #eee;
+            padding-right: 20px;
+        }
+        .conversation-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+        }
+        .conversation-item.active {
+            background: #f5f5f5;
+        }
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            background: #f9f9f9;
+            margin-bottom: 15px;
+            border-radius: 6px;
+        }
+        .chat-input-area {
+            display: flex;
+            gap: 10px;
+        }
+        .chat-input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            outline: none;
+        }
+        .chat-send {
+            padding: 10px 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+        /* Boutons */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-secondary {
+            background: var(--white);
+            color: var(--dark);
+            border: 1px solid #ddd;
+        }
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+        .btn-danger {
+            background: var(--error);
+            color: white;
+        }
+        /* Responsive */
+        @media (max-width: 768px) {
+            .side-menu {
+                width: 70px;
+                padding: 10px 0;
+            }
+            .menu-item span {
+                display: none;
+            }
+            .main-content {
+                margin-left: 90px;
+            }
+            .table-header, .table-row {
+                grid-template-columns: 50px 1fr;
+            }
+            .messaging-container {
+                flex-direction: column;
+                height: auto;
+            }
+            .conversation-list {
+                width: 100%;
+                border-right: none;
+                padding-right: 0;
+                border-bottom: 1px solid #eee;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">Compagnon Hospitalier – Soignants</div>
+        <div class="user-info">
+            <div>
+                <div style="font-size: 14px;">Dr. Sophie Lambert</div>
+                <div style="font-size: 12px; color: var(--gray);">Cardiologie</div>
+            </div>
+            <div class="user-avatar">SL</div>
+        </div>
+    </header>
+
+    <!-- Menu latéral -->
+    <div class="side-menu">
+        <div class="menu-item active">
+            <i class="fas fa-tachometer-alt"></i>
+            <span>Tableau de bord</span>
+        </div>
+        <div class="menu-item" onclick="openSection('patients')">
+            <i class="fas fa-users"></i>
+            <span>Patients</span>
+        </div>
+        <div class="menu-item" onclick="openSection('messaging')">
+            <i class="fas fa-comments"></i>
+            <span>Messagerie</span>
+        </div>
+        <div class="menu-item" onclick="openSection('schedule')">
+            <i class="fas fa-calendar-alt"></i>
+            <span>Planning</span>
+        </div>
+        <div class="menu-item" onclick="openSection('files')">
+            <i class="fas fa-file-medical"></i>
+            <span>Dossiers</span>
+        </div>
+    </div>
+
+    <!-- Contenu principal -->
+    <div class="main-content">
+        <!-- Tableau de bord -->
+        <div id="dashboard" class="section active">
+            <h2>Tableau de bord</h2>
+            <div class="dashboard-cards">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Patients en attente</div>
+                        <i class="fas fa-users" style="color: var(--warning);"></i>
+                    </div>
+                    <div class="card-value" style="color: var(--warning);">8</div>
+                    <div class="card-footnote">+2 depuis ce matin</div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">En consultation</div>
+                        <i class="fas fa-user-md" style="color: var(--success);"></i>
+                    </div>
+                    <div class="card-value" style="color: var(--success);">3</div>
+                    <div class="card-footnote">Salle 2, 3, 5</div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Urgences</div>
+                        <i class="fas fa-exclamation-triangle" style="color: var(--urgent);"></i>
+                    </div>
+                    <div class="card-value" style="color: var(--urgent);">2</div>
+                    <div class="card-footnote">Salle d'urgence 1 et 2</div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Consultations terminées</div>
+                        <i class="fas fa-check-circle" style="color: var(--gray);"></i>
+                    </div>
+                    <div class="card-value" style="color: var(--gray);">12</div>
+                    <div class="card-footnote">Aujourd'hui</div>
+                </div>
+            </div>
+
+            <div class="patients-table">
+                <div class="table-header">
+                    <div></div>
+                    <div>Patient</div>
+                    <div>Motif</div>
+                    <div>Médecin</div>
+                    <div>Salle</div>
+                    <div>Statut</div>
+                    <div>Actions</div>
+                </div>
+                <div class="table-row" onclick="viewPatient('patient1')">
+                    <div class="patient-avatar">ML</div>
+                    <div>
+                        <div style="font-weight: 500;">Marie Lambert</div>
+                        <div style="font-size: 12px; color: var(--gray);">32 ans</div>
+                    </div>
+                    <div>Douleur thoracique</div>
+                    <div>Dr. Sophie Lambert</div>
+                    <div>Salle 2</div>
+                    <div><span class="status-badge status-consulting">En consultation</span></div>
+                    <div><button class="btn btn-primary" onclick="event.stopPropagation(); viewPatient('patient1')">Voir</button></div>
+                </div>
+                <div class="table-row" onclick="viewPatient('patient2')">
+                    <div class="patient-avatar">JB</div>
+                    <div>
+                        <div style="font-weight: 500;">Jean-Baptiste Moreau</div>
+                        <div style="font-size: 12px; color: var(--gray);">45 ans</div>
+                    </div>
+                    <div>Hypertension</div>
+                    <div>Dr. Martin</div>
+                    <div>Salle 3</div>
+                    <div><span class="status-badge status-waiting">En attente</span></div>
+                    <div><button class="btn btn-secondary" onclick="event.stopPropagation(); viewPatient('patient2')">Voir</button></div>
+                </div>
+                <div class="table-row" onclick="viewPatient('patient3')">
+                    <div class="patient-avatar">CD</div>
+                    <div>
+                        <div style="font-weight: 500;">Claire Dubois</div>
+                        <div style="font-size: 12px; color: var(--gray);">28 ans</div>
+                    </div>
+                    <div>Migraine sévère</div>
+                    <div>Dr. Lefèvre</div>
+                    <div>Salle 1</div>
+                    <div><span class="status-badge status-urgent">Urgence</span></div>
+                    <div><button class="btn btn-danger" onclick="event.stopPropagation(); viewPatient('patient3')">Priorité</button></div>
+                </div>
+                <div class="table-row" onclick="viewPatient('patient4')">
+                    <div class="patient-avatar">PR</div>
+                    <div>
+                        <div style="font-weight: 500;">Pierre Renault</div>
+                        <div style="font-size: 12px; color: var(--gray);">67 ans</div>
+                    </div>
+                    <div>Contrôle annuel</div>
+                    <div>Dr. Sophie Lambert</div>
+                    <div>Salle 4</div>
+                    <div><span class="status-badge status-done">Terminé</span></div>
+                    <div><button class="btn btn-secondary" onclick="event.stopPropagation(); viewPatient('patient4')">Voir</button></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Liste des patients -->
+        <div id="patients" class="section" style="display: none;">
+            <h2>Liste des Patients</h2>
+            <div style="margin-bottom: 20px;">
+                <input type="text" placeholder="Rechercher un patient..." style="padding: 10px; width: 300px; border: 1px solid #ddd; border-radius: 4px;">
+                <select style="padding: 10px; margin-left: 10px; border: 1px solid #ddd; border-radius: 4px;">
+                    <option>Tous les statuts</option>
+                    <option>En attente</option>
+                    <option>En consultation</option>
+                    <option>Terminé</option>
+                    <option>Urgence</option>
+                </select>
+            </div>
+            <div class="patients-table">
+                <div class="table-header">
+                    <div></div>
+                    <div>Patient</div>
+                    <div>Motif</div>
+                    <div>Médecin</div>
+                    <div>Salle</div>
+                    <div>Statut</div>
+                    <div>Actions</div>
+                </div>
+                <div class="table-row" onclick="viewPatient('patient1')">
+                    <div class="patient-avatar">ML</div>
+                    <div>
+                        <div style="font-weight: 500;">Marie Lambert</div>
+                        <div style="font-size: 12px; color: var(--gray);">32 ans</div>
+                    </div>
+                    <div>Douleur thoracique</div>
+                    <div>Dr. Sophie Lambert</div>
+                    <div>Salle 2</div>
+                    <div><span class="status-badge status-consulting">En consultation</span></div>
+                    <div><button class="btn btn-primary" onclick="event.stopPropagation(); viewPatient('patient1')">Voir</button></div>
+                </div>
+                <div class="table-row" onclick="viewPatient('patient2')">
+                    <div class="patient-avatar">JB</div>
+                    <div>
+                        <div style="font-weight: 500;">Jean-Baptiste Moreau</div>
+                        <div style="font-size: 12px; color: var(--gray);">45 ans</div>
+                    </div>
+                    <div>Hypertension</div>
+                    <div>Dr. Martin</div>
+                    <div>Salle 3</div>
+                    <div><span class="status-badge status-waiting">En attente</span></div>
+                    <div><button class="btn btn-secondary" onclick="event.stopPropagation(); viewPatient('patient2')">Voir</button></div>
+                </div>
+                <div class="table-row" onclick="viewPatient('patient5')">
+                    <div class="patient-avatar">EL</div>
+                    <div>
+                        <div style="font-weight: 500;">Élodie Leroy</div>
+                        <div style="font-size: 12px; color: var(--gray);">35 ans</div>
+                    </div>
+                    <div>Suivi grossesse</div>
+                    <div>Dr. Lefèvre</div>
+                    <div>Salle 5</div>
+                    <div><span class="status-badge status-waiting">En attente</span></div>
+                    <div><button class="btn btn-secondary" onclick="event.stopPropagation(); viewPatient('patient5')">Voir</button></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Messagerie -->
+        <div id="messaging" class="section" style="display: none;">
+            <h2>Messagerie Interne</h2>
+            <div class="messaging-container">
+                <div class="conversation-list">
+                    <div class="conversation-item active">
+                        <div style="font-weight: 500;">Marie Lambert</div>
+                        <div style="font-size: 12px; color: var(--gray);">32 ans • Douleur thoracique</div>
+                    </div>
+                    <div class="conversation-item">
+                        <div style="font-weight: 500;">Jean-Baptiste Moreau</div>
+                        <div style="font-size: 12px; color: var(--gray);">45 ans • Hypertension</div>
+                    </div>
+                    <div class="conversation-item">
+                        <div style="font-weight: 500;">Équipe Cardiologie</div>
+                        <div style="font-size: 12px; color: var(--gray);">Groupe de discussion</div>
+                    </div>
+                </div>
+                <div class="chat-area">
+                    <div class="chat-messages">
+                        <div style="margin-bottom: 15px;">
+                            <div style="background: #e3f2fd; padding: 10px; border-radius: 10px; max-width: 70%; margin-bottom: 5px;">
+                                <strong>Marie Lambert</strong> (10:15)<br>
+                                Bonjour Dr. Lambert, j'ai une douleur thoracique depuis ce matin. Est-ce que je peux avancer mon rendez-vous ?
+                            </div>
+                            <div style="background: var(--primary); color: white; padding: 10px; border-radius: 10px; max-width: 70%; margin-left: auto;">
+                                <strong>Vous</strong> (10:18)<br>
+                                Bonjour Marie, je vais voir si je peux vous prendre plus tôt. En attendant, pouvez-vous décrire la douleur ? (aiguë, oppression, etc.)
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chat-input-area">
+                        <input type="text" class="chat-input" placeholder="Tapez votre message...">
+                        <button class="chat-send">Envoyer</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fiche patient -->
+        <div id="patient-file" class="section" style="display: none;">
+            <div class="patient-file">
+                <div class="file-header">
+                    <div>
+                        <h2>Fiche Patient : Marie Lambert</h2>
+                        <div style="display: flex; gap: 20px; margin-top: 10px;">
+                            <div><strong>Âge:</strong> 32 ans</div>
+                            <div><strong>Sexe:</strong> Féminin</div>
+                            <div><strong>Dernière visite:</strong> 15/01/2026</div>
+                        </div>
+                    </div>
+                    <div class="file-actions">
+                        <button class="btn btn-primary">Modifier</button>
+                        <button class="btn btn-secondary">Imprimer</button>
+                    </div>
+                </div>
+
+                <div class="file-section">
+                    <h3>📝 Fiche de Pré-Consultation (auto-générée)</h3>
+                    <div style="background: var(--secondary); padding: 15px; border-radius: 6px;">
+                        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 10px;">
+                            <div><strong>Date:</strong></div>
+                            <div>25/02/2026</div>
+
+                            <div><strong>Motif:</strong></div>
+                            <div>Douleur thoracique depuis ce matin</div>
+
+                            <div><strong>Allergies:</strong></div>
+                            <div>Aucune déclarée</div>
+
+                            <div><strong>Médicaments:</strong></div>
+                            <div>Doliprane 500mg (occasionnel)</div>
+
+                            <div><strong>Antécédents:</strong></div>
+                            <div>Asthme (enfance), pas d'hospitalisation récente</div>
+
+                            <div><strong>Langue:</strong></div>
+                            <div>Français</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="file-section">
+                    <h3>🩺 Observations Médicales</h3>
+                    <div style="background: var(--secondary); padding: 15px; border-radius: 6px; min-height: 100px;">
+                        <div style="margin-bottom: 10px;">
+                            <strong>10:30 - Dr. Sophie Lambert:</strong><br>
+                            Douleur thoracique centrale, pas d'irradiation. PA: 120/80, FC: 82, SpO2: 98%. Pas de signes d'alerte. ECG normal.
+                        </div>
+                        <div style="margin-bottom: 10px;">
+                            <strong>11:00 - Dr. Sophie Lambert:</strong><br>
+                            Prescription: Paracétamol 1g si douleur, repos. Rendez-vous de contrôle dans 48h si persistance.
+                        </div>
+                    </div>
+                    <div style="margin-top: 15px;">
+                        <input type="text" placeholder="Ajouter une observation..." style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; margin-bottom: 10px;">
+                        <button class="btn btn-primary">Enregistrer</button>
+                    </div>
+                </div>
+
+                <div class="file-section">
+                    <h3>📅 Historique</h3>
+                    <div style="background: var(--secondary); padding: 15px; border-radius: 6px;">
+                        <div style="margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #eee;">
+                            <div style="font-weight: 500;">15/01/2026 - Contrôle annuel</div>
+                            <div style="font-size: 14px; color: var(--gray);">Dr. Martin • Cardiologie</div>
+                        </div>
+                        <div style="margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #eee;">
+                            <div style="font-weight: 500;">03/11/2025 - Vaccination grippe</div>
+                            <div style="font-size: 14px; color: var(--gray);">Infirmière Dupont</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Gestion des sections
+        function openSection(sectionId) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.style.display = 'none';
+            });
+            document.getElementById(sectionId).style.display = 'block';
+
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+        }
+
+        // Afficher la fiche patient
+        function viewPatient(patientId) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.style.display = 'none';
+            });
+            document.getElementById('patient-file').style.display = 'block';
+
+            // Mettre à jour le menu actif
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelector('.menu-item:nth-child(2)').classList.add('active');
+        }
+
+        // Simulation d'envoi de message
+        document.querySelector('.chat-send').addEventListener('click', function() {
+            const input = document.querySelector('.chat-input');
+            const message = input.value.trim();
+            if (message) {
+                const messagesContainer = document.querySelector('.chat-messages');
+                const newMessage = document.createElement('div');
+                newMessage.style.background = 'var(--primary)';
+                newMessage.style.color = 'white';
+                newMessage.style.padding = '10px';
+                newMessage.style.borderRadius = '10px';
+                newMessage.style.maxWidth = '70%';
+                newMessage.style.marginLeft = 'auto';
+                newMessage.style.marginBottom = '15px';
+                newMessage.innerHTML = `<strong>Vous</strong> (${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})})<br>${message}`;
+                messagesContainer.appendChild(newMessage);
+                input.value = '';
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }
+        });
+    </script>
+</body>
+</html>

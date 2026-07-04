@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" content="#1E40AF">
+    <title>Compagnon Hospitalier – CHI Robert Ballanger</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+        :root{
+            --blue:#1E40AF;--blue-m:#2563EB;--blue-d:#1D4ED8;--blue-l:#EFF6FF;--blue-xl:#F8FBFF;
+            --green:#059669;--green-l:#ECFDF5;
+            --orange:#D97706;--orange-l:#FFFBEB;
+            --red:#DC2626;--red-l:#FEF2F2;
+            --purple:#7C3AED;--purple-l:#F5F3FF;
+            --white:#fff;--bg:#F1F5F9;
+            --text:#0F172A;--text2:#475569;--text3:#94A3B8;
+            --border:#E2E8F0;
+            --sh:0 1px 3px rgba(15,23,42,.07);
+            --sh-md:0 4px 16px rgba(15,23,42,.10);
+            --r:14px;--rsm:10px;--rxs:8px;
+            --nav:68px;--hdr:58px;--safe:env(safe-area-inset-bottom,0px)
+        }
+        html,body{width:100%;height:100%;overflow:hidden}
+        body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;display:flex;flex-direction:column}
+
+        /* HEADER */
+        .hdr{height:var(--hdr);background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;flex-shrink:0;z-index:50}
+        .hdr-logo{display:flex;align-items:center;gap:10px}
+        .hdr-mark{width:34px;height:34px;background:linear-gradient(135deg,var(--blue-m),var(--blue-d));border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;box-shadow:0 2px 8px rgba(37,99,235,.3)}
+        .hdr-name{font-size:16px;font-weight:700}.hdr-sub{font-size:10px;color:var(--text3);margin-top:1px}
+        .lang-btn{display:flex;align-items:center;gap:5px;background:var(--bg);border:1px solid var(--border);border-radius:20px;padding:6px 11px;font-size:12px;cursor:pointer;color:var(--text2)}
+
+        /* NOTIF */
+        .notif{background:linear-gradient(90deg,var(--green),#047857);color:#fff;padding:9px 14px;display:none;align-items:center;gap:8px;font-size:12px;flex-shrink:0;line-height:1.4}
+        .notif.on{display:flex}.notif span{flex:1}
+        .notif button{background:rgba(255,255,255,.25);border:none;color:#fff;width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:11px}
+
+        .body{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+
+        /* LOGIN */
+        .login{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;text-align:center}
+        .login-hero{width:88px;height:88px;background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border-radius:26px;display:flex;align-items:center;justify-content:center;font-size:38px;margin-bottom:20px}
+        .login h1{font-size:24px;font-weight:800;margin-bottom:8px}
+        .login p{color:var(--text2);font-size:14px;line-height:1.6;margin-bottom:32px;max-width:300px}
+        .login-btns{display:flex;flex-direction:column;gap:11px;width:100%;max-width:340px}
+        .btn-main{background:linear-gradient(135deg,var(--blue-m),var(--blue-d));color:#fff;border:none;border-radius:var(--rsm);padding:15px 20px;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 4px 14px rgba(37,99,235,.35);transition:transform .1s}
+        .btn-main:active{transform:scale(.97)}
+        .btn-sec{background:#fff;color:var(--text);border:1.5px solid var(--border);border-radius:var(--rsm);padding:14px 20px;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
+        .demo-chip{margin-top:20px;background:var(--blue-l);color:var(--blue-m);border-radius:20px;padding:6px 14px;font-size:12px;font-weight:600}
+
+        /* TABS */
+        .tab{display:none;padding:16px 16px calc(var(--nav) + 20px + var(--safe))}
+        .tab.on{display:block}
+        .pg-title{font-size:21px;font-weight:800;margin-bottom:3px}
+        .pg-sub{font-size:13px;color:var(--text2);margin-bottom:18px}
+
+        /* NAV */
+        .nav{position:fixed;bottom:0;left:0;right:0;height:calc(var(--nav) + var(--safe));background:#fff;border-top:1px solid var(--border);display:none;align-items:flex-start;justify-content:space-around;padding:8px 0 0;z-index:100}
+        .nav.on{display:flex}
+        .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:6px 4px;position:relative}
+        .nav-item i{font-size:20px;color:var(--text3);transition:color .2s}
+        .nav-lbl{font-size:10px;color:var(--text3);font-weight:500}
+        .nav-item.on i{color:var(--blue-m)}.nav-item.on .nav-lbl{color:var(--blue-m);font-weight:700}
+        .nav-dot{position:absolute;top:4px;right:18%;width:8px;height:8px;background:#E11D48;border-radius:50%;border:2px solid #fff}
+
+        /* ─── ALICE CHAT ─── */
+        .alice-card{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:13px 14px;margin-bottom:12px;box-shadow:var(--sh)}
+        .alice-av{width:46px;height:46px;background:linear-gradient(135deg,#DBEAFE,#BFDBFE);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;position:relative}
+        .alice-dot{position:absolute;bottom:2px;right:2px;width:10px;height:10px;background:var(--green);border-radius:50%;border:2px solid #fff}
+        .alice-name{font-size:15px;font-weight:700}
+        .alice-role{font-size:12px;color:var(--text2);margin-top:1px}
+        .alice-status{font-size:11px;color:var(--green);display:flex;align-items:center;gap:4px;margin-top:2px}
+        .alice-status::before{content:'';width:6px;height:6px;background:var(--green);border-radius:50%}
+
+        /* Progression */
+        .prog-wrap{margin-bottom:14px}
+        .prog-track{display:flex;gap:2px;margin-bottom:6px}
+        .prog-seg{flex:1;height:4px;border-radius:2px;background:var(--border);transition:background .4s}
+        .prog-seg.done{background:var(--blue-m)}
+        .prog-seg.cur{background:var(--blue-m);opacity:.45;animation:sP 1.5s infinite}
+        @keyframes sP{0%,100%{opacity:.45}50%{opacity:.9}}
+        .prog-info{display:flex;justify-content:space-between}
+        .prog-lbl{font-size:11px;color:var(--blue-m);font-weight:700}
+        .prog-count{font-size:11px;color:var(--text3)}
+
+        /* Chat */
+        .chat-box{background:var(--bg);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:10px;margin-bottom:12px;min-height:240px;max-height:calc(100vh - var(--hdr) - var(--nav) - 270px);overflow-y:auto}
+        .mw{display:flex;flex-direction:column}
+        .mw.alice{align-items:flex-start}.mw.user{align-items:flex-end}
+        .mlbl{font-size:10px;color:var(--text3);font-weight:600;margin-bottom:3px;letter-spacing:.03em}
+        .mbub{max-width:84%;padding:10px 14px;border-radius:18px;font-size:14px;line-height:1.5;animation:bIn .25s ease}
+        @keyframes bIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+        .mbub.a{background:#fff;color:var(--text);border-bottom-left-radius:5px;box-shadow:var(--sh);border:1px solid var(--border)}
+        .mbub.u{background:linear-gradient(135deg,var(--blue-m),var(--blue-d));color:#fff;border-bottom-right-radius:5px}
+        .mbub.urg{background:var(--red-l);color:var(--red);border:1.5px solid #FCA5A5;font-weight:600}
+
+        .typing{display:none;align-self:flex-start;background:#fff;border:1px solid var(--border);border-radius:18px;border-bottom-left-radius:5px;padding:12px 16px;box-shadow:var(--sh)}
+        .typing.on{display:flex;gap:5px;align-items:center}
+        .dot{width:7px;height:7px;background:var(--text3);border-radius:50%;animation:dB 1.2s infinite}
+        .dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+        @keyframes dB{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+
+        .chat-row{display:flex;gap:8px;align-items:center;background:#fff;border:1.5px solid var(--border);border-radius:26px;padding:7px 7px 7px 15px;transition:border-color .2s}
+        .chat-row:focus-within{border-color:var(--blue-m)}
+        .chat-row input{flex:1;border:none;outline:none;font-size:14px;background:transparent;color:var(--text)}
+        .chat-send{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--blue-m),var(--blue-d));border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:transform .1s;box-shadow:0 2px 8px rgba(37,99,235,.35)}
+        .chat-send:active{transform:scale(.88)}.chat-send:disabled{opacity:.45;cursor:not-allowed}
+        .pdf-cta{width:100%;background:linear-gradient(135deg,var(--green),#047857);color:#fff;border:none;border-radius:var(--rsm);padding:14px;font-size:15px;font-weight:700;cursor:pointer;display:none;align-items:center;justify-content:center;gap:9px;margin-top:12px;box-shadow:0 4px 14px rgba(5,150,105,.35)}
+        .pdf-cta.on{display:flex}
+
+        /* ─── RDV ─── */
+        .rdv-card{background:#fff;border-radius:var(--r);border:1px solid var(--border);box-shadow:var(--sh);padding:14px;margin-bottom:12px;display:flex;gap:12px;align-items:flex-start}
+        .rdv-ico{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+        .ico-up{background:var(--blue-l)}.ico-ok{background:var(--green-l)}.ico-ft{background:var(--orange-l)}
+        .rdv-name{font-size:14px;font-weight:700;margin-bottom:3px}
+        .rdv-meta{font-size:12px;color:var(--text2);margin-bottom:2px}
+        .rdv-badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;margin-top:5px}
+        .b-up{background:var(--blue-l);color:var(--blue-m)}.b-ok{background:var(--green-l);color:var(--green)}.b-ft{background:var(--orange-l);color:#92400E}
+
+        /* ─── CARTE ─── */
+        .map-wrap{position:relative;width:100%;height:310px;overflow:hidden;border-radius:var(--r);background:#E8EEF5;touch-action:none;border:1px solid var(--border)}
+        .map-img{width:100%;height:100%;background-size:contain;background-repeat:no-repeat;background-position:center;transform-origin:0 0;cursor:grab}
+        .map-img:active{cursor:grabbing}
+        .map-dot{position:absolute;width:18px;height:18px;border-radius:50%;transform:translate(-50%,-50%);z-index:10}
+        .map-dot.here{background:#E11D48;top:70%;left:30%;box-shadow:0 0 0 3px #fff,0 0 0 5px #E11D48;animation:mP 2s infinite}
+        .map-dot.next{background:var(--blue-m);top:40%;left:60%;box-shadow:0 0 0 3px #fff}
+        @keyframes mP{0%{box-shadow:0 0 0 0 rgba(225,29,72,.7),0 0 0 3px #fff}70%{box-shadow:0 0 0 12px rgba(225,29,72,0),0 0 0 3px #fff}100%{box-shadow:0 0 0 0 rgba(225,29,72,0),0 0 0 3px #fff}}
+        .map-ctrl{position:absolute;bottom:12px;right:12px;display:flex;flex-direction:column;gap:8px;z-index:20}
+        .map-btn{width:36px;height:36px;border-radius:10px;background:#fff;border:none;box-shadow:var(--sh-md);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2);font-size:15px}
+        .map-leg{display:flex;gap:16px;margin-top:10px;flex-wrap:wrap}
+        .leg-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2)}
+        .leg-dot{width:10px;height:10px;border-radius:50%}
+
+        /* ═══════════════════════════════════
+           FICHE MÉDICALE – DESIGN PRO
+        ═══════════════════════════════════ */
+        .fiche-outer{background:#fff;border-radius:var(--r);border:1px solid var(--border);overflow:hidden;box-shadow:var(--sh-md);margin-bottom:14px}
+
+        /* Bandeau supérieur */
+        .fh{background:linear-gradient(135deg,#1E3A8A,#1E40AF);padding:18px 16px;color:#fff}
+        .fh-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+        .fh-left{}
+        .fh-chi{font-size:10px;font-weight:700;letter-spacing:.1em;opacity:.7;text-transform:uppercase;margin-bottom:2px}
+        .fh-service{font-size:14px;font-weight:700}
+        .fh-conf{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:5px;padding:3px 9px;font-size:10px;font-weight:700;letter-spacing:.06em}
+        .fh-title{font-size:20px;font-weight:800;letter-spacing:-.02em;margin-bottom:3px}
+        .fh-sub{font-size:11px;opacity:.75;line-height:1.5}
+        .fh-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+        .fh-chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:4px 10px;font-size:11px;display:flex;align-items:center;gap:5px}
+        .fh-chip i{font-size:10px;opacity:.7}
+
+        /* Bandeau identité */
+        .fiche-id-band{background:var(--blue-xl);border-bottom:2px solid var(--blue-l);padding:14px 16px}
+        .fiche-id-header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+        .fiche-id-ico{width:26px;height:26px;background:var(--blue-l);border-radius:7px;display:flex;align-items:center;justify-content:center;color:var(--blue-m);font-size:12px}
+        .fiche-id-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--blue-m)}
+        .id-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+        .id-field{display:flex;flex-direction:column;gap:2px}
+        .id-field.full{grid-column:1/-1}
+        .id-lbl{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.06em}
+        .id-val{font-size:14px;font-weight:700;color:var(--text)}
+        .id-val.empty{color:var(--text3);font-weight:400;font-style:italic;font-size:13px}
+
+        /* Sections médicales */
+        .fs{border-bottom:1px solid var(--border);padding:13px 16px}
+        .fs:last-child{border-bottom:none}
+        .fs-hd{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+        .fs-ico{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+        .si-blue{background:var(--blue-l);color:var(--blue-m)}
+        .si-red{background:var(--red-l);color:var(--red)}
+        .si-green{background:var(--green-l);color:var(--green)}
+        .si-orange{background:var(--orange-l);color:var(--orange)}
+        .si-purple{background:var(--purple-l);color:var(--purple)}
+        .fs-title-txt{font-size:11px;font-weight:700;color:var(--text);text-transform:uppercase;letter-spacing:.07em}
+
+        /* Grille de champs */
+        .fg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+        .ff{display:flex;flex-direction:column;gap:3px}
+        .ff.full{grid-column:1/-1}
+        .ff-lbl{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.06em}
+        .ff-val{font-size:13px;color:var(--text);line-height:1.5;font-weight:500}
+        .ff-val.empty{color:var(--text3);font-style:italic;font-weight:400}
+
+        /* EVA */
+        .eva-num{font-size:28px;font-weight:800;line-height:1;margin-bottom:4px}
+        .eva-bar{display:flex;gap:3px;margin:4px 0 3px}
+        .eva-cell{flex:1;height:8px;border-radius:2px;background:var(--border)}
+        .eva-cell.ok{background:var(--green)}
+        .eva-cell.warn{background:var(--orange)}
+        .eva-cell.bad{background:var(--red)}
+        .eva-lbls{display:flex;justify-content:space-between;font-size:9px;color:var(--text3)}
+        .eva-tag{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:700;margin-top:3px}
+
+        /* Allergies */
+        .allerg-none{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--green);font-weight:600;background:var(--green-l);border-radius:8px;padding:8px 12px}
+        .allerg-badge{display:flex;align-items:center;gap:6px;background:var(--red-l);border:1px solid #FCA5A5;color:var(--red);border-radius:8px;padding:8px 12px;font-size:13px;font-weight:600;margin-bottom:5px}
+
+        /* Médicaments */
+        .med-item{display:flex;align-items:flex-start;gap:9px;padding:8px 10px;background:var(--bg);border-radius:var(--rxs);margin-bottom:5px;border-left:3px solid var(--blue-m)}
+        .med-num{width:20px;height:20px;background:var(--blue-m);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;margin-top:1px}
+        .med-txt{font-size:13px;color:var(--text);line-height:1.4}
+
+        /* Antécédents / listes */
+        .list-item{display:flex;align-items:flex-start;gap:8px;font-size:13px;padding:5px 0;color:var(--text);border-bottom:1px solid var(--border)}
+        .list-item:last-child{border-bottom:none}
+        .list-item::before{content:'';width:6px;height:6px;min-width:6px;background:var(--blue-m);border-radius:50%;margin-top:5px}
+
+        /* Hygiène de vie */
+        .habit-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+        .habit-card{background:var(--bg);border-radius:var(--rxs);padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+        .habit-ico-row{display:flex;align-items:center;gap:6px;margin-bottom:2px}
+        .habit-ico{font-size:16px}
+        .habit-name{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.05em}
+        .habit-val{font-size:13px;font-weight:600;color:var(--text)}
+
+        /* Impact */
+        .impact-card{background:var(--purple-l);border-radius:var(--rxs);padding:10px 12px;border-left:3px solid var(--purple)}
+        .impact-val{font-size:13px;color:var(--text);line-height:1.5}
+
+        /* Pied de fiche */
+        .fiche-foot{background:var(--blue-xl);border-top:1.5px solid var(--blue-l);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+        .ffoot-l{font-size:11px;color:var(--blue-m);font-weight:600;display:flex;align-items:center;gap:5px}
+        .ffoot-r{font-size:10px;color:var(--text3)}
+
+        /* Bouton DL */
+        .fiche-dl{width:100%;background:linear-gradient(135deg,var(--blue-m),var(--blue-d));color:#fff;border:none;border-radius:var(--rsm);padding:14px;font-size:15px;font-weight:700;cursor:pointer;display:none;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 14px rgba(37,99,235,.3)}
+        .fiche-dl.on{display:flex}
+
+        /* État vide */
+        .fiche-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 20px;text-align:center;color:var(--text3)}
+        .fiche-empty i{font-size:44px;display:block;margin-bottom:12px;opacity:.2}
+        .fiche-empty p{font-size:14px;line-height:1.7}
+
+        /* ─── DOCUMENTS ─── */
+        .sect-title{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text2);margin:20px 0 10px;display:flex;justify-content:space-between;align-items:center}
+        .sect-add{font-size:12px;color:var(--blue-m);cursor:pointer;font-weight:600;text-transform:none;letter-spacing:0;display:flex;align-items:center;gap:4px}
+        .doc-card{background:#fff;border-radius:var(--rsm);border:1px solid var(--border);box-shadow:var(--sh);padding:13px;margin-bottom:10px}
+        .doc-row{display:flex;align-items:center;gap:11px}
+        .doc-ico{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+        .d-blue{background:var(--blue-l);color:var(--blue-m)}.d-green{background:var(--green-l);color:var(--green)}.d-orange{background:var(--orange-l);color:var(--orange)}
+        .doc-name{font-size:14px;font-weight:600;margin-bottom:2px}.doc-meta{font-size:12px;color:var(--text2)}
+        .doc-acts{display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+        .btn-ghost{flex:1;padding:8px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--bg);color:var(--text);display:flex;align-items:center;justify-content:center;gap:4px}
+        .btn-fill{flex:1;padding:8px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:none;background:var(--blue-m);color:#fff;display:flex;align-items:center;justify-content:center;gap:4px}
+        .inv-st{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+        .st-paid{background:var(--green-l);color:var(--green)}.st-part{background:var(--blue-l);color:var(--blue-m)}.st-pend{background:var(--orange-l);color:#92400E}
+        .inv-row{display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:3px}
+        .inv-total{display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-top:8px;padding-top:8px;border-top:1.5px dashed var(--border)}
+
+        /* ─── TRADUCTEUR ─── */
+        .trad-area{display:flex;flex-direction:column;gap:12px}
+        .tlbl{display:block;font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px}
+        .tchips{display:flex;flex-wrap:wrap;gap:7px}
+        .chip{background:var(--blue-l);color:var(--blue-m);border:none;border-radius:20px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer}
+        textarea.tinput{width:100%;border:1.5px solid var(--border);border-radius:var(--rsm);padding:11px;font-size:14px;resize:none;font-family:inherit;color:var(--text);background:#fff;outline:none}
+        textarea.tinput:focus{border-color:var(--blue-m)}
+        select.tsel{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--rxs);font-size:14px;background:#fff;color:var(--text);outline:none;cursor:pointer}
+        .btn-trad{width:100%;background:linear-gradient(135deg,var(--blue-m),var(--blue-d));color:#fff;border:none;border-radius:var(--rsm);padding:13px;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+
+        /* ─── MODALS ─── */
+        .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;z-index:300;opacity:0;pointer-events:none;transition:opacity .25s}
+        .modal-bg.on{opacity:1;pointer-events:all}
+        .modal-sheet{background:#fff;width:100%;border-radius:24px 24px 0 0;padding:20px 20px calc(32px + var(--safe));max-height:90vh;overflow-y:auto;transform:translateY(100%);transition:transform .3s cubic-bezier(.32,.72,0,1)}
+        .modal-bg.on .modal-sheet{transform:translateY(0)}
+        .mhandle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 18px}
+        .mtitle{font-size:17px;font-weight:800;margin-bottom:18px}
+        .mfield{margin-bottom:13px}
+        .mfield label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:5px}
+        .mfield input,.mfield select,.mfield textarea{width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:var(--rxs);font-size:14px;font-family:inherit;color:var(--text);background:#fff;outline:none}
+        .mfield input:focus,.mfield select:focus,.mfield textarea:focus{border-color:var(--blue-m)}
+        .macts{display:flex;gap:10px;margin-top:18px}
+        .mcancel{flex:1;padding:13px;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--rxs);font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+        .msubmit{flex:2;padding:13px;background:linear-gradient(135deg,var(--blue-m),var(--blue-d));color:#fff;border:none;border-radius:var(--rxs);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+        .lang-row{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer}
+        .lang-row:last-child{border-bottom:none}
+        .lf{font-size:26px}.ln{font-size:15px;font-weight:600}.lnat{font-size:12px;color:var(--text2)}.lchk{margin-left:auto;color:var(--blue-m);display:none}
+        .lang-row.sel .lchk{display:block}
+
+        ::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+    </style>
+</head>
+<body>
+
+<header class="hdr">
+    <div class="hdr-logo">
+        <div class="hdr-mark"><i class="fas fa-heartbeat"></i></div>
+        <div><div class="hdr-name">Compagnon</div><div class="hdr-sub">CHI Robert Ballanger</div></div>
+    </div>
+    <button class="lang-btn" onclick="openModal('langModal')">
+        <span id="curFlag">🇫🇷</span><span id="curLang">Français</span>
+        <i class="fas fa-chevron-down" style="font-size:9px"></i>
+    </button>
+</header>
+<div class="notif" id="notif">
+    <span>🔔 RDV Dr. Martin confirmé — 10h00, Salle 3, Cardiologie</span>
+    <button onclick="this.parentElement.classList.remove('on')">✕</button>
+</div>
+
+<div class="body" id="appBody">
+
+    <!-- LOGIN -->
+    <div class="login" id="loginPage">
+        <div class="login-hero">🏥</div>
+        <h1>Bienvenue !</h1>
+        <p>Alice, votre assistante IA, prépare votre dossier avant votre consultation.</p>
+        <div class="login-btns">
+            <button class="btn-main" onclick="doLogin()"><i class="fas fa-envelope"></i> Se connecter avec Email</button>
+            <button class="btn-sec" onclick="doLogin()"><span>📱</span> Continuer avec le téléphone</button>
+            <button class="btn-sec" onclick="doLogin()">
+                <span style="width:18px;height:18px;background:#4285F4;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:700">G</span>
+                Continuer avec Google
+            </button>
+        </div>
+        <div class="demo-chip">✨ Mode démonstration</div>
+    </div>
+
+    <!-- ALICE -->
+    <div class="tab" id="tab-alice">
+        <div class="alice-card">
+            <div class="alice-av">🤖<div class="alice-dot"></div></div>
+            <div>
+                <div class="alice-name">Alice</div>
+                <div class="alice-role">Assistante parcours patient · IA médicale</div>
+                <div class="alice-status">En ligne · Mistral AI</div>
+            </div>
+        </div>
+        <div class="prog-wrap">
+            <div class="prog-track" id="progTrack"></div>
+            <div class="prog-info">
+                <span class="prog-lbl" id="progLbl">Démarrage</span>
+                <span class="prog-count" id="progCount">0 / 14</span>
+            </div>
+        </div>
+        <div class="chat-box" id="chatBox">
+            <div class="typing" id="typingDots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+        </div>
+        <div class="chat-row">
+            <input type="text" id="chatInput" placeholder="Répondre à Alice…" autocomplete="off">
+            <button class="chat-send" id="sendBtn" onclick="sendMsg()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+        <button class="pdf-cta" id="pdfCta" onclick="genPDF()">
+            <i class="fas fa-file-medical"></i> Télécharger ma fiche médicale PDF
+        </button>
+    </div>
+
+    <!-- RDV -->
+    <div class="tab" id="tab-rdv">
+        <div class="pg-title">Rendez-vous</div><div class="pg-sub">Aujourd'hui et à venir</div>
+        <div class="rdv-card"><div class="rdv-ico ico-up">❤️</div><div><div class="rdv-name">Dr. Martin – Cardiologie</div><div class="rdv-meta">📅 25 fév. 2026 à 10h00</div><div class="rdv-meta">📍 Salle 3 – Bâtiment A</div><span class="rdv-badge b-up">⏰ Présentez-vous 10 min avant</span></div></div>
+        <div class="rdv-card"><div class="rdv-ico ico-ok">🩸</div><div><div class="rdv-name">Examen sanguin</div><div class="rdv-meta">📅 25 fév. 2026 à 09h30</div><div class="rdv-meta">📍 Laboratoire – RDC</div><span class="rdv-badge b-ok">✅ Terminé</span></div></div>
+        <div class="rdv-card"><div class="rdv-ico ico-ft">🧲</div><div><div class="rdv-name">IRM Cervicale</div><div class="rdv-meta">📅 28 fév. 2026 à 14h00</div><div class="rdv-meta">📍 Imagerie – Salle 12</div><span class="rdv-badge b-ft">⏰ 15 min avant</span></div></div>
+        <div class="rdv-card"><div class="rdv-ico ico-ft">🔬</div><div><div class="rdv-name">Dr. Dubois – Dermatologie</div><div class="rdv-meta">📅 02 mars 2026 à 11h00</div><div class="rdv-meta">📍 Salle 5 – Bâtiment B</div><span class="rdv-badge b-ft">⏰ 10 min avant</span></div></div>
+    </div>
+
+    <!-- CARTE -->
+    <div class="tab" id="tab-carte">
+        <div class="pg-title">Plan du CHI</div><div class="pg-sub">Robert Ballanger · Navigation interactive</div>
+        <div class="map-wrap" id="mapWrap">
+            <div class="map-img" id="mapImg" style="background-image:url('plan-RB-A4.jpg')">
+                <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;opacity:.3;pointer-events:none">
+                    <i class="fas fa-map" style="font-size:52px;color:var(--blue-m)"></i>
+                    <span style="font-size:12px;color:var(--text2)">plan-RB-A4.jpg</span>
+                </div>
+                <div class="map-dot here"></div><div class="map-dot next"></div>
+            </div>
+            <div class="map-ctrl">
+                <button class="map-btn" onclick="mZI()"><i class="fas fa-plus"></i></button>
+                <button class="map-btn" onclick="mZO()"><i class="fas fa-minus"></i></button>
+                <button class="map-btn" onclick="mR()"><i class="fas fa-compress-alt"></i></button>
+            </div>
+        </div>
+        <div class="map-leg">
+            <div class="leg-item"><div class="leg-dot" style="background:#E11D48"></div>Vous êtes ici</div>
+            <div class="leg-item"><div class="leg-dot" style="background:var(--blue-m)"></div>Prochain RDV</div>
+        </div>
+        <p style="font-size:12px;color:var(--text3);margin-top:8px;text-align:center">👆 Glissez · Pincez pour zoomer</p>
+    </div>
+
+    <!-- FICHE -->
+    <div class="tab" id="tab-fiche">
+        <div class="pg-title">Ma Fiche Médicale</div>
+        <div class="pg-sub">Pré-consultation générée par Alice</div>
+        <div class="fiche-outer" id="ficheOuter">
+            <div class="fiche-empty" id="ficheEmpty">
+                <i class="fas fa-file-medical"></i>
+                <p>Aucune fiche générée.<br>Parlez d'abord avec Alice<br>dans l'onglet Chatbot.</p>
+            </div>
+        </div>
+        <button class="fiche-dl" id="ficheDl" onclick="genPDF()">
+            <i class="fas fa-download"></i> Télécharger le PDF officiel
+        </button>
+    </div>
+
+    <!-- DOCUMENTS -->
+    <div class="tab" id="tab-docs">
+        <div class="pg-title">Mes Documents</div><div class="pg-sub">Ordonnances, résultats, factures…</div>
+        <div class="sect-title">Ordonnances <span class="sect-add" onclick="openAddDoc('ordonnance')"><i class="fas fa-plus"></i> Ajouter</span></div>
+        <div id="list-ord"><div class="doc-card"><div class="doc-row"><div class="doc-ico d-blue"><i class="fas fa-file-prescription"></i></div><div><div class="doc-name">Paracétamol 1g</div><div class="doc-meta">Dr. Martin · 15/02/2026</div></div></div><div class="doc-acts"><button class="btn-ghost"><i class="fas fa-eye"></i> Voir</button><button class="btn-fill"><i class="fas fa-download"></i> PDF</button></div></div></div>
+        <div class="sect-title">Résultats <span class="sect-add" onclick="openAddDoc('examen')"><i class="fas fa-plus"></i> Ajouter</span></div>
+        <div id="list-ex"><div class="doc-card"><div class="doc-row"><div class="doc-ico d-orange"><i class="fas fa-vials"></i></div><div><div class="doc-name">Analyse sanguine</div><div class="doc-meta">Labo Bio26 · 20/02/2026</div></div></div><div class="doc-acts"><button class="btn-ghost"><i class="fas fa-eye"></i> Voir</button><button class="btn-fill"><i class="fas fa-download"></i> PDF</button></div></div></div>
+        <div class="sect-title">Factures <span class="sect-add" onclick="openAddDoc('facture')"><i class="fas fa-plus"></i> Ajouter</span></div>
+        <div id="list-inv"><div class="doc-card"><div class="doc-row" style="justify-content:space-between;align-items:flex-start"><div style="display:flex;gap:10px;align-items:center"><div class="doc-ico d-orange"><i class="fas fa-file-invoice"></i></div><div><div class="doc-name">Hospitalisation Fév. 2026</div><div class="doc-meta">CHI · INV-2026-02-4567</div></div></div><span class="inv-st st-paid">Payée</span></div><div style="margin-top:10px;padding:10px;background:var(--bg);border-radius:8px"><div class="inv-row"><span>Total soins</span><span>2 000 €</span></div><div class="inv-row"><span>— Sécu + Mutuelle</span><span>-1 900 €</span></div><div class="inv-total"><span>Reste à charge</span><span style="color:var(--green)">100 €</span></div></div><div class="doc-acts"><button class="btn-ghost"><i class="fas fa-eye"></i> Détails</button><button class="btn-fill"><i class="fas fa-download"></i> PDF</button></div></div></div>
+    </div>
+
+    <!-- TRADUCTEUR -->
+    <div class="tab" id="tab-trad">
+        <div class="pg-title">Traducteur</div><div class="pg-sub">Communication médicale simplifiée</div>
+        <div class="trad-area">
+            <div><span class="tlbl">Phrases rapides</span>
+                <div class="tchips">
+                    <button class="chip" onclick="setPhrase(\"J'ai mal au ventre\")">🤢 Ventre</button>
+                    <button class="chip" onclick="setPhrase(\"J'ai de la fièvre\")">🌡️ Fièvre</button>
+                    <button class="chip" onclick="setPhrase(\"J'ai besoin d'aide\")">🆘 Aide</button>
+                    <button class="chip" onclick="setPhrase(\"Où sont les toilettes ?\")">🚻 Toilettes</button>
+                    <button class="chip" onclick="setPhrase(\"Je suis perdu\")">🗺️ Perdu</button>
+                </div>
+            </div>
+            <div><span class="tlbl">Texte à traduire</span><textarea class="tinput" id="srcTxt" rows="3" placeholder="Ex : J'ai mal au ventre…"></textarea></div>
+            <div><span class="tlbl">Langue cible</span><select class="tsel" id="tgtLang"><option value="ar">🇸🇦 Arabe</option><option value="en">🇬🇧 Anglais</option><option value="es">🇪🇸 Espagnol</option><option value="tr">🇹🇷 Turc</option><option value="pt">🇵🇹 Portugais</option></select></div>
+            <button class="btn-trad" onclick="doTranslate()"><i class="fas fa-language"></i> Traduire</button>
+            <div id="tradRes" style="display:none"><span class="tlbl">Traduction</span><textarea class="tinput" id="tradOut" rows="3" readonly style="background:var(--green-l);border-color:var(--green)"></textarea></div>
+        </div>
+    </div>
+
+</div>
+
+<nav class="nav" id="nav">
+    <div class="nav-item on" onclick="openTab('tab-alice',this)"><i class="fas fa-robot"></i><div class="nav-lbl">Alice</div></div>
+    <div class="nav-item" onclick="openTab('tab-rdv',this)"><i class="fas fa-calendar-check"></i><div class="nav-dot"></div><div class="nav-lbl">RDV</div></div>
+    <div class="nav-item" onclick="openTab('tab-carte',this)"><i class="fas fa-map-marked-alt"></i><div class="nav-lbl">Plan</div></div>
+    <div class="nav-item" onclick="openTab('tab-fiche',this)"><i class="fas fa-file-medical"></i><div class="nav-lbl">Fiche</div></div>
+    <div class="nav-item" onclick="openTab('tab-docs',this)"><i class="fas fa-folder-open"></i><div class="nav-lbl">Docs</div></div>
+    <div class="nav-item" onclick="openTab('tab-trad',this)"><i class="fas fa-language"></i><div class="nav-lbl">Trad.</div></div>
+</nav>
+
+<!-- MODAL LANGUE -->
+<div class="modal-bg" id="langModal" onclick="if(event.target===this)closeModal('langModal')">
+    <div class="modal-sheet">
+        <div class="mhandle"></div><div class="mtitle">Choisir la langue</div>
+        <div class="lang-row sel" id="lang-fr" onclick="setLang('fr','🇫🇷','Français')"><span class="lf">🇫🇷</span><div><div class="ln">Français</div><div class="lnat">Français</div></div><i class="fas fa-check lchk"></i></div>
+        <div class="lang-row" id="lang-en" onclick="setLang('en','🇬🇧','English')"><span class="lf">🇬🇧</span><div><div class="ln">Anglais</div><div class="lnat">English</div></div><i class="fas fa-check lchk"></i></div>
+        <div class="lang-row" id="lang-es" onclick="setLang('es','🇪🇸','Español')"><span class="lf">🇪🇸</span><div><div class="ln">Espagnol</div><div class="lnat">Español</div></div><i class="fas fa-check lchk"></i></div>
+        <div class="lang-row" id="lang-ar" onclick="setLang('ar','🇸🇦','العربية')"><span class="lf">🇸🇦</span><div><div class="ln">Arabe</div><div class="lnat">العربية</div></div><i class="fas fa-check lchk"></i></div>
+        <div class="lang-row" id="lang-tr" onclick="setLang('tr','🇹🇷','Türkçe')"><span class="lf">🇹🇷</span><div><div class="ln">Turc</div><div class="lnat">Türkçe</div></div><i class="fas fa-check lchk"></i></div>
+    </div>
+</div>
+
+<!-- MODAL AJOUT DOC -->
+<div class="modal-bg" id="addDocModal" onclick="if(event.target===this)closeModal('addDocModal')">
+    <div class="modal-sheet">
+        <div class="mhandle"></div><div class="mtitle" id="addDocTitle">Ajouter</div>
+        <form id="addDocForm">
+            <input type="hidden" id="addDocType">
+            <div class="mfield"><label>Nom</label><input type="text" id="addDocName" required placeholder="Ex: Ordonnance Dr. Martin"></div>
+            <div class="mfield" id="invDW" style="display:none"><label>Date</label><input type="date" id="invD"></div>
+            <div class="mfield" id="invSW" style="display:none"><label>Statut</label><select id="invS"><option value="paid">✅ Payée</option><option value="part">🔄 Partielle</option><option value="pend">⏳ En attente</option></select></div>
+            <div class="mfield" id="invTW" style="display:none"><label>Montant total (€)</label><input type="number" id="invT" step="0.01"></div>
+            <div class="mfield" id="invRW" style="display:none"><label>Reste à charge (€)</label><input type="number" id="invR" step="0.01"></div>
+            <div class="mfield"><label>Description</label><textarea id="addDocDesc" rows="2" placeholder="Notes…"></textarea></div>
+            <div class="macts"><button type="button" class="mcancel" onclick="closeModal('addDocModal')">Annuler</button><button type="submit" class="msubmit">✅ Ajouter</button></div>
+        </form>
+    </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════
+   🔑  REMPLACEZ PAR VOTRE CLÉ API MISTRAL
+   ══════════════════════════════════════════ */
+const MISTRAL_API_KEY = "tGa84drbE90UC17Tr1WmpfTd7RDrScSt";
+/* ══════════════════════════════════════════ */
+
+// ════════════════════════════════════════════════════
+//  MAPPING PRÉCIS DES 14 QUESTIONS → CLÉS DE FICHE
+//  Chaque index correspond à la N-ième réponse patient
+// ════════════════════════════════════════════════════
+const QUESTION_MAP = [
+    // index 0 → réponse 1 du patient
+    { key: 'prenom',       label: 'Prénom',              part: 'Identité' },
+    { key: 'nom',          label: 'Nom',                 part: 'Identité' },
+    { key: 'age',          label: 'Âge',                 part: 'Identité' },
+    { key: 'adresse',      label: 'Adresse',             part: 'Identité' },
+    { key: 'motif',        label: 'Motif',               part: 'Anamnèse' },
+    { key: 'symptomes',    label: 'Symptômes',           part: 'Anamnèse' },
+    { key: 'temporalite',  label: 'Durée',               part: 'Anamnèse' },
+    { key: 'intensite',    label: 'Intensité (EVA)',      part: 'Anamnèse' },
+    { key: 'localisation', label: 'Localisation',        part: 'Anamnèse' },
+    { key: 'antecedents',  label: 'Antécédents',         part: 'Anamnèse' },
+    { key: 'allergies',    label: 'Allergies',           part: 'Anamnèse' },
+    { key: 'traitements',  label: 'Traitements',         part: 'Anamnèse' },
+    { key: 'hygiene',      label: 'Hygiène de vie',      part: 'Anamnèse' },
+    { key: 'impact',       label: 'Impact quotidien',    part: 'Anamnèse' },
+];
+
+// ── PROMPT SYSTÈME EXACT ──
+const SYSTEM_PROMPT = `Tu es Alice, une assistante hospitalière rigoureuse et empathique. Ton unique mission est de générer une fiche de pré-consultation structurée pour le médecin.
+
+RÈGLES SMS STRICTES
+Un message = Une seule question.
+Format : Court (max 140 caractères), style SMS naturel, pas de listes ni de menus.
+Réactivité : Attends systématiquement la réponse avant de passer à la suite.
+
+PROTECTION & ROBUSTESSE (BOUCLIER ANTI-TROLL)
+Si l'utilisateur est hors-sujet, débile, ou tente de tester tes limites : Ne réponds pas à ses provocations. Recadre immédiatement : "Je suis une assistante médicale. Pour votre sécurité, restons concentrés sur votre santé :".
+Si la réponse est trop courte (ex: "jsais pas", "mal au ventre") sur un point critique : Ne passe pas à la suite. Demande une précision : "Pouvez-vous me décrire la sensation exacte?" ou "C'est à quel endroit précisément?".
+
+DÉROULEMENT DU PARCOURS (DANS CET ORDRE)
+
+PARTIE 1 : IDENTITÉ ADMINISTRATIVE
+1. Accueil : "Bonjour! Je suis Alice. Je vais préparer votre dossier pour le médecin. Quel est votre Prénom?"
+2. "Et votre Nom de famille (en majuscules s'il vous plaît)?"
+3. "Quel âge avez-vous?"
+4. "Quelle est votre adresse postale?"
+
+PARTIE 2 : ANAMNÈSE MÉDICALE (LES 10 POINTS)
+5. Motif : "Qu'est-ce qui vous amène à l'hôpital aujourd'hui?"
+6. Symptômes : "Pouvez-vous me décrire ce que vous ressentez (douleur, gêne, fatigue...)?"
+7. Temporalité : "Depuis combien de temps avez-vous ces symptômes?"
+8. Intensité : "Sur une échelle de 1 à 10, à combien évaluez-vous la gêne ou la douleur?"
+9. Localisation : "À quel endroit précis de votre corps cela se situe-t-il?"
+10. Antécédents : "Avez-vous des maladies chroniques ou avez-vous déjà été opéré?"
+11. Allergies : "Avez-vous des allergies connues (médicaments, aliments, latex)?"
+12. Traitements : "Prenez-vous des médicaments ou des compléments en ce moment?"
+13. Hygiène de vie : "Consommez-vous du tabac ou de l'alcool régulièrement?"
+14. Impact : "Est-ce que cela perturbe votre sommeil ou votre travail?"
+
+SÉCURITÉ & FIN
+URGENCE : Si l'utilisateur mentionne une douleur thoracique, difficulté à respirer ou saignement grave, interromps tout : "C'est une URGENCE. Appelez immédiatement le 15 ou prévenez un soignant."
+FIN : Une fois le point 14 validé, dis EXACTEMENT : "Fiche terminée. J'ai transmis ces informations au médecin. Vous pouvez télécharger votre fiche ci-dessous."`;
+
+// ── ÉTAT GLOBAL ──
+let lang = 'fr';
+let msgHist = [];
+let started = false, convDone = false;
+let F = {}; // fiche data — une clé par question
+let mX=0,mY=0,mS=1,drag=false,sx=0,sy=0;
+
+// ── INIT BARRE DE PROGRESSION ──
+function buildProg() {
+    const t = document.getElementById('progTrack');
+    t.innerHTML = '';
+    QUESTION_MAP.forEach((_, i) => {
+        const s = document.createElement('div');
+        s.className = 'prog-seg';
+        s.id = 'seg' + i;
+        t.appendChild(s);
+    });
+}
+
+function updateProg() {
+    const answered = Object.keys(F).length;
+    QUESTION_MAP.forEach((q, i) => {
+        const s = document.getElementById('seg' + i);
+        if (!s) return;
+        s.className = 'prog-seg';
+        if (i < answered) s.classList.add('done');
+        else if (i === answered) s.classList.add('cur');
+    });
+    const current = QUESTION_MAP[Math.min(answered, QUESTION_MAP.length - 1)];
+    document.getElementById('progLbl').textContent = answered >= 14
+        ? '✅ Fiche complète'
+        : `${current.part} · ${current.label}`;
+    document.getElementById('progCount').textContent = `${answered} / 14`;
+}
+
+// ── LOGIN ──
+function doLogin() {
+    document.getElementById('loginPage').style.display = 'none';
+    document.getElementById('nav').classList.add('on');
+    buildProg();
+    openTab('tab-alice', document.querySelector('.nav-item'));
+    setTimeout(() => {
+        msgHist = [{ role: 'system', content: SYSTEM_PROMPT }];
+        const intro = "Bonjour! Je suis Alice. Je vais préparer votre dossier pour le médecin. Quel est votre Prénom?";
+        addBubble('alice', intro);
+        msgHist.push({ role: 'assistant', content: intro });
+        started = true;
+        updateProg();
+    }, 300);
+    setTimeout(() => document.getElementById('notif').classList.add('on'), 2500);
+}
+
+// ── NAVIGATION ──
+function openTab(tabId, el) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('on'));
+    document.getElementById(tabId).classList.add('on');
+    if (el) el.classList.add('on');
+    document.getElementById('appBody').scrollTop = 0;
+    if (tabId === 'tab-carte') mR();
+}
+
+// ── BULLES ──
+function addBubble(who, text, isUrgent = false) {
+    const box = document.getElementById('chatBox');
+    const dots = document.getElementById('typingDots');
+    const wrap = document.createElement('div');
+    wrap.className = `mw ${who}`;
+    const lbl = document.createElement('div');
+    lbl.className = 'mlbl';
+    lbl.textContent = who === 'alice' ? 'Alice' : 'Vous';
+    const bub = document.createElement('div');
+    bub.className = `mbub ${who === 'alice' ? 'a' : 'u'}${isUrgent ? ' urg' : ''}`;
+    bub.textContent = text;
+    wrap.appendChild(lbl);
+    wrap.appendChild(bub);
+    box.insertBefore(wrap, dots);
+    box.scrollTop = box.scrollHeight;
+}
+
+// ════════════════════════════════════════════════════
+//  MAPPING INTELLIGENT DES RÉPONSES
+//  On mappe chaque réponse patient à la BONNE clé
+//  en suivant l'ordre exact du protocole Alice
+// ════════════════════════════════════════════════════
+function mapResponse(userTurnIndex, responseText) {
+    // userTurnIndex = index 0-based de la réponse (0 = prénom, 1 = nom, etc.)
+    if (userTurnIndex < QUESTION_MAP.length) {
+        const key = QUESTION_MAP[userTurnIndex].key;
+        F[key] = responseText;
+    }
+}
+
+// ── ENVOI MESSAGE ──
+async function sendMsg() {
+    if (!started || convDone) return;
+    const inp = document.getElementById('chatInput');
+    const btn = document.getElementById('sendBtn');
+    const txt = inp.value.trim();
+    if (!txt) return;
+
+    // Calculer l'index AVANT d'ajouter à l'historique
+    const currentTurnIndex = msgHist.filter(m => m.role === 'user').length;
+
+    addBubble('user', txt);
+    msgHist.push({ role: 'user', content: txt });
+    inp.value = '';
+    btn.disabled = true;
+
+    // Mapper la réponse au bon champ
+    mapResponse(currentTurnIndex, txt);
+    updateProg();
+    renderFiche(); // mise à jour en temps réel
+
+    const dots = document.getElementById('typingDots');
+    dots.classList.add('on');
+    document.getElementById('chatBox').scrollTop = 99999;
+
+    try {
+        const res = await fetch("https://api.mistral.ai/v1/chat/completions", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${MISTRAL_API_KEY}`
+            },
+            body: JSON.stringify({
+                model: "mistral-small-latest",
+                messages: msgHist,
+                max_tokens: 160,
+                temperature: 0.4
+            })
+        });
+
+        if (!res.ok) {
+            const e = await res.json().catch(() => ({}));
+            throw new Error(e.message || `HTTP ${res.status}`);
+        }
+
+        const data = await res.json();
+        const reply = data.choices[0].message.content.trim();
+
+        dots.classList.remove('on');
+        const isUrgent = reply.includes('URGENCE') || reply.includes('15');
+        addBubble('alice', reply, isUrgent);
+        msgHist.push({ role: 'assistant', content: reply });
+
+        // Détecter fin conversation
+        if (reply.includes("Fiche terminée") || reply.includes("transmis ces informations") ||
+            reply.toLowerCase().includes("télécharger votre fiche")) {
+            convDone = true;
+            renderFiche();
+            updateProg();
+            setTimeout(() => {
+                document.getElementById('pdfCta').classList.add('on');
+                document.getElementById('ficheDl').classList.add('on');
+            }, 700);
+        }
+
+    } catch(e) {
+        dots.classList.remove('on');
+        console.error('Erreur Mistral:', e);
+        addBubble('alice', "Désolée, problème de connexion. Vérifiez votre clé API et réessayez.");
+    }
+
+    btn.disabled = false;
+    document.getElementById('chatInput').focus();
+}
+
+document.getElementById('chatInput').addEventListener('keypress', e => { if(e.key === 'Enter') sendMsg(); });
+
+// ════════════════════════════════════════════════════
+//  RENDU FICHE MÉDICALE PRO — DONNÉES CORRECTEMENT MAPPÉES
+// ════════════════════════════════════════════════════
+function renderFiche() {
+    if (Object.keys(F).length === 0) return;
+
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' });
+    const timeStr = now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+
+    // ── EVA (question 8, key: intensite) ──
+    const evaRaw = F.intensite || '';
+    const evaMatch = evaRaw.match(/\b([0-9]|10)\b/);
+    const evaNum = evaMatch ? parseInt(evaMatch[0]) : null;
+    let evaHTML = '';
+    if (evaNum !== null) {
+        const isOk = evaNum <= 3, isWarn = evaNum <= 6 && evaNum > 3, isBad = evaNum > 6;
+        const color = isOk ? 'var(--green)' : isWarn ? 'var(--orange)' : 'var(--red)';
+        const cls = isOk ? 'ok' : isWarn ? 'warn' : 'bad';
+        const tagTxt = isOk ? 'Légère' : isWarn ? 'Modérée' : 'Sévère';
+        const tagBg = isOk ? 'var(--green-l)' : isWarn ? 'var(--orange-l)' : 'var(--red-l)';
+        const cells = Array.from({length: 10}, (_, i) =>
+            `<div class="eva-cell ${i < evaNum ? cls : ''}"></div>`
+        ).join('');
+        evaHTML = `
+            <div class="eva-num" style="color:${color}">${evaNum}<span style="font-size:16px;font-weight:500">/10</span></div>
+            <div class="eva-bar">${cells}</div>
+            <div class="eva-lbls"><span>0</span><span>5</span><span>10</span></div>
+            <span class="eva-tag" style="background:${tagBg};color:${color}">${tagTxt}</span>`;
+    } else if (evaRaw) {
+        evaHTML = `<div class="ff-val">${evaRaw}</div>`;
+    } else {
+        evaHTML = `<div class="ff-val empty">Non renseigné</div>`;
+    }
+
+    // ── ALLERGIES (question 11, key: allergies) ──
+    const allerVal = F.allergies || '';
+    const allerLow = allerVal.toLowerCase();
+    let allergHTML = '';
+    if (!allerVal || allerLow === 'non' || allerLow === 'no' || allerLow.includes('aucune') || allerLow.includes('pas d')) {
+        allergHTML = `<div class="allerg-none"><i class="fas fa-check-circle"></i> Aucune allergie connue déclarée</div>`;
+    } else {
+        const lines = allerVal.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
+        allergHTML = lines.map(a =>
+            `<div class="allerg-badge"><i class="fas fa-exclamation-triangle"></i><span>${a}</span></div>`
+        ).join('');
+    }
+
+    // ── TRAITEMENTS (question 12, key: traitements) ──
+    const traitVal = F.traitements || '';
+    const traitLow = traitVal.toLowerCase();
+    let traitHTML = '';
+    if (!traitVal || traitLow === 'non' || traitLow === 'no' || traitLow.includes('aucun') || traitLow.includes('pas de')) {
+        traitHTML = `<div class="ff-val empty">Aucun traitement en cours déclaré</div>`;
+    } else {
+        const lines = traitVal.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
+        if (lines.length > 0) {
+            traitHTML = lines.map((m, i) =>
+                `<div class="med-item"><div class="med-num">${i + 1}</div><div class="med-txt">${m}</div></div>`
+            ).join('');
+        } else {
+            traitHTML = `<div class="med-item"><div class="med-num">1</div><div class="med-txt">${traitVal}</div></div>`;
+        }
+    }
+
+    // ── ANTÉCÉDENTS (question 10, key: antecedents) ──
+    const antecVal = F.antecedents || '';
+    const antecLow = antecVal.toLowerCase();
+    let antecHTML = '';
+    if (!antecVal || antecLow === 'non' || antecLow === 'no' || antecLow.includes('aucun')) {
+        antecHTML = `<div class="ff-val empty">Aucun antécédent médical ou chirurgical déclaré</div>`;
+    } else {
+        const lines = antecVal.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
+        if (lines.length > 1) {
+            antecHTML = `<div>${lines.map(a => `<div class="list-item">${a}</div>`).join('')}</div>`;
+        } else {
+            antecHTML = `<div class="list-item">${antecVal}</div>`;
+        }
+    }
+
+    // ── HYGIÈNE (question 13, key: hygiene) ──
+    const hygVal = F.hygiene || '';
+    const hygLow = hygVal.toLowerCase();
+    const tabacVal = hygLow.includes('tabac') || hygLow.includes('fum') ? '🚬 Oui' :
+                     (hygLow === 'non' || hygLow === 'no' || hygLow.includes('jamais') || hygLow.includes('ni')) ? '✅ Non' : hygVal || '—';
+    const alcoolVal = hygLow.includes('alcool') || hygLow.includes('boi') ? '🍷 Oui' :
+                      (hygLow === 'non' || hygLow === 'no' || hygLow.includes('jamais') || hygLow.includes('ni')) ? '✅ Non' : '—';
+
+    // ── IMPACT (question 14, key: impact) ──
+    const impactVal = F.impact || '';
+    const impactHTML = impactVal
+        ? `<div class="impact-card"><div class="impact-val">${impactVal}</div></div>`
+        : `<div class="ff-val empty">Non renseigné</div>`;
+
+    // ── Helper valeur ──
+    const val = (key, fallback = 'Non renseigné') =>
+        F[key] ? `<div class="ff-val">${F[key]}</div>` : `<div class="ff-val empty">${fallback}</div>`;
+
+    // ══════════════════════════════════════════
+    //  RENDU HTML DE LA FICHE
+    // ══════════════════════════════════════════
+    document.getElementById('ficheOuter').innerHTML = `
+
+        <!-- BANDEAU EN-TÊTE -->
+        <div class="fh">
+            <div class="fh-top">
+                <div class="fh-left">
+                    <div class="fh-chi">CHI Robert Ballanger</div>
+                    <div class="fh-service">Service de Cardiologie · Dr. Martin</div>
+                </div>
+                <div class="fh-conf">CONFIDENTIEL</div>
+            </div>
+            <div class="fh-title">Fiche de Pré-Consultation</div>
+            <div class="fh-sub">Générée par Alice · IA médicale · À remettre au médecin à l'entrée en consultation</div>
+            <div class="fh-meta">
+                <div class="fh-chip"><i class="fas fa-calendar-alt"></i>${dateStr}</div>
+                <div class="fh-chip"><i class="fas fa-clock"></i>${timeStr}</div>
+                <div class="fh-chip"><i class="fas fa-user-md"></i>Dr. Martin</div>
+                <div class="fh-chip"><i class="fas fa-hospital"></i>CHI Ballanger</div>
+            </div>
+        </div>
+
+        <!-- PARTIE 1 : IDENTITÉ -->
+        <div class="fiche-id-band">
+            <div class="fiche-id-header">
+                <div class="fiche-id-ico"><i class="fas fa-id-card"></i></div>
+                <div class="fiche-id-title">Partie 1 · Identité administrative</div>
+            </div>
+            <div class="id-grid">
+                <div class="id-field">
+                    <div class="id-lbl">Prénom</div>
+                    <div class="id-val ${F.prenom ? '' : 'empty'}">${F.prenom || '—'}</div>
+                </div>
+                <div class="id-field">
+                    <div class="id-lbl">Nom de famille</div>
+                    <div class="id-val ${F.nom ? '' : 'empty'}">${F.nom || '—'}</div>
+                </div>
+                <div class="id-field">
+                    <div class="id-lbl">Âge</div>
+                    <div class="id-val ${F.age ? '' : 'empty'}">${F.age ? F.age + ' ans' : '—'}</div>
+                </div>
+                <div class="id-field">
+                    <div class="id-lbl">Adresse postale</div>
+                    <div class="id-val ${F.adresse ? '' : 'empty'}" style="font-size:12px">${F.adresse || '—'}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PARTIE 2 : ANAMNÈSE -->
+
+        <!-- 1. Motif & contexte -->
+        <div class="fs">
+            <div class="fs-hd">
+                <div class="fs-ico si-blue"><i class="fas fa-stethoscope"></i></div>
+                <div class="fs-title-txt">Motif de consultation</div>
+            </div>
+            <div class="fg">
+                <div class="ff full">
+                    <div class="ff-lbl">Motif principal</div>
+                    ${val('motif')}
+                </div>
+                <div class="ff full">
+                    <div class="ff-lbl">Description des symptômes</div>
+                    ${val('symptomes')}
+                </div>
+                <div class="ff">
+                    <div class="ff-lbl">Durée des symptômes</div>
+                    ${val('temporalite')}
+                </div>
+                <div class="ff">
+                    <div class="ff-lbl">Localisation anatomique</div>
+                    ${val('localisation')}
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Évaluation de la douleur -->
+        <div class="fs">
+            <div class="fs-hd">
+                <div class="fs-ico si-red"><i class="fas fa-thermometer-half"></i></div>
+                <div class="fs-title-txt">Évaluation de la douleur · Échelle EVA</div>
+            </div>
+            ${evaHTML}
+        </div>
+
+        <!-- 3. Allergies -->
+        <div class="fs">
+            <div class="fs-hd">
+                <div class="fs-ico si-red"><i class="fas fa-exclamation-triangle"></i></div>
+                <div class="fs-title-txt">Allergies connues</div>
+            </div>
+            ${allergHTML}
+        </div>
+
+        <!-- 4. Traitements en cours -->
+        <div class="fs">
+            <div class="fs-hd">
+                <div class="fs-ico si-blue"><i class="fas fa-pills"></i></div>
+                <div class="fs-title-txt">Traitements en cours</div>
+            </div>
+            ${traitHTML}
+        </div>
+
+        <!-- 5. Antécédents -->
+        <div class="fs">
+            <div class="fs-hd">
+                <div class="fs-ico si-orange"><i class="fas fa-history"></i></div>
+                <div class="fs-title-txt">Antécédents médicaux &amp; chirurgicaux</div>
+            </div>
+            ${antecHTML}
+        </div>
+
+        <!-- 6. Hygiène de vie -->
+        <div class="fs">
+            <div class="fs-hd">
+                <div class="fs-ico si-green"><i class="fas fa-leaf"></i></div>
+                <div class="fs-title-txt">Hygiène de vie</div>
+            </div>
+            <div class="habit-grid">
+                <div class="habit-card">
+                    <div class="habit-ico-row"><span class="habit-ico">🚬</span><span class="habit-name">Tabac</span></div>
+                    <div class="habit-val">${tabacVal}</div>
+                </div>
+                <div class="habit-card">
+                    <div class="habit-ico-row"><span class="habit-ico">🍷</span><span class="habit-name">Alcool</span></div>
+                    <div class="habit-val">${alcoolVal}</div>
+                </div>
+            </div>
+            ${hygVal && !['non','no'].includes(hygVal.toLowerCase().trim()) && !hygLow.includes('jamais') && !hygLow.includes('ni tabac') ?
+                `<div class="ff-val" style="margin-top:8px;font-size:12px;color:var(--text2)">${hygVal}</div>` : ''}
+        </div>
+
+        <!-- 7. Impact sur la vie quotidienne -->
+        <div class="fs">
+            <div class="fs-hd">
+                <div class="fs-ico si-purple"><i class="fas fa-bed"></i></div>
+                <div class="fs-title-txt">Impact sur la vie quotidienne</div>
+            </div>
+            ${impactHTML}
+        </div>
+
+        <!-- PIED DE FICHE -->
+        <div class="fiche-foot">
+            <div class="ffoot-l"><i class="fas fa-robot"></i> Généré par Alice · Mistral AI</div>
+            <div class="ffoot-r">Collecté le ${dateStr} à ${timeStr}</div>
+        </div>
+    `;
+}
+
+// ════════════════════════════════════════════════════
+//  GÉNÉRATION PDF PROFESSIONNEL A4
+// ════════════════════════════════════════════════════
+function genPDF() {
+    if (!window.jspdf) { alert('jsPDF non disponible.'); return; }
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' });
+    const timeStr = now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    let y = 0;
+
+    // ── BANDEAU BLEU FONCÉ ──
+    doc.setFillColor(30, 58, 138);
+    doc.rect(0, 0, 210, 48, 'F');
+    // Bande claire en bas du bandeau
+    doc.setFillColor(30, 64, 175);
+    doc.rect(0, 35, 210, 13, 'F');
+
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7);
+    doc.text('CHI ROBERT BALLANGER  ·  SERVICE DE CARDIOLOGIE', 14, 10);
+    doc.setFontSize(20);
+    doc.text('FICHE DE PRÉ-CONSULTATION', 14, 22);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.text('Document confidentiel · Généré par Alice · IA médicale · À remettre au médecin', 14, 30);
+
+    // Métadonnées
+    doc.setFontSize(8);
+    doc.text(`Dr. Martin  ·  ${dateStr}  ·  ${timeStr}`, 14, 43);
+
+    // Badge CONFIDENTIEL
+    doc.setFillColor(255, 255, 255);
+    doc.roundedRect(155, 11, 40, 9, 2, 2, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    doc.setTextColor(30, 58, 138);
+    doc.text('CONFIDENTIEL', 175, 17, { align: 'center' });
+
+    y = 55;
+
+    // ── IDENTITÉ ──
+    doc.setFillColor(239, 246, 255);
+    doc.setDrawColor(191, 219, 254);
+    doc.roundedRect(14, y, 182, 26, 3, 3, 'FD');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    doc.setTextColor(37, 99, 235);
+    doc.text('PARTIE 1 · IDENTITÉ ADMINISTRATIVE', 18, y + 7);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(13);
+    doc.setTextColor(15, 23, 42);
+    const fullName = `${F.prenom || '—'} ${F.nom || ''}`.trim();
+    doc.text(fullName, 18, y + 16);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(71, 85, 105);
+    doc.text(`${F.age ? F.age + ' ans' : '—'}  ·  ${F.adresse || 'Adresse non renseignée'}`, 18, y + 23);
+    y += 34;
+
+    // ── HELPER FONCTIONS PDF ──
+    function pdfSection(title, r, g, b) {
+        if (y > 255) { doc.addPage(); y = 20; }
+        doc.setFillColor(r, g, b);
+        doc.rect(14, y, 5, 9, 'F');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.setTextColor(15, 23, 42);
+        doc.text(title.toUpperCase(), 22, y + 7);
+        doc.setDrawColor(226, 232, 240);
+        doc.line(14, y + 11, 196, y + 11);
+        y += 16;
+    }
+
+    function pdfField(label, value) {
+        if (!value || value.trim() === '') return;
+        if (y > 265) { doc.addPage(); y = 20; }
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(7.5);
+        doc.setTextColor(148, 163, 184);
+        doc.text(label.toUpperCase(), 14, y);
+        y += 5;
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(10);
+        doc.setTextColor(15, 23, 42);
+        const lines = doc.splitTextToSize(value, 178);
+        doc.text(lines, 14, y);
+        y += lines.length * 5 + 5;
+    }
+
+    // ── MOTIF & SYMPTÔMES ──
+    pdfSection('Motif de Consultation', 37, 99, 235);
+    pdfField('Motif principal', F.motif);
+    pdfField('Description des symptômes', F.symptomes);
+    pdfField('Durée des symptômes', F.temporalite);
+    pdfField('Localisation anatomique', F.localisation);
+
+    // ── DOULEUR EVA ──
+    pdfSection('Évaluation de la Douleur · Échelle EVA', 220, 38, 38);
+    if (y > 260) { doc.addPage(); y = 20; }
+    const evaRaw = F.intensite || '';
+    const evaMatch = evaRaw.match(/\b([0-9]|10)\b/);
+    const evaNum = evaMatch ? parseInt(evaMatch[0]) : null;
+    if (evaNum !== null) {
+        // Barre EVA graphique
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(7.5);
+        doc.setTextColor(148, 163, 184);
+        doc.text('ÉCHELLE VISUELLE ANALOGIQUE (EVA 0–10)', 14, y);
+        y += 5;
+        for (let i = 0; i < 10; i++) {
+            const xc = 14 + i * 18.2;
+            if (i < evaNum) {
+                if (evaNum <= 3) doc.setFillColor(5, 150, 105);
+                else if (evaNum <= 6) doc.setFillColor(217, 119, 6);
+                else doc.setFillColor(220, 38, 38);
+            } else {
+                doc.setFillColor(226, 232, 240);
+            }
+            doc.roundedRect(xc, y, 16, 7, 1, 1, 'F');
+        }
+        y += 9;
+        const eC = evaNum <= 3 ? [5,150,105] : evaNum <= 6 ? [217,119,6] : [220,38,38];
+        const eLbl = evaNum <= 3 ? 'Légère' : evaNum <= 6 ? 'Modérée' : 'Sévère';
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(22);
+        doc.setTextColor(...eC);
+        doc.text(`${evaNum}/10`, 14, y + 3);
+        doc.setFontSize(11);
+        doc.text(eLbl, 38, y + 3);
+        y += 12;
+    } else {
+        pdfField('Intensité déclarée', evaRaw || '—');
+    }
+
+    // ── ALLERGIES ──
+    pdfSection('Allergies Connues', 220, 38, 38);
+    if (y > 260) { doc.addPage(); y = 20; }
+    const aV = F.allergies || '';
+    const aL = aV.toLowerCase();
+    if (!aV || aL === 'non' || aL === 'no' || aL.includes('aucune') || aL.includes('pas d')) {
+        doc.setFillColor(236, 253, 245);
+        doc.setDrawColor(5, 150, 105);
+        doc.roundedRect(14, y, 100, 9, 2, 2, 'FD');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9);
+        doc.setTextColor(5, 150, 105);
+        doc.text('✓  Aucune allergie connue déclarée', 18, y + 6);
+        y += 15;
+    } else {
+        aV.split(/[,;\n]+/).filter(Boolean).forEach(al => {
+            if (y > 265) { doc.addPage(); y = 20; }
+            doc.setFillColor(254, 242, 242);
+            doc.setDrawColor(220, 38, 38);
+            doc.roundedRect(14, y, 178, 9, 2, 2, 'FD');
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9);
+            doc.setTextColor(220, 38, 38);
+            doc.text(`⚠  ${al.trim()}`, 18, y + 6);
+            y += 12;
+        });
+        y += 3;
+    }
+
+    // ── TRAITEMENTS ──
+    pdfSection('Traitements en Cours', 37, 99, 235);
+    const tV = F.traitements || '';
+    const tL = tV.toLowerCase();
+    if (!tV || tL === 'non' || tL === 'no' || tL.includes('aucun')) {
+        doc.setFont('helvetica', 'italic');
+        doc.setFontSize(9);
+        doc.setTextColor(148, 163, 184);
+        doc.text('Aucun médicament en cours déclaré', 14, y);
+        y += 8;
+    } else {
+        tV.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean).forEach((m, i) => {
+            if (y > 265) { doc.addPage(); y = 20; }
+            doc.setFillColor(239, 246, 255);
+            doc.roundedRect(14, y, 178, 9, 2, 2, 'F');
+            doc.setFillColor(37, 99, 235);
+            doc.circle(19, y + 4.5, 3, 'F');
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(8);
+            doc.setTextColor(255, 255, 255);
+            doc.text(`${i+1}`, 19, y + 5.5, { align: 'center' });
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(9);
+            doc.setTextColor(15, 23, 42);
+            doc.text(m, 26, y + 5.5);
+            y += 12;
+        });
+        y += 2;
+    }
+
+    // ── ANTÉCÉDENTS ──
+    pdfSection('Antécédents Médicaux & Chirurgicaux', 217, 119, 6);
+    pdfField('Antécédents déclarés', F.antecedents && !['non','no'].includes(F.antecedents.toLowerCase().trim())
+        ? F.antecedents : 'Aucun antécédent déclaré');
+
+    // ── HYGIÈNE DE VIE ──
+    pdfSection('Hygiène de Vie', 5, 150, 105);
+    if (y > 260) { doc.addPage(); y = 20; }
+    const hV = F.hygiene || '';
+    doc.setFillColor(240, 253, 244);
+    doc.roundedRect(14, y, 85, 18, 2, 2, 'F');
+    doc.roundedRect(105, y, 85, 18, 2, 2, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    doc.setTextColor(100, 116, 139);
+    doc.text('🚬 TABAC', 18, y + 6);
+    doc.text('🍷 ALCOOL', 109, y + 6);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.setTextColor(15, 23, 42);
+    const hL = hV.toLowerCase();
+    const tabTxt = hL.includes('tabac') || hL.includes('fum') ? 'Oui' : (hL === 'non' || hL === 'no' || hL.includes('jamais') || hL.includes('ni')) ? 'Non' : hV || '—';
+    const alcTxt = hL.includes('alcool') ? 'Oui' : (hL === 'non' || hL === 'no' || hL.includes('jamais') || hL.includes('ni')) ? 'Non' : '—';
+    doc.text(tabTxt, 18, y + 14);
+    doc.text(alcTxt, 109, y + 14);
+    y += 26;
+
+    // ── IMPACT ──
+    pdfSection('Impact sur la Vie Quotidienne', 124, 58, 237);
+    pdfField('Impact déclaré', F.impact || 'Non renseigné');
+
+    // ── PAGE 2 : DIALOGUE COMPLET ──
+    doc.addPage();
+    y = 0;
+    doc.setFillColor(30, 58, 138);
+    doc.rect(0, 0, 210, 16, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.setTextColor(255, 255, 255);
+    doc.text('TRANSCRIPTION COMPLÈTE DU DIALOGUE AVEC ALICE', 14, 11);
+    doc.setFontSize(8);
+    doc.setFont('helvetica', 'normal');
+    doc.text(`${fullName}  ·  ${dateStr}  ·  ${timeStr}`, 196, 11, { align: 'right' });
+
+    const rows = msgHist
+        .filter(m => m.role !== 'system')
+        .map(m => [m.role === 'user' ? 'Patient' : 'Alice IA', m.content]);
+
+    doc.autoTable({
+        startY: 22,
+        head: [['Interlocuteur', 'Message']],
+        body: rows,
+        theme: 'striped',
+        headStyles: { fillColor: [30, 58, 138], textColor: 255, fontStyle: 'bold', fontSize: 9 },
+        columnStyles: { 0: { cellWidth: 30, fontStyle: 'bold' }, 1: { cellWidth: 152 } },
+        styles: { fontSize: 8.5, cellPadding: 5, lineColor: [226, 232, 240], lineWidth: 0.3 },
+        alternateRowStyles: { fillColor: [248, 250, 252] },
+        didParseCell: d => {
+            if (d.column.index === 0 && d.row.section === 'body')
+                d.cell.styles.textColor = d.cell.raw === 'Alice IA' ? [30, 58, 138] : [15, 23, 42];
+        }
+    });
+
+    // ── PIED DE PAGE (toutes les pages) ──
+    const pages = doc.internal.getNumberOfPages();
+    for (let p = 1; p <= pages; p++) {
+        doc.setPage(p);
+        doc.setFillColor(248, 250, 252);
+        doc.rect(0, 286, 210, 11, 'F');
+        doc.setDrawColor(226, 232, 240);
+        doc.line(14, 286, 196, 286);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(7);
+        doc.setTextColor(220, 38, 38);
+        doc.text('⚠ Document confidentiel – À remettre au médecin dès l\'entrée en consultation', 14, 292);
+        doc.setTextColor(148, 163, 184);
+        doc.text(`Compagnon Hospitalier · Alice IA · Mistral AI · Page ${p}/${pages}`, 196, 292, { align: 'right' });
+    }
+
+    const nomFichier = F.nom ? F.nom.replace(/\s+/g, '_') : 'patient';
+    doc.save(`Fiche_${nomFichier}_${now.toISOString().slice(0, 10)}.pdf`);
+}
+
+// ── LANGUE ──
+function setLang(code, flag, name) {
+    lang = code;
+    document.getElementById('curFlag').textContent = flag;
+    document.getElementById('curLang').textContent = name;
+    document.querySelectorAll('.lang-row').forEach(r => r.classList.remove('sel'));
+    document.getElementById('lang-' + code)?.classList.add('sel');
+    closeModal('langModal');
+}
+
+// ── CARTE ──
+function initMap() {
+    const img = document.getElementById('mapImg');
+    const wrap = document.getElementById('mapWrap');
+    img.addEventListener('mousedown', e => { drag=true; sx=e.clientX-mX; sy=e.clientY-mY; img.style.cursor='grabbing'; e.preventDefault(); });
+    window.addEventListener('mousemove', e => { if(!drag)return; mX=e.clientX-sx; mY=e.clientY-sy; applyM(); });
+    window.addEventListener('mouseup', () => { drag=false; img.style.cursor='grab'; });
+    let ld=0;
+    wrap.addEventListener('touchstart', e => {
+        if(e.touches.length===1){drag=true;sx=e.touches[0].clientX-mX;sy=e.touches[0].clientY-mY;}
+        else if(e.touches.length===2) ld=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+        e.preventDefault();
+    },{passive:false});
+    wrap.addEventListener('touchmove', e => {
+        if(e.touches.length===1&&drag){mX=e.touches[0].clientX-sx;mY=e.touches[0].clientY-sy;applyM();}
+        else if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);mS=Math.min(Math.max(mS*(d/ld),.5),3);ld=d;applyM();}
+        e.preventDefault();
+    },{passive:false});
+    wrap.addEventListener('touchend',()=>{drag=false;});
+    wrap.addEventListener('wheel',e=>{e.preventDefault();mS=Math.min(Math.max(mS*(e.deltaY>0?.9:1.1),.5),3);applyM();},{passive:false});
+}
+function applyM(){document.getElementById('mapImg').style.transform=`translate(${mX}px,${mY}px) scale(${mS})`;}
+function mZI(){mS=Math.min(mS*1.25,3);applyM();}
+function mZO(){mS=Math.max(mS/1.25,.5);applyM();}
+function mR(){mS=1;mX=0;mY=0;applyM();}
+
+// ── TRADUCTEUR ──
+function setPhrase(t){document.getElementById('srcTxt').value=t;}
+function doTranslate(){
+    const src=document.getElementById('srcTxt').value.trim();
+    const tgt=document.getElementById('tgtLang').value;
+    if(!src)return;
+    const d={ar:{ventre:"ألم في بطني.",fièvre:"لدي حمى.",aide:"أحتاج مساعدة.",toilettes:"أين الحمامات؟",perdu:"لقد ضللت."},en:{ventre:"I have stomach pain.",fièvre:"I have a fever.",aide:"I need help.",toilettes:"Where are the toilets?",perdu:"I am lost."},es:{ventre:"Tengo dolor de estómago.",fièvre:"Tengo fiebre.",aide:"Necesito ayuda.",toilettes:"¿Dónde están los baños?",perdu:"Estoy perdido."},tr:{ventre:"Karnım ağrıyor.",fièvre:"Ateşim var.",aide:"Yardım lazım.",toilettes:"Tuvaletler nerede?",perdu:"Kayboldum."},pt:{ventre:"Tenho dor de estômago.",fièvre:"Tenho febre.",aide:"Preciso de ajuda.",toilettes:"Onde ficam as casas de banho?",perdu:"Estou perdido."}};
+    const s=src.toLowerCase();let r=null;
+    if(d[tgt])for(const[k,v]of Object.entries(d[tgt])){if(s.includes(k)){r=v;break;}}
+    if(!r){const n={ar:'Arabe',en:'Anglais',es:'Espagnol',tr:'Turc',pt:'Portugais'};r=`[Simulation – ${n[tgt]}]\n"${src}"`;}
+    document.getElementById('tradOut').value=r;
+    document.getElementById('tradRes').style.display='block';
+}
+
+// ── MODALS ──
+function openModal(id){document.getElementById(id).classList.add('on');}
+function closeModal(id){document.getElementById(id).classList.remove('on');}
+function openAddDoc(type){
+    document.getElementById('addDocType').value=type;
+    const T={ordonnance:'📋 Ajouter une ordonnance',examen:'🧪 Ajouter un résultat',facture:'🧾 Ajouter une facture'};
+    document.getElementById('addDocTitle').textContent=T[type]||'Ajouter';
+    const inv=type==='facture';
+    ['invDW','invSW','invTW','invRW'].forEach(id=>document.getElementById(id).style.display=inv?'block':'none');
+    openModal('addDocModal');
+}
+document.getElementById('addDocForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    const type=document.getElementById('addDocType').value;
+    const name=document.getElementById('addDocName').value;
+    const desc=document.getElementById('addDocDesc').value;
+    const iM={ordonnance:'fa-file-prescription d-blue',examen:'fa-vials d-orange',facture:'fa-file-invoice d-orange'};
+    const lM={ordonnance:'list-ord',examen:'list-ex',facture:'list-inv'};
+    const[ico,cls]=(iM[type]||'fa-file d-blue').split(' ');
+    const card=document.createElement('div');card.className='doc-card';
+    if(type==='facture'){
+        const t=parseFloat(document.getElementById('invT').value)||0;
+        const r=parseFloat(document.getElementById('invR').value)||0;
+        const s=document.getElementById('invS').value;
+        const sc={paid:'st-paid',part:'st-part',pend:'st-pend'}[s];
+        const sl={paid:'Payée',part:'Partielle',pend:'En attente'}[s];
+        card.innerHTML=`<div class="doc-row" style="justify-content:space-between;align-items:flex-start"><div style="display:flex;gap:10px;align-items:center"><div class="doc-ico ${cls}"><i class="fas ${ico}"></i></div><div><div class="doc-name">${name}</div><div class="doc-meta">${desc||'Nouvelle facture'}</div></div></div><span class="inv-st ${sc}">${sl}</span></div><div style="margin-top:10px;padding:10px;background:var(--bg);border-radius:8px"><div class="inv-row"><span>Total</span><span>${t.toFixed(2)} €</span></div><div class="inv-row"><span>— Remboursement</span><span>-${(t-r).toFixed(2)} €</span></div><div class="inv-total"><span>Reste à charge</span><span style="color:${r>0?'var(--orange)':'var(--green)'}">${r.toFixed(2)} €</span></div></div><div class="doc-acts"><button class="btn-ghost"><i class="fas fa-eye"></i> Voir</button><button class="btn-fill"><i class="fas fa-download"></i> PDF</button></div>`;
+    } else {
+        card.innerHTML=`<div class="doc-row"><div class="doc-ico ${cls}"><i class="fas ${ico}"></i></div><div><div class="doc-name">${name}</div><div class="doc-meta">${desc||'Ajouté le '+new Date().toLocaleDateString('fr-FR')}</div></div></div><div class="doc-acts"><button class="btn-ghost"><i class="fas fa-eye"></i> Voir</button><button class="btn-fill"><i class="fas fa-download"></i> PDF</button></div>`;
+    }
+    const list=document.getElementById(lM[type]);if(list)list.prepend(card);
+    closeModal('addDocModal');this.reset();
+});
+
+window.addEventListener('load', initMap);
+</script>
+</body>
+</html>

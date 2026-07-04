@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>MedFlow — Borne NFC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400;0,14..32,600;0,14..32,700;0,14..32,800;0,14..32,900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue:       #1d6fa4;
+      --blue-dark:  #154f77;
+      --blue-light: #e8f3fb;
+      --teal:       #0a8f7e;
+      --teal-light: #e6f5f3;
+      --green:      #12b76a;
+      --red:        #f04438;
+      --text:       #101828;
+      --text-2:     #475467;
+      --text-3:     #98a2b3;
+      --bg:         #f2f4f7;
+      --white:      #ffffff;
+      --border:     #d0d5dd;
+      --shadow-sm:  0 1px 3px rgba(16,24,40,.1), 0 1px 2px rgba(16,24,40,.06);
+      --shadow-md:  0 4px 8px rgba(16,24,40,.1), 0 2px 4px rgba(16,24,40,.06);
+      --shadow-lg:  0 12px 32px rgba(16,24,40,.12), 0 4px 8px rgba(16,24,40,.06);
+      --r:          14px;
+      --r-sm:       8px;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      font-family: 'Inter', sans-serif;
+      color: var(--text);
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    /* ─── LAYOUT PORTRAIT (480 × 800) ─── */
+    .kiosk-root {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100%;
+    }
+
+    /* ─── HEADER ─── */
+    .k-header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 24px 16px;
+      background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue) 60%, #1e9db8 100%);
+      color: white;
+    }
+
+    .k-brand-icon {
+      width: 44px;
+      height: 44px;
+      background: rgba(255,255,255,0.18);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      animation: heartbeat 3s ease-in-out infinite;
+    }
+
+    @keyframes heartbeat {
+      0%,100% { transform: scale(1); }
+      14%      { transform: scale(1.14); }
+      28%      { transform: scale(1); }
+      42%      { transform: scale(1.08); }
+      70%      { transform: scale(1); }
+    }
+
+    .k-brand-text { line-height: 1.15; }
+    .k-brand-name { font-size: 20px; font-weight: 900; letter-spacing: -0.3px; }
+    .k-brand-sub  { font-size: 11px; opacity: 0.75; font-weight: 500; margin-top: 1px; }
+
+    .k-time {
+      margin-left: auto;
+      font-size: 20px;
+      font-weight: 700;
+      opacity: 0.9;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ─── DISPLAY ZONE ─── */
+    .k-display {
+      flex-shrink: 0;
+      padding: 22px 24px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .k-display-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-2);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .k-code-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .k-digit-cell {
+      width: 54px;
+      height: 70px;
+      background: var(--white);
+      border: 2px solid var(--border);
+      border-radius: var(--r-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      font-weight: 900;
+      color: var(--blue);
+      transition: border-color 0.15s, background 0.15s;
+      box-shadow: var(--shadow-sm);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .k-digit-cell.filled  { border-color: var(--blue); background: var(--blue-light); }
+    .k-digit-cell.active  { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(29,111,164,0.18); animation: blink 1s step-end infinite; }
+    .k-digit-cell.error   { border-color: var(--red); background: #fef2f2; animation: shake 0.35s ease; }
+
+    @keyframes blink {
+      0%,100% { border-color: var(--blue); }
+      50%      { border-color: var(--border); }
+    }
+
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20%,60% { transform: translateX(-5px); }
+      40%,80% { transform: translateX(5px); }
+    }
+
+    .k-sep {
+      font-size: 22px;
+      color: var(--text-3);
+      font-weight: 300;
+      padding: 0 2px;
+    }
+
+    .k-hint {
+      font-size: 12px;
+      color: var(--text-3);
+      font-weight: 500;
+      height: 18px;
+    }
+
+    /* ─── NUMPAD ─── */
+    .k-numpad {
+      flex: 1;
+      padding: 4px 16px 20px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .k-key {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: var(--r);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.08s ease, background 0.08s ease, box-shadow 0.08s ease;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .k-key:active {
+      transform: scale(0.94);
+      background: var(--blue-light);
+      box-shadow: none;
+    }
+
+    .k-key-num {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .k-key-letters {
+      font-size: 9px;
+      color: var(--text-3);
+      letter-spacing: 1.2px;
+      font-weight: 600;
+      margin-top: 3px;
+    }
+
+    .k-key-del {
+      background: var(--bg);
+      border-color: var(--border);
+    }
+
+    .k-key-del .k-key-num { font-size: 22px; color: var(--text-2); }
+    .k-key-del:active { background: #f0d0d0; }
+
+    .k-key-ok {
+      background: var(--blue);
+      border-color: var(--blue-dark);
+      box-shadow: 0 4px 14px rgba(29,111,164,0.35);
+    }
+
+    .k-key-ok .k-key-num { color: white; font-size: 22px; }
+    .k-key-ok:active { background: var(--blue-dark); transform: scale(0.94); }
+    .k-key-ok.disabled { opacity: 0.45; pointer-events: none; }
+
+
+    /* ─── ÉTAT PLEIN ÉCRAN (NFC / Succès / Erreur) ─── */
+    .k-status-screen {
+      position: absolute;
+      inset: 0;
+      background: var(--white);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 40px 32px;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      z-index: 10;
+    }
+
+    .k-status-screen.visible {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .k-status-icon {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 46px;
+    }
+
+    .k-status-icon.blue   { background: var(--blue-light); color: var(--blue); }
+    .k-status-icon.green  { background: #d1fae5; color: var(--green); }
+    .k-status-icon.red    { background: #fee2e2; color: var(--red); }
+    .k-status-icon.pulse  { animation: nfcPulse 1.4s ease-in-out infinite; }
+
+    @keyframes nfcPulse {
+      0%,100% { box-shadow: 0 0 0 0 rgba(29,111,164,0.4); transform: scale(1); }
+      50%     { box-shadow: 0 0 0 22px rgba(29,111,164,0); transform: scale(1.04); }
+    }
+
+    .k-status-title {
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .k-status-sub {
+      font-size: 15px;
+      color: var(--text-2);
+      max-width: 300px;
+      line-height: 1.5;
+    }
+
+    .k-status-countdown {
+      font-size: 13px;
+      color: var(--text-3);
+      margin-top: 8px;
+    }
+
+    .k-status-dots {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .k-status-dots span {
+      width: 10px;
+      height: 10px;
+      background: var(--blue);
+      border-radius: 50%;
+      animation: dotPulse 1.2s ease-in-out infinite;
+      opacity: 0.3;
+    }
+
+    .k-status-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .k-status-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes dotPulse {
+      0%,100% { opacity: 0.3; transform: scale(1); }
+      50%     { opacity: 1;   transform: scale(1.3); }
+    }
+
+    /* Fallback URL (kiosk PC sans Web NFC) */
+    .k-fallback-url {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 12px 14px;
+      width: 100%;
+      max-width: 380px;
+      text-align: left;
+      margin-top: 4px;
+    }
+
+    .k-fallback-url-text {
+      flex: 1;
+      font-size: 10px;
+      color: var(--text-2);
+      word-break: break-all;
+      line-height: 1.5;
+      font-family: monospace;
+    }
+
+    .k-btn-copy {
+      background: none;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      width: 36px;
+      height: 36px;
+      cursor: pointer;
+      color: var(--text-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+
+    .k-btn-copy:active { background: var(--blue-light); color: var(--blue); }
+
+
+    /* ─── LANDSCAPE (800×480) ─── */
+    @media (orientation: landscape) {
+      .kiosk-root { flex-direction: column; }
+
+      .k-header { padding: 12px 20px 10px; }
+      .k-brand-icon { width: 38px; height: 38px; font-size: 18px; }
+      .k-brand-name { font-size: 17px; }
+      .k-time { font-size: 17px; }
+
+      .k-display { padding: 10px 24px 8px; flex-direction: row; justify-content: center; align-items: center; gap: 24px; }
+      .k-display-label { writing-mode: initial; }
+
+      .k-digit-cell { width: 46px; height: 58px; font-size: 28px; }
+
+      .k-numpad { padding: 6px 16px 14px; gap: 8px; }
+      .k-key-num { font-size: 24px; }
+      .k-key-letters { display: none; }
+    }
+  </style>
+</head>
+
+<body>
+<div class="kiosk-root">
+
+  <!-- ─── HEADER ─── -->
+  <header class="k-header">
+    <div class="k-brand-icon"><i class="fas fa-heartbeat"></i></div>
+    <div class="k-brand-text">
+      <div class="k-brand-name">MedFlow</div>
+      <div class="k-brand-sub">CHI Robert Ballanger · Borne NFC</div>
+    </div>
+    <div class="k-time" id="k-clock"></div>
+  </header>
+
+  <!-- ─── ZONE CODE ─── -->
+  <div class="k-display">
+    <div class="k-display-label">Votre code patient</div>
+    <div class="k-code-row" id="k-code-row">
+      <div class="k-digit-cell active" id="kd-0"></div>
+      <div class="k-digit-cell" id="kd-1"></div>
+      <div class="k-digit-cell" id="kd-2"></div>
+      <div class="k-sep">–</div>
+      <div class="k-digit-cell" id="kd-3"></div>
+      <div class="k-digit-cell" id="kd-4"></div>
+      <div class="k-digit-cell" id="kd-5"></div>
+    </div>
+    <div class="k-hint" id="k-hint">Entrez le code affiché sur votre téléphone</div>
+  </div>
+
+  <!-- ─── NUMPAD ─── -->
+  <div class="k-numpad" id="k-numpad">
+    <button class="k-key" onclick="kPress('1')"><span class="k-key-num">1</span></button>
+    <button class="k-key" onclick="kPress('2')"><span class="k-key-num">2</span><span class="k-key-letters">ABC</span></button>
+    <button class="k-key" onclick="kPress('3')"><span class="k-key-num">3</span><span class="k-key-letters">DEF</span></button>
+    <button class="k-key" onclick="kPress('4')"><span class="k-key-num">4</span><span class="k-key-letters">GHI</span></button>
+    <button class="k-key" onclick="kPress('5')"><span class="k-key-num">5</span><span class="k-key-letters">JKL</span></button>
+    <button class="k-key" onclick="kPress('6')"><span class="k-key-num">6</span><span class="k-key-letters">MNO</span></button>
+    <button class="k-key" onclick="kPress('7')"><span class="k-key-num">7</span><span class="k-key-letters">PQRS</span></button>
+    <button class="k-key" onclick="kPress('8')"><span class="k-key-num">8</span><span class="k-key-letters">TUV</span></button>
+    <button class="k-key" onclick="kPress('9')"><span class="k-key-num">9</span><span class="k-key-letters">WXYZ</span></button>
+    <button class="k-key k-key-del" onclick="kDel()"><span class="k-key-num"><i class="fas fa-delete-left"></i></span></button>
+    <button class="k-key" onclick="kPress('0')"><span class="k-key-num">0</span></button>
+    <button class="k-key k-key-ok disabled" id="k-ok-btn" onclick="kSubmit()"><span class="k-key-num"><i class="fas fa-arrow-right"></i></span></button>
+  </div>
+
+  <!-- ─── ÉCRANS D'ÉTAT (superposés) ─── -->
+
+  <!-- Chargement Firebase -->
+  <div class="k-status-screen" id="s-loading">
+    <div class="k-status-icon blue"><i class="fas fa-spinner fa-spin"></i></div>
+    <div class="k-status-title">Recherche en cours…</div>
+    <div class="k-status-sub">Récupération de votre fiche médicale</div>
+    <div class="k-status-dots"><span></span><span></span><span></span></div>
+  </div>
+
+  <!-- Attente puce NFC (service local) -->
+  <div class="k-status-screen" id="s-nfc-wait">
+    <div class="k-status-icon blue pulse"><i class="fas fa-wifi fa-rotate-90"></i></div>
+    <div class="k-status-title">Approchez votre puce</div>
+    <div class="k-status-sub">Posez votre bracelet ou sticker NFC sur le lecteur intégré</div>
+    <div class="k-status-dots"><span></span><span></span><span></span></div>
+  </div>
+
+  <!-- Succès -->
+  <div class="k-status-screen" id="s-success">
+    <div class="k-status-icon green"><i class="fas fa-check"></i></div>
+    <div class="k-status-title">Puce encodée !</div>
+    <div class="k-status-sub">Votre fiche médicale est prête. Bonne consultation.</div>
+    <div class="k-status-countdown" id="s-success-countdown"></div>
+  </div>
+
+  <!-- Erreur code -->
+  <div class="k-status-screen" id="s-error">
+    <div class="k-status-icon red"><i class="fas fa-times"></i></div>
+    <div class="k-status-title" id="s-error-title">Code introuvable</div>
+    <div class="k-status-sub" id="s-error-sub">Vérifiez le code sur votre téléphone ou générez-en un nouveau.</div>
+    <div class="k-status-countdown" id="s-error-countdown"></div>
+  </div>
+
+  <!-- Fallback manuel (kiosk PC + ACR122U, pas de service local) -->
+  <div class="k-status-screen" id="s-manual">
+    <div class="k-status-icon blue"><i class="fas fa-check-circle"></i></div>
+    <div class="k-status-title">Fiche chargée</div>
+    <div class="k-status-sub">Copiez ce lien dans NFC Tools puis posez la puce sur le lecteur ACR122U</div>
+    <div class="k-fallback-url">
+      <span class="k-fallback-url-text" id="s-manual-url"></span>
+      <button class="k-btn-copy" id="s-manual-copy" onclick="kCopyUrl()"><i class="fas fa-copy"></i></button>
+    </div>
+    <div class="k-status-countdown" id="s-manual-countdown"></div>
+  </div>
+
+</div><!-- kiosk-root -->
+
+
+<script src="js/config.js"></script>
+<script>
+/* ══════════════════════════════════════════
+   KIOSK — Logique borne NFC
+   MedFlow · CHI Robert Ballanger
+══════════════════════════════════════════ */
+
+/* ─── Mapping clés courtes ─── */
+const NFC_KEY_MAP = {
+  prenom:'p', nom:'n', age:'a', adresse:'ad',
+  motif:'m', symptomes:'s', temporalite:'du',
+  intensite:'ev', localisation:'lo', antecedents:'at',
+  allergies:'al', traitements:'tr', hygiene:'hy', impact:'im',
+};
+const NFC_KEY_UNMAP = Object.fromEntries(
+  Object.entries(NFC_KEY_MAP).map(([k,v]) => [v,k])
+);
+
+function _expandFiche(compact) {
+  const out = {};
+  for (const [short, val] of Object.entries(compact)) out[NFC_KEY_UNMAP[short] || short] = val;
+  return out;
+}
+
+function generateNfcUrl(ficheData) {
+  const compact = {};
+  for (const [full, short] of Object.entries(NFC_KEY_MAP)) {
+    const val = ficheData[full];
+    if (val && val !== '' && val !== 'non') compact[short] = String(val).slice(0, 70);
+  }
+  const b64  = btoa(unescape(encodeURIComponent(JSON.stringify(compact))));
+  const base = location.origin + location.pathname.replace('kiosk.html', 'index.html');
+  return `${base}#nfc/${b64}`;
+}
+
+/* ─── Firebase : récupérer fiche par code ─── */
+async function fetchFicheByCode(code) {
+  if (!window.FIREBASE_URL) return null;
+  try {
+    const res = await fetch(`${window.FIREBASE_URL}/fiches/${code}.json`);
+    if (!res.ok) return null;
+    const obj = await res.json();
+    if (!obj || !obj.data) return null;
+    if (Date.now() - obj.ts > 30 * 60 * 1000) return null;
+    return _expandFiche(obj.data);
+  } catch { return null; }
+}
+
+/* ─── Écriture NFC via service local Python (kiosk RPi) ─── */
+async function writeViaLocalService(url) {
+  try {
+    const res = await fetch('http://localhost:5000/write', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ url }),
+      signal:  AbortSignal.timeout(35000),
+    });
+    const data = await res.json();
+    return data.success ? 'ok' : 'error';
+  } catch { return 'unavailable'; }
+}
+
+/* ─── Écriture NFC via Web NFC API (Android Chrome) ─── */
+async function writeViaNdefApi(url) {
+  if (!('NDEFReader' in window)) return 'unavailable';
+  try {
+    const ndef = new NDEFReader();
+    await ndef.write({ records: [{ recordType: 'url', data: url }] });
+    return 'ok';
+  } catch (e) { return 'error'; }
+}
+
+
+/* ══════════════════════════════════════
+   ÉTAT — code en cours de saisie
+══════════════════════════════════════ */
+
+let kCode = '';
+let kFallbackUrl = '';
+
+function kPress(digit) {
+  if (kCode.length >= 6) return;
+  kCode += digit;
+  kRenderDigits();
+}
+
+function kDel() {
+  if (!kCode.length) return;
+  kCode = kCode.slice(0, -1);
+  kRenderDigits();
+}
+
+function kRenderDigits() {
+  for (let i = 0; i < 6; i++) {
+    const cell = document.getElementById(`kd-${i}`);
+    cell.textContent = kCode[i] || '';
+    cell.className   = 'k-digit-cell';
+    if (i < kCode.length)  cell.classList.add('filled');
+    if (i === kCode.length) cell.classList.add('active');
+  }
+
+  const okBtn = document.getElementById('k-ok-btn');
+  if (kCode.length === 6) okBtn.classList.remove('disabled');
+  else                    okBtn.classList.add('disabled');
+
+  const hint = document.getElementById('k-hint');
+  hint.textContent = kCode.length === 6
+    ? 'Appuyez sur   pour valider'
+    : `${kCode.length} / 6 chiffres`;
+}
+
+function kShakeError() {
+  for (let i = 0; i < 6; i++) {
+    const cell = document.getElementById(`kd-${i}`);
+    cell.classList.add('error');
+  }
+  setTimeout(() => {
+    for (let i = 0; i < 6; i++) document.getElementById(`kd-${i}`).classList.remove('error');
+  }, 400);
+}
+
+function kReset() {
+  kCode = '';
+  kRenderDigits();
+  kHideAllStatus();
+}
+
+/* ─── Validation + pipeline NFC ─── */
+async function kSubmit() {
+  if (kCode.length !== 6) { kShakeError(); return; }
+
+  kShowStatus('s-loading');
+
+  const ficheData = await fetchFicheByCode(kCode);
+  if (!ficheData) {
+    kShowStatus('s-error');
+    kCountdown('s-error-countdown', 4, kReset);
+    return;
+  }
+
+  const url = generateNfcUrl(ficheData);
+  kFallbackUrl = url;
+
+  // 1. Essayer le service Python local (kiosk RPi avec ACR122U)
+  kShowStatus('s-nfc-wait');
+  const localResult = await writeViaLocalService(url);
+
+  if (localResult === 'ok') {
+    kShowStatus('s-success');
+    kCountdown('s-success-countdown', 5, kReset);
+    return;
+  }
+
+  if (localResult === 'error') {
+    document.getElementById('s-error-title').textContent = 'Erreur d\'écriture NFC';
+    document.getElementById('s-error-sub').textContent   = 'Vérifiez que la puce est bien posée sur le lecteur.';
+    kShowStatus('s-error');
+    kCountdown('s-error-countdown', 4, kReset);
+    return;
+  }
+
+  // 2. Service local indisponible → essayer Web NFC (Android Chrome)
+  const ndefResult = await writeViaNdefApi(url);
+  if (ndefResult === 'ok') {
+    kShowStatus('s-success');
+    kCountdown('s-success-countdown', 5, kReset);
+    return;
+  }
+
+  // 3. Fallback : afficher l'URL à copier dans NFC Tools
+  document.getElementById('s-manual-url').textContent = url;
+  kShowStatus('s-manual');
+  kCountdown('s-manual-countdown', 30, kReset);
+}
+
+/* ─── Copier URL fallback ─── */
+function kCopyUrl() {
+  navigator.clipboard.writeText(kFallbackUrl).then(() => {
+    const btn = document.getElementById('s-manual-copy');
+    btn.innerHTML = '<i class="fas fa-check"></i>';
+    setTimeout(() => btn.innerHTML = '<i class="fas fa-copy"></i>', 2000);
+  });
+}
+
+/* ─── Gestion des écrans ─── */
+function kShowStatus(id) {
+  kHideAllStatus();
+  const el = document.getElementById(id);
+  if (el) el.classList.add('visible');
+}
+
+function kHideAllStatus() {
+  ['s-loading','s-nfc-wait','s-success','s-error','s-manual'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('visible');
+  });
+}
+
+/* ─── Compte à rebours ─── */
+function kCountdown(elId, seconds, cb) {
+  const el = document.getElementById(elId);
+  let n = seconds;
+  el.textContent = `Retour automatique dans ${n}s…`;
+  const iv = setInterval(() => {
+    n--;
+    el.textContent = n > 0 ? `Retour automatique dans ${n}s…` : '';
+    if (n <= 0) { clearInterval(iv); cb(); }
+  }, 1000);
+}
+
+/* ─── Horloge ─── */
+function kUpdateClock() {
+  const now = new Date();
+  document.getElementById('k-clock').textContent =
+    now.getHours().toString().padStart(2,'0') + ':' +
+    now.getMinutes().toString().padStart(2,'0');
+}
+
+/* ─── Clavier physique (optionnel, RPi avec clavier) ─── */
+document.addEventListener('keydown', e => {
+  if (e.key >= '0' && e.key <= '9') kPress(e.key);
+  else if (e.key === 'Backspace')    kDel();
+  else if (e.key === 'Enter')        kSubmit();
+});
+
+/* ─── Init ─── */
+kRenderDigits();
+kUpdateClock();
+setInterval(kUpdateClock, 10000);
+</script>
+</body>
+</html>

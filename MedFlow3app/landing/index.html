@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MedFlow — Patient records that travel with the patient</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --teal:    #63C9D6;
+      --dark:    #1E7F8C;
+      --darker:  #0f4a52;
+      --bg:      #F4FAFB;
+      --white:   #FFFFFF;
+      --text:    #1a2e32;
+      --muted:   #5a7a80;
+      --red:     #e85555;
+      --green:   #2A9D5C;
+      --card:    #E8F7FA;
+      --border:  #d0eef3;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; color: var(--text); background: var(--white); }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 6vw; height: 64px;
+    }
+    .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .nav-logo-icon {
+      width: 36px; height: 36px; background: var(--dark); border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 15px; color: var(--teal);
+    }
+    .nav-logo-text { font-weight: 800; font-size: 18px; color: var(--text); }
+    .nav-cta {
+      background: var(--dark); color: #fff; text-decoration: none;
+      padding: 9px 20px; border-radius: 8px; font-size: 14px; font-weight: 600;
+      transition: background .15s;
+    }
+    .nav-cta:hover { background: var(--darker); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh; background: var(--darker);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 120px 6vw 80px;
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 30%, rgba(99,201,214,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(99,201,214,0.15); border: 1px solid rgba(99,201,214,0.3);
+      color: var(--teal); padding: 6px 16px; border-radius: 100px;
+      font-size: 13px; font-weight: 600; letter-spacing: 0.04em;
+      margin-bottom: 28px;
+    }
+    .hero h1 {
+      font-size: clamp(36px, 6vw, 72px); font-weight: 900; line-height: 1.08;
+      color: #fff; max-width: 900px; margin-bottom: 24px;
+    }
+    .hero h1 span { color: var(--teal); }
+    .hero-sub {
+      font-size: clamp(16px, 2vw, 20px); color: rgba(255,255,255,0.6);
+      max-width: 600px; line-height: 1.6; margin-bottom: 44px;
+    }
+    .hero-btns { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+    .btn-primary {
+      background: var(--teal); color: var(--darker); text-decoration: none;
+      padding: 14px 28px; border-radius: 10px; font-size: 16px; font-weight: 700;
+      display: flex; align-items: center; gap: 8px; transition: transform .15s, box-shadow .15s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(99,201,214,0.35); }
+    .btn-outline {
+      background: transparent; color: #fff; text-decoration: none;
+      padding: 14px 28px; border-radius: 10px; font-size: 16px; font-weight: 600;
+      border: 1px solid rgba(255,255,255,0.25); display: flex; align-items: center; gap: 8px;
+      transition: background .15s;
+    }
+    .btn-outline:hover { background: rgba(255,255,255,0.08); }
+
+    /* ── SECTION BASE ── */
+    section { padding: 100px 6vw; }
+    .section-tag {
+      display: inline-block; background: var(--card); color: var(--dark);
+      padding: 5px 14px; border-radius: 100px; font-size: 12px; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 16px;
+    }
+    h2 {
+      font-size: clamp(28px, 4vw, 48px); font-weight: 800; line-height: 1.15;
+      margin-bottom: 16px;
+    }
+    .section-sub {
+      font-size: 18px; color: var(--muted); line-height: 1.6; max-width: 600px;
+    }
+
+    /* ── PROBLEM ── */
+    .problem { background: #fff; }
+    .problem-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 60px;
+      align-items: center; margin-top: 60px;
+    }
+    .problem-flow {
+      display: flex; flex-direction: column; gap: 0;
+    }
+    .pf-step {
+      display: flex; align-items: flex-start; gap: 16px; padding: 20px 0;
+      border-left: 2px solid var(--border); margin-left: 20px; padding-left: 28px;
+      position: relative;
+    }
+    .pf-step::before {
+      content: ''; position: absolute; left: -8px; top: 24px;
+      width: 14px; height: 14px; border-radius: 50%;
+      background: var(--border); border: 2px solid #fff;
+    }
+    .pf-step.bad::before { background: var(--red); }
+    .pf-step:last-child { border-left-color: transparent; }
+    .pf-icon {
+      width: 42px; height: 42px; border-radius: 10px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+    .pf-icon.red { background: #FFF0F0; color: var(--red); }
+    .pf-icon.gray { background: #f4f4f4; color: #888; }
+    .pf-label { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+    .pf-sub { font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .problem-stats {
+      display: flex; flex-direction: column; gap: 20px;
+    }
+    .stat-card {
+      background: var(--bg); border-radius: 16px; padding: 28px;
+      border: 1px solid var(--border);
+    }
+    .stat-num {
+      font-size: 48px; font-weight: 900; color: var(--dark);
+      line-height: 1; margin-bottom: 8px;
+    }
+    .stat-num.red { color: var(--red); }
+    .stat-desc { font-size: 15px; color: var(--muted); line-height: 1.5; }
+
+    /* ── SOLUTION ── */
+    .solution { background: var(--bg); }
+    .solution-flow {
+      display: flex; align-items: stretch; gap: 0;
+      margin-top: 60px; flex-wrap: wrap;
+    }
+    .sf-step {
+      flex: 1; min-width: 200px; background: var(--white);
+      border: 1px solid var(--border); padding: 32px 28px;
+      display: flex; flex-direction: column; align-items: flex-start; gap: 14px;
+      position: relative;
+    }
+    .sf-step:first-child { border-radius: 16px 0 0 16px; }
+    .sf-step:last-child  { border-radius: 0 16px 16px 0; }
+    .sf-step + .sf-step { border-left: none; }
+    .sf-arrow {
+      position: absolute; right: -18px; top: 50%; transform: translateY(-50%);
+      z-index: 2; width: 36px; height: 36px; background: var(--dark);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 14px;
+    }
+    .sf-num {
+      width: 32px; height: 32px; border-radius: 8px; background: var(--card);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 800; color: var(--dark);
+    }
+    .sf-icon { font-size: 28px; color: var(--dark); }
+    .sf-title { font-size: 16px; font-weight: 700; }
+    .sf-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+    .sf-tag {
+      display: inline-block; background: var(--card); color: var(--dark);
+      padding: 3px 10px; border-radius: 100px; font-size: 11px; font-weight: 700;
+    }
+
+    /* ── NFC DIAGRAM ── */
+    .nfc-section { background: var(--white); }
+    .nfc-diagram {
+      margin-top: 60px; display: flex; flex-direction: column; align-items: center; gap: 0;
+    }
+    .nfc-row {
+      display: flex; align-items: center; gap: 0; width: 100%; max-width: 900px;
+    }
+    .nfc-node {
+      flex: 1; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px 20px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .nfc-node.highlight { background: var(--dark); border-color: var(--dark); color: #fff; }
+    .nfc-node.highlight .nfc-node-sub { color: rgba(255,255,255,0.6); }
+    .nfc-node-icon { font-size: 28px; }
+    .nfc-node.highlight .nfc-node-icon { color: var(--teal); }
+    .nfc-node-title { font-size: 14px; font-weight: 700; }
+    .nfc-node-sub { font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .nfc-conn {
+      flex: 0 0 40px; display: flex; align-items: center; justify-content: center;
+      color: var(--teal); font-size: 18px;
+    }
+    .nfc-conn-vert {
+      display: flex; justify-content: center; align-items: center;
+      height: 36px; color: var(--teal); font-size: 18px;
+    }
+    .nfc-label {
+      font-size: 11px; color: var(--muted); font-weight: 600;
+      letter-spacing: 0.05em; text-transform: uppercase; margin-top: 6px;
+    }
+
+    /* ── VISION ── */
+    .vision { background: var(--darker); color: #fff; text-align: center; }
+    .vision h2 { color: #fff; }
+    .vision .section-sub { color: rgba(255,255,255,0.55); margin: 0 auto 60px; }
+    .vision-cards {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px; max-width: 1000px; margin: 0 auto;
+    }
+    .vision-card {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px; padding: 28px 24px; text-align: left;
+    }
+    .vision-card-icon { font-size: 24px; color: var(--teal); margin-bottom: 14px; }
+    .vision-card-title { font-size: 15px; font-weight: 700; margin-bottom: 8px; color: #fff; }
+    .vision-card-desc { font-size: 13px; color: rgba(255,255,255,0.5); line-height: 1.6; }
+    .vision-card.now { border-color: rgba(99,201,214,0.4); background: rgba(99,201,214,0.07); }
+    .vision-now-tag {
+      display: inline-block; background: var(--teal); color: var(--darker);
+      padding: 2px 10px; border-radius: 100px; font-size: 10px; font-weight: 800;
+      letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 12px;
+    }
+
+    /* ── DEMO ── */
+    .demo { background: var(--bg); text-align: center; }
+    .demo-cards {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px; max-width: 900px; margin: 50px auto 0;
+    }
+    .demo-card {
+      background: var(--white); border: 1px solid var(--border); border-radius: 16px;
+      padding: 32px 28px; text-align: left; text-decoration: none; color: inherit;
+      transition: transform .15s, box-shadow .15s; display: block;
+    }
+    .demo-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,0.08); }
+    .demo-card-icon {
+      width: 48px; height: 48px; border-radius: 12px; background: var(--card);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; color: var(--dark); margin-bottom: 16px;
+    }
+    .demo-card-title { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+    .demo-card-desc { font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 16px; }
+    .demo-card-link { font-size: 13px; font-weight: 700; color: var(--dark); display: flex; align-items: center; gap: 6px; }
+
+    /* ── VIDEO EMBED ── */
+    .video-wrap {
+      max-width: 820px; margin: 48px auto 0;
+      border-radius: 18px; overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.14);
+      border: 1px solid var(--border);
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: #000;
+    }
+    .video-wrap iframe {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      border: none; display: block;
+    }
+    .video-label {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #FEE2E2; color: #991B1B;
+      padding: 5px 14px; border-radius: 100px;
+      font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
+      margin-bottom: 16px; margin-top: 40px;
+    }
+
+    /* ── CONTACT ── */
+    .contact { background: var(--white); text-align: center; }
+    .contact-box {
+      max-width: 560px; margin: 40px auto 0;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 20px;
+      padding: 40px;
+    }
+    .contact-box p { font-size: 16px; color: var(--muted); line-height: 1.7; margin-bottom: 28px; }
+    .contact-email {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--dark); color: #fff; text-decoration: none;
+      padding: 14px 28px; border-radius: 10px; font-size: 16px; font-weight: 700;
+      transition: background .15s;
+    }
+    .contact-email:hover { background: var(--darker); }
+    .station-badge {
+      display: inline-flex; align-items: center; gap: 10px; margin-top: 28px;
+      font-size: 13px; color: var(--muted);
+    }
+    .station-badge strong { color: var(--text); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--darker); color: rgba(255,255,255,0.4);
+      text-align: center; padding: 28px 6vw; font-size: 13px;
+    }
+    footer span { color: var(--teal); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .problem-grid { grid-template-columns: 1fr; }
+      .solution-flow { flex-direction: column; }
+      .sf-step { border-radius: 16px !important; border: 1px solid var(--border) !important; }
+      .sf-arrow { display: none; }
+      .nfc-row { flex-direction: column; gap: 8px; }
+      .nfc-conn { transform: rotate(90deg); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-icon">M</div>
+    <span class="nav-logo-text">MedFlow</span>
+  </a>
+  <a href="#contact" class="nav-cta">Get in touch</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-tag"><i class="fas fa-heartbeat"></i> Healthcare · NFC · AI</div>
+  <h1>Patient records shouldn't die<br>at <span>hospital doors.</span></h1>
+  <p class="hero-sub">MedFlow turns a patient's NFC wristband into a permanent, living medical record — accessible to any healthcare provider, anywhere, with a single scan.</p>
+  <div class="hero-btns">
+    <a href="#demo" class="btn-primary"><i class="fas fa-play"></i> See the demo</a>
+    <a href="#how" class="btn-outline"><i class="fas fa-arrow-down"></i> How it works</a>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section class="problem" id="problem">
+  <div class="section-tag">The problem</div>
+  <h2>Today, transferring a patient<br>means printing 150 pages.</h2>
+  <p class="section-sub">Every hospital transfer triggers the same broken process — paper, risk, and data loss.</p>
+
+  <div class="problem-grid">
+    <div class="problem-flow">
+      <div class="pf-step bad">
+        <div class="pf-icon gray"><i class="fas fa-hospital"></i></div>
+        <div>
+          <div class="pf-label">Hospital A discharges the patient</div>
+          <div class="pf-sub">Staff prints the full medical record — 100 to 150 pages.</div>
+        </div>
+      </div>
+      <div class="pf-step bad">
+        <div class="pf-icon red"><i class="fas fa-print"></i></div>
+        <div>
+          <div class="pf-label">Paper bundle handed to ambulance</div>
+          <div class="pf-sub">Documents can be lost, damaged, or left behind in transit.</div>
+        </div>
+      </div>
+      <div class="pf-step bad">
+        <div class="pf-icon red"><i class="fas fa-times-circle"></i></div>
+        <div>
+          <div class="pf-label">Hospital B receives the patient</div>
+          <div class="pf-sub">Staff re-scans everything. Data is fragmented, delayed, or missing entirely.</div>
+        </div>
+      </div>
+      <div class="pf-step bad">
+        <div class="pf-icon red"><i class="fas fa-user-md"></i></div>
+        <div>
+          <div class="pf-label">Physician starts from scratch</div>
+          <div class="pf-sub">No continuity. Critical history — allergies, medications, prior diagnoses — may be unknown.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="problem-stats">
+      <div class="stat-card">
+        <div class="stat-num red">150</div>
+        <div class="stat-desc">Pages printed per patient transfer on average. Printed, carried by hand, often lost.</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num red">0</div>
+        <div class="stat-desc">Digital continuity between most French hospital information systems today. Every transfer is a hard reset.</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" style="color:var(--dark)">1</div>
+        <div class="stat-desc">NFC scan is all it should take. The patient's complete record, instantly available at any point of care.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTION -->
+<section class="solution" id="how">
+  <div class="section-tag">The solution</div>
+  <h2>One wristband.<br>Every hospital. Forever.</h2>
+  <p class="section-sub">MedFlow encodes a permanent identifier on the patient's NFC wristband. The medical record lives in the cloud — enriched by every caregiver, retrieved with a single scan.</p>
+
+  <div class="solution-flow">
+    <div class="sf-step">
+      <div class="sf-arrow"><i class="fas fa-chevron-right"></i></div>
+      <div class="sf-num">1</div>
+      <div class="sf-icon"><i class="fas fa-mobile-alt"></i></div>
+      <div class="sf-title">AI-assisted pre-consultation</div>
+      <div class="sf-desc">The patient chats with Alice, MedFlow's AI assistant, before arrival. In 5 minutes, a structured medical record is generated from the conversation.</div>
+      <span class="sf-tag">Patient · Smartphone</span>
+    </div>
+    <div class="sf-step">
+      <div class="sf-arrow"><i class="fas fa-chevron-right"></i></div>
+      <div class="sf-num">2</div>
+      <div class="sf-icon"><i class="fas fa-broadcast-tower"></i></div>
+      <div class="sf-title">NFC wristband encoded at kiosk</div>
+      <div class="sf-desc">The patient enters a 6-digit code at the hospital kiosk. The kiosk writes a permanent URL to the NFC chip on their wristband. Takes 3 seconds.</div>
+      <span class="sf-tag">Hospital kiosk · ACR122U</span>
+    </div>
+    <div class="sf-step">
+      <div class="sf-arrow"><i class="fas fa-chevron-right"></i></div>
+      <div class="sf-num">3</div>
+      <div class="sf-icon"><i class="fas fa-stethoscope"></i></div>
+      <div class="sf-title">Physician scans, reads, adds notes</div>
+      <div class="sf-desc">Any physician scans the wristband with their smartphone. Instant access to the full record. They add voice notes — AI-structured in real time — which are saved permanently.</div>
+      <span class="sf-tag">Doctor · Any smartphone</span>
+    </div>
+    <div class="sf-step">
+      <div class="sf-num">4</div>
+      <div class="sf-icon"><i class="fas fa-hospital-alt"></i></div>
+      <div class="sf-title">Transfer to any hospital</div>
+      <div class="sf-desc">The NFC URL never changes. The wristband travels with the patient. The receiving hospital scans the same chip — and sees everything, including every previous physician's notes.</div>
+      <span class="sf-tag">Any hospital · No re-entry</span>
+    </div>
+  </div>
+</section>
+
+<!-- NFC DIAGRAM -->
+<section class="nfc-section">
+  <div class="section-tag">Architecture</div>
+  <h2>The tag is permanent.<br>The record always grows.</h2>
+  <p class="section-sub">The URL encoded on the NFC chip never changes. Firebase stores the living record — every scan enriches it, nothing is ever lost.</p>
+
+  <div class="nfc-diagram">
+    <div class="nfc-row">
+      <div class="nfc-node">
+        <div class="nfc-node-icon"><i class="fas fa-mobile-alt" style="color:var(--dark)"></i></div>
+        <div class="nfc-node-title">Patient</div>
+        <div class="nfc-node-sub">AI conversation<br>→ structured fiche<br>→ 6-digit code</div>
+      </div>
+      <div class="nfc-conn"><i class="fas fa-arrow-right"></i></div>
+      <div class="nfc-node highlight">
+        <div class="nfc-node-icon"><i class="fas fa-database"></i></div>
+        <div class="nfc-node-title">Firebase</div>
+        <div class="nfc-node-sub" style="color:rgba(255,255,255,0.5)">Living medical record<br>Permanent storage<br>Enriched at every visit</div>
+      </div>
+      <div class="nfc-conn"><i class="fas fa-arrow-right"></i></div>
+      <div class="nfc-node">
+        <div class="nfc-node-icon"><i class="fas fa-broadcast-tower" style="color:var(--dark)"></i></div>
+        <div class="nfc-node-title">NFC Kiosk</div>
+        <div class="nfc-node-sub">Writes URL once<br>Tag never changes<br>3-second operation</div>
+      </div>
+    </div>
+    <div class="nfc-conn-vert"><i class="fas fa-arrow-down"></i></div>
+    <div class="nfc-row" style="max-width:600px">
+      <div class="nfc-node highlight" style="background:rgba(99,201,214,0.1); border-color:var(--teal)">
+        <div class="nfc-node-icon" style="font-size:36px; color:var(--dark)"><i class="fas fa-wifi fa-rotate-90"></i></div>
+        <div class="nfc-node-title">NFC Wristband</div>
+        <div class="nfc-node-sub" style="color:var(--muted); font-weight:600">medflow.app/#ref/847291<br><span style="font-size:11px; color:var(--teal); font-weight:700">← This URL never changes</span></div>
+      </div>
+    </div>
+    <div class="nfc-conn-vert"><i class="fas fa-arrow-down"></i></div>
+    <div class="nfc-row">
+      <div class="nfc-node">
+        <div class="nfc-node-icon"><i class="fas fa-user-md" style="color:var(--dark)"></i></div>
+        <div class="nfc-node-title">Doctor A</div>
+        <div class="nfc-node-sub">Scans at hospital A<br>Reads record<br>Adds voice notes</div>
+      </div>
+      <div class="nfc-conn"><i class="fas fa-arrows-alt-h"></i></div>
+      <div class="nfc-node">
+        <div class="nfc-node-icon"><i class="fas fa-ambulance" style="color:var(--dark)"></i></div>
+        <div class="nfc-node-title">Transfer</div>
+        <div class="nfc-node-sub">No printing<br>No scanning<br>Patient travels with record</div>
+      </div>
+      <div class="nfc-conn"><i class="fas fa-arrows-alt-h"></i></div>
+      <div class="nfc-node">
+        <div class="nfc-node-icon"><i class="fas fa-user-md" style="color:var(--dark)"></i></div>
+        <div class="nfc-node-title">Doctor B</div>
+        <div class="nfc-node-sub">Scans at hospital B<br>Sees full history<br>Adds more notes</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VISION -->
+<section class="vision">
+  <div class="section-tag" style="background:rgba(99,201,214,0.15); color:var(--teal)">Roadmap</div>
+  <h2>From pre-consultation to<br>complete medical history.</h2>
+  <p class="section-sub">Today, MedFlow captures the pre-consultation. Tomorrow, it becomes the patient's complete, portable medical record.</p>
+
+  <div class="vision-cards">
+    <div class="vision-card now">
+      <div class="vision-now-tag">Now · MVP</div>
+      <div class="vision-card-icon"><i class="fas fa-comment-medical"></i></div>
+      <div class="vision-card-title">AI Pre-consultation</div>
+      <div class="vision-card-desc">Alice collects patient symptoms in natural language and generates a structured medical fiche before the appointment.</div>
+    </div>
+    <div class="vision-card now">
+      <div class="vision-now-tag">Now · MVP</div>
+      <div class="vision-card-icon"><i class="fas fa-microphone"></i></div>
+      <div class="vision-card-title">Voice Clinical Notes</div>
+      <div class="vision-card-desc">Physicians dictate observations — AI structures and saves them permanently to the patient's record in real time.</div>
+    </div>
+    <div class="vision-card">
+      <div class="vision-card-icon"><i class="fas fa-flask"></i></div>
+      <div class="vision-card-title">Lab Results</div>
+      <div class="vision-card-desc">Blood work, imaging, pathology — attached to the record and visible at the next scan.</div>
+    </div>
+    <div class="vision-card">
+      <div class="vision-card-icon"><i class="fas fa-pills"></i></div>
+      <div class="vision-card-title">Prescriptions & Allergies</div>
+      <div class="vision-card-desc">Full medication history with automated drug interaction alerts — always available, never re-entered.</div>
+    </div>
+    <div class="vision-card">
+      <div class="vision-card-icon"><i class="fas fa-exchange-alt"></i></div>
+      <div class="vision-card-title">HL7 FHIR Integration</div>
+      <div class="vision-card-desc">Interoperability with existing hospital information systems — MedFlow enriches, not replaces, the DPI.</div>
+    </div>
+    <div class="vision-card">
+      <div class="vision-card-icon"><i class="fas fa-shield-alt"></i></div>
+      <div class="vision-card-title">HDS Certified Infrastructure</div>
+      <div class="vision-card-desc">Migration to sovereign, HDS-certified cloud. Full GDPR compliance. ProSanté Connect authentication.</div>
+    </div>
+  </div>
+</section>
+
+<!-- DEMO -->
+<section class="demo" id="demo">
+  <div class="section-tag">Live demo</div>
+  <h2>Try the full patient journey.</h2>
+  <p class="section-sub" style="margin: 0 auto">Three apps, one seamless flow. No login required — this is a proof of concept.</p>
+
+  <div class="video-label"><i class="fab fa-youtube"></i> Watch the demo video</div>
+  <div class="video-wrap">
+    <iframe
+      src="https://www.youtube.com/embed/9rSA9IqBAV4"
+      title="MedFlow — Demo video"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      allowfullscreen
+      loading="lazy">
+    </iframe>
+  </div>
+
+  <div class="demo-cards">
+    <a href="https://medflow-patient.netlify.app/" target="_blank" class="demo-card">
+      <div class="demo-card-icon"><i class="fas fa-mobile-alt"></i></div>
+      <div class="demo-card-title">Patient App</div>
+      <div class="demo-card-desc">Chat with Alice, MedFlow's AI assistant. Answer 14 questions in natural language — a structured medical fiche is generated automatically.</div>
+      <div class="demo-card-link">Try patient flow <i class="fas fa-arrow-right"></i></div>
+    </a>
+    <a href="https://medflow-soignant.netlify.app/" target="_blank" class="demo-card">
+      <div class="demo-card-icon"><i class="fas fa-stethoscope"></i></div>
+      <div class="demo-card-title">Physician App</div>
+      <div class="demo-card-desc">Enter a code or scan an NFC tag to access the patient's record. Add AI-structured voice notes. Export a PDF. All saved permanently.</div>
+      <div class="demo-card-link">Try physician view <i class="fas fa-arrow-right"></i></div>
+    </a>
+    <a href="https://medflow-borne.netlify.app/" target="_blank" class="demo-card">
+      <div class="demo-card-icon"><i class="fas fa-broadcast-tower"></i></div>
+      <div class="demo-card-title">NFC Kiosk</div>
+      <div class="demo-card-desc">The hospital kiosk interface — running on a Raspberry Pi with a touchscreen. Enter the patient's code to encode their NFC wristband in seconds.</div>
+      <div class="demo-card-link">See kiosk interface <i class="fas fa-arrow-right"></i></div>
+    </a>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="section-tag">Contact</div>
+  <h2>Let's build this together.</h2>
+  <div class="contact-box">
+    <p>MedFlow is a working proof of concept built to validate the core idea. We're looking for a clinical pilot partner and the right team to take it to production — HDS-certified, HL7 FHIR-compatible, and ready for real hospitals.</p>
+    <a href="mailto:paul.anatolie.vienne@gmail.com" class="contact-email">
+      <i class="fas fa-envelope"></i> paul.anatolie.vienne@gmail.com
+    </a>
+    <a href="tel:+33647412947" class="contact-email" style="margin-top:12px; background:var(--teal); color:var(--darker)">
+      <i class="fas fa-phone"></i> +33 6 47 41 29 47
+    </a>
+    <div class="station-badge">
+      <i class="fas fa-map-marker-alt"></i>
+      Applying to <strong>Station F × Doctolib Health Program</strong> · Paris, 2026
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span>MedFlow</span> · Patient records that travel with the patient · Built in Paris 🇫🇷
+</footer>
+
+</body>
+</html>
